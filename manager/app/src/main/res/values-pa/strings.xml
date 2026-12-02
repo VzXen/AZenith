@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith ਬਾਰੇ</string>
+    <string name="about_azenith">Stellarium ਬਾਰੇ</string>
     <string name="about_source_code">%1$s \'ਤੇ ਸਰੋਤ ਕੋਡ ਵੇਖੋ&lt;br/&gt;ਸਾਡੇ %2$s ਚੈਨਲ \'ਚ ਸ਼ਾਮਲ ਹੋਵੋ</string>
     <string name="accent_color">ਥੀਮ ਰੰਗ</string>
     <string name="all_checks_finished">ਸਾਰੀਆਂ ਜਾਂਚਾਂ ਪੂਰੀਆਂ</string>
     <string name="all_set">ਸਭ ਤਿਆਰ ਹੈ, ਤੁਸੀਂ ਹੁਣ AZenith ਵਰਤ ਸਕਦੇ ਹੋ</string>
     <string name="allow_verbose_log">ਡੈਮਨ ਵਿਸਤ੍ਰਿਤ ਲੌਗ ਆਉਟਪੁੱਟ</string>
     <string name="android_version">Android ਸੰਸਕਰਣ</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ਐਪ ਦਾ ਨਾਮ</string>
     <string name="app_priority">ਐਪ ਤਰਜੀਹ</string>
     <string name="app_priority_control">ਐਪ ਤਰਜੀਹ ਨਿਯੰਤਰਣ</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">ਐਪ ਸੈਟਿੰਗਾਂ</string>
     <string name="appearance">ਦਿੱਖ</string>
     <string name="applist_title">ਐਪ ਸੂਚੀ</string>
-    <string name="azenith_version">AZenith ਸੰਸਕਰਣ</string>
+    <string name="azenith_version">Stellarium ਸੰਸਕਰਣ</string>
     <string name="balanced_io_scheduler">ਸੰਤੁਲਿਤ I/O ਸ਼ਡਿਊਲਰ</string>
     <string name="balanced_io_scheduler_desc">ਸੰਤੁਲਿਤ ਸੰਰਚਨਾ ਅਧੀਨ ਵਰਤਿਆ ਜਾਣ ਵਾਲਾ ਸ਼ਡਿਊਲਰ</string>
     <string name="balanced_mali_gov">ਸੰਤੁਲਿਤ Mali GPU ਗਵਰਨਰ</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ਐਪ ਜਾਣਕਾਰੀ</string>
     <string name="str_app_specific_settings_will_ove">ਐਪ-ਵਿਸ਼ੇਸ਼ ਸੈਟਿੰਗਾਂ ਗਲੋਬਲ ਸੈਟਿੰਗਾਂ ਨੂੰ ਓਵਰਰਾਈਡ ਕਰਦੀਆਂ ਹਨ; ਡਿਫੌਲਟ \'ਤੇ ਛੱਡਣ \'ਤੇ ਗਲੋਬਲ ਕੌਂਫਿਗ ਲਾਗੂ</string>
     <string name="str_apply_add_on_configurations_ta">ਡਿਵਾਈਸ-ਅਨੁਕੂਲ ਵਾਧੂ ਆਪਟੀਮਾਈਜੇਸ਼ਨ ਲਾਗੂ ਕਰੋ; ਜੇ ਗੇਮ ਪ੍ਰਦਰਸ਼ਨ ਵਿਚ ਕਮੀ ਹੋਵੇ, ਸੰਬੰਧਿਤ ਆਪਸ਼ਨ ਬੰਦ ਕਰੋ</string>
-    <string name="str_archhaven_devs">ArchHaven ਡਿਵੈਲਪਰ ਟੀਮ</string>
+    <string name="str_archhaven_devs">ArchHaven ਡਿਵੈਲਪਰ ਟੀਮ | forked by VzXen</string>
     <string name="str_author">ਲੇਖਕ</string>
     <string name="str_auto_mode">ਆਟੋ ਮੋਡ</string>
     <string name="str_available_nodes">ਉਪਲਬਧ ਟਾਰਗਿਟ ਨੋਡ (%1$d)</string>

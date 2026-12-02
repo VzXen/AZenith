@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">ስለ AZenith</string>
+    <string name="about_azenith">ስለ Stellarium</string>
     <string name="about_source_code">ምንጭ ኮድ በ %1$s ይመልከቱ&lt;br/&gt;በእኛ %2$s ቻናል ይቀላቀሉ</string>
     <string name="accent_color">ዋና ቀለም</string>
     <string name="all_checks_finished">ሁሉም ማረጋገጫዎች ተጠናቀዋል</string>
     <string name="all_set">ሁሉም ዝግጁ ነው፣ አሁን AZenith መጠቀም ይችላሉ</string>
     <string name="allow_verbose_log">ጠባቂ ሂደት ዝርዝር ሎግ ያሳይ</string>
     <string name="android_version">Android ስሪት</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">የመተግበሪያ ስም</string>
     <string name="app_priority">የመተግበሪያ ቅድሚያ</string>
     <string name="app_priority_control">የመተግበሪያ ቅድሚያ ቁጥጥር</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">የመተግበሪያ ቅንብሮች</string>
     <string name="appearance">መልክ</string>
     <string name="applist_title">የመተግበሪያዎች ዝርዝር</string>
-    <string name="azenith_version">AZenith ስሪት</string>
+    <string name="azenith_version">Stellarium ስሪት</string>
     <string name="balanced_io_scheduler">ሚዛናዊ I/O መርሐግብር</string>
     <string name="balanced_io_scheduler_desc">በሚዛናዊ ውቅር ስር የሚጠቀመው መርሐግብር</string>
     <string name="balanced_mali_gov">ሚዛናዊ Mali GPU አስተዳዳሪ</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">የመተግበሪያ መረጃ</string>
     <string name="str_app_specific_settings_will_ove">የመተግበሪያ-ተኮር ቅንብሮች አለምአቀፍ ቅንብሮችን ይተካሉ፤ ነባሪ ላይ ሲቀመጡ ከአለምአቀፍ ውቅር ይወርሳሉ</string>
     <string name="str_apply_add_on_configurations_ta">ለመሣሪያው የሚስማሙ ተጨማሪ ማመቻቸት ውቅሮችን ተግብር፤ ጨዋታ የአፈጻጸም ማሽቆልቆል ካሳየ የሚመለከተውን ማመቻቸት መጥፋት ይችላሉ</string>
-    <string name="str_archhaven_devs">ArchHaven ገንቢዎች</string>
+    <string name="str_archhaven_devs">ArchHaven ገንቢዎች | forked by VzXen</string>
     <string name="str_author">ደራሲ</string>
     <string name="str_auto_mode">ራስ-ሰር ሁነታ</string>
     <string name="str_available_nodes">የሚገኙ ዒላማ ኖዶች (%1$d)</string>

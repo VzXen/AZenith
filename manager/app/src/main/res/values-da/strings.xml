@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Om AZenith</string>
+    <string name="about_azenith">Om Stellarium</string>
     <string name="about_source_code">Se kildekoden på %1$s&lt;br/&gt;Tilmeld dig vores %2$s-kanal</string>
     <string name="accent_color">Fremhævningsfarve</string>
     <string name="all_checks_finished">Alle kontroller er færdige</string>
     <string name="all_set">Alt er klar, du kan nu bruge AZenith</string>
     <string name="allow_verbose_log">Dæmon udskriver detaljerede logfiler</string>
     <string name="android_version">Android-version</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">App-navn</string>
     <string name="app_priority">App-prioritet</string>
     <string name="app_priority_control">Kontrol af app-prioritet</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">App-indstillinger</string>
     <string name="appearance">Udseende</string>
     <string name="applist_title">App-liste</string>
-    <string name="azenith_version">AZenith-version</string>
+    <string name="azenith_version">Stellarium-version</string>
     <string name="balanced_io_scheduler">Balanceret I/O-planlægger</string>
     <string name="balanced_io_scheduler_desc">Planlægger brugt i balanceret profil</string>
     <string name="balanced_mali_gov">Balanceret Mali GPU-regulator</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">App-oplysninger</string>
     <string name="str_app_specific_settings_will_ove">App-specifikke indstillinger tilsidesætter globale indstillinger; behold standard for at arve global konfiguration</string>
     <string name="str_apply_add_on_configurations_ta">Anvend yderligere optimeringskonfiguration tilpasset enheden; hvis spillet oplever ydeevnefald, prøv at deaktivere tilsvarende optimeringer</string>
-    <string name="str_archhaven_devs">ArchHaven-udviklingsteam</string>
+    <string name="str_archhaven_devs">ArchHaven-udviklingsteam | forked by VzXen</string>
     <string name="str_author">Forfatter</string>
     <string name="str_auto_mode">Automatisk tilstand</string>
     <string name="str_available_nodes">Tilgængelige målknudepunkter (%1$d)</string>

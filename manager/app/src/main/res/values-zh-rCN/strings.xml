@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">关于 AZenith</string>
+    <string name="about_azenith">关于 Stellarium</string>
     <string name="about_source_code">在 %1$s 查看源代码&lt;br/&gt;加入我们的 %2$s 频道</string>
     <string name="accent_color">主题色</string>
     <string name="all_checks_finished">全部检查完毕</string>
     <string name="all_set">一切就绪，您现在可以使用 AZenith 了</string>
     <string name="allow_verbose_log">守护进程输出详细日志</string>
     <string name="android_version">Android 版本</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">应用名称</string>
     <string name="app_priority">应用优先级</string>
     <string name="app_priority_control">应用优先级控制</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">应用设置</string>
     <string name="appearance">外观</string>
     <string name="applist_title">应用列表</string>
-    <string name="azenith_version">AZenith 版本</string>
+    <string name="azenith_version">Stellarium 版本</string>
     <string name="balanced_io_scheduler">均衡 I/O 调度器</string>
     <string name="balanced_io_scheduler_desc">均衡配置方案使用的调度器</string>
     <string name="balanced_mali_gov">均衡 Mali GPU 调速器</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">应用信息</string>
     <string name="str_app_specific_settings_will_ove">应用专属设置将覆盖全局设置，保持默认则继承全局配置</string>
     <string name="str_apply_add_on_configurations_ta">应用适配设备的附加优化配置；若游戏出现性能下降，可尝试关闭对应优化项</string>
-    <string name="str_archhaven_devs">ArchHaven 开发团队</string>
+    <string name="str_archhaven_devs">ArchHaven 开发团队 | forked by VzXen</string>
     <string name="str_author">作者</string>
     <string name="str_auto_mode">自动模式</string>
     <string name="str_available_nodes">可用目标节点 (%1$d)</string>

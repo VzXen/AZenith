@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Informazioni su AZenith</string>
+    <string name="about_azenith">Informazioni su Stellarium</string>
     <string name="about_source_code">Visualizza il codice sorgente su %1$s&lt;br/&gt;Unisciti al nostro canale %2$s</string>
     <string name="accent_color">Colore accent</string>
     <string name="all_checks_finished">Tutti i controlli completati</string>
     <string name="all_set">Tutto pronto, ora puoi usare AZenith</string>
     <string name="allow_verbose_log">Registrazione dettagliata del demone</string>
     <string name="android_version">Versione Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nome applicazione</string>
     <string name="app_priority">Priorità app</string>
     <string name="app_priority_control">Controllo priorità app</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Impostazioni applicazione</string>
     <string name="appearance">Aspetto</string>
     <string name="applist_title">Elenco app</string>
-    <string name="azenith_version">Versione AZenith</string>
+    <string name="azenith_version">Versione Stellarium</string>
     <string name="balanced_io_scheduler">Scheduler I/O bilanciato</string>
     <string name="balanced_io_scheduler_desc">Scheduler utilizzato nel profilo bilanciato</string>
     <string name="balanced_mali_gov">Governor GPU Mali bilanciato</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informazioni app</string>
     <string name="str_app_specific_settings_will_ove">Le impostazioni specifiche dell\'app sovrascrivono quelle globali. Mantenendo il predefinito si ereditano le impostazioni globali.</string>
     <string name="str_apply_add_on_configurations_ta">Applica ottimizzazioni aggiuntive specifiche per il dispositivo. Se si verificano cali di prestazioni nel gioco, prova a disattivare le singole ottimizzazioni.</string>
-    <string name="str_archhaven_devs">Team di sviluppo ArchHaven</string>
+    <string name="str_archhaven_devs">Team di sviluppo ArchHaven | forked by VzXen</string>
     <string name="str_author">Autore</string>
     <string name="str_auto_mode">Modalità automatica</string>
     <string name="str_available_nodes">Nodi target disponibili (%1$d)</string>

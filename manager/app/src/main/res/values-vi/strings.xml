@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Về AZenith</string>
+    <string name="about_azenith">Về Stellarium</string>
     <string name="about_source_code">Xem mã nguồn tại %1$s&lt;br/&gt;Tham gia kênh %2$s của chúng tôi</string>
     <string name="accent_color">Màu chủ đạo</string>
     <string name="all_checks_finished">Đã kiểm tra xong tất cả</string>
     <string name="all_set">Mọi thứ đã sẵn sàng, bạn có thể sử dụng AZenith ngay bây giờ</string>
     <string name="allow_verbose_log">Daemon xuất log chi tiết</string>
     <string name="android_version">Phiên bản Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Tên ứng dụng</string>
     <string name="app_priority">Ưu tiên ứng dụng</string>
     <string name="app_priority_control">Kiểm soát ưu tiên ứng dụng</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Cài đặt ứng dụng</string>
     <string name="appearance">Giao diện</string>
     <string name="applist_title">Danh sách ứng dụng</string>
-    <string name="azenith_version">Phiên bản AZenith</string>
+    <string name="azenith_version">Phiên bản Stellarium</string>
     <string name="balanced_io_scheduler">Trình lập lịch I/O cân bằng</string>
     <string name="balanced_io_scheduler_desc">Trình lập lịch được sử dụng trong cấu hình cân bằng</string>
     <string name="balanced_mali_gov">Bộ điều tốc Mali GPU cân bằng</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Thông tin ứng dụng</string>
     <string name="str_app_specific_settings_will_ove">Cài đặt riêng cho ứng dụng sẽ ghi đè cài đặt chung, giữ mặc định sẽ kế thừa cấu hình chung</string>
     <string name="str_apply_add_on_configurations_ta">Áp dụng cấu hình tối ưu bổ sung phù hợp với thiết bị; nếu trò chơi giảm hiệu suất, hãy thử tắt mục tối ưu tương ứng</string>
-    <string name="str_archhaven_devs">Đội phát triển ArchHaven</string>
+    <string name="str_archhaven_devs">Đội phát triển ArchHaven | forked by VzXen</string>
     <string name="str_author">Tác giả</string>
     <string name="str_auto_mode">Chế độ tự động</string>
     <string name="str_available_nodes">Nút mục tiêu khả dụng (%1$d)</string>

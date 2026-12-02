@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith အကြောင်း</string>
+    <string name="about_azenith">Stellarium အကြောင်း</string>
     <string name="about_source_code">%1$s တွင် ရင်းမြစ်ကုဒ်ကို ကြည့်ပါ&lt;br/&gt;ကျွန်ုပ်တို့၏ %2$s ချန်နယ်သို့ ဝင်ရောက်ပါ</string>
     <string name="accent_color">အရောင်အလေးပေးမှု</string>
     <string name="all_checks_finished">စစ်ဆေးမှုအားလုံး ပြီးဆုံးပြီ</string>
     <string name="all_set">အဆင်သင့်ဖြစ်ပြီ၊ သင်သည် AZenith ကို ယခုအသုံးပြုနိုင်ပြီ</string>
     <string name="allow_verbose_log">ဒိုင်မွန်လုပ်ငန်းစဉ် အသေးစိတ်မှတ်တမ်းထုတ်ရန် ခွင့်ပြုပါ</string>
     <string name="android_version">Android ဗားရှင်း</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">အက်ပ်အမည်</string>
     <string name="app_priority">အက်ပ်ဦးစားပေးမှု</string>
     <string name="app_priority_control">အက်ပ်ဦးစားပေးမှု ထိန်းချုပ်ခြင်း</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">အက်ပ်ဆက်တင်များ</string>
     <string name="appearance">အသွင်အပြင်</string>
     <string name="applist_title">အက်ပ်စာရင်း</string>
-    <string name="azenith_version">AZenith ဗားရှင်း</string>
+    <string name="azenith_version">Stellarium ဗားရှင်း</string>
     <string name="balanced_io_scheduler">ဟန်ချက်ညီ I/O အချိန်ဇယားဆွဲသူ</string>
     <string name="balanced_io_scheduler_desc">ဟန်ချက်ညီပြင်ဆင်မှုအစီအစဉ်တွင် အသုံးပြုသည့် အချိန်ဇယားဆွဲသူ</string>
     <string name="balanced_mali_gov">ဟန်ချက်ညီ Mali GPU အုပ်ချုပ်သူ</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">အက်ပ်အချက်အလက်</string>
     <string name="str_app_specific_settings_will_ove">အက်ပ်သီးသန့်ဆက်တင်များသည် ကမ္ဘာလုံးဆိုင်ရာဆက်တင်များကို ကျော်လွှားမည်၊ ပုံသေထားရှိပါက ကမ္ဘာလုံးဆိုင်ရာပြင်ဆင်မှုကို အမွေဆက်ခံမည်</string>
     <string name="str_apply_add_on_configurations_ta">စက်နှင့်လိုက်ဖက်သော ထပ်ဆောင်းအကောင်းဆုံးပြင်ဆင်မှုများကို အသုံးချပါ။ ဂိမ်းတွင် စွမ်းဆောင်ရည်ကျဆင်းပါက သက်ဆိုင်ရာအကောင်းဆုံးပြင်ဆင်မှုကို ပိတ်ကြည့်ပါ</string>
-    <string name="str_archhaven_devs">ArchHaven ဖွံ့ဖြိုးတိုးတက်ရေးအဖွဲ့</string>
+    <string name="str_archhaven_devs">ArchHaven ဖွံ့ဖြိုးတိုးတက်ရေးအဖွဲ့ | forked by VzXen</string>
     <string name="str_author">ရေးသားသူ</string>
     <string name="str_auto_mode">အလိုအလျောက်မုဒ်</string>
     <string name="str_available_nodes">ရရှိနိုင်သော ရည်မှန်းချက် node များ (%1$d)</string>

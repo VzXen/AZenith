@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Perihal AZenith</string>
+    <string name="about_azenith">Perihal Stellarium</string>
     <string name="about_source_code">Lihat kod sumber di %1$s&lt;br/&gt;Sertai saluran %2$s kami</string>
     <string name="accent_color">Warna aksen</string>
     <string name="all_checks_finished">Semua pemeriksaan selesai</string>
     <string name="all_set">Segala-galanya sedia, anda kini boleh menggunakan AZenith</string>
     <string name="allow_verbose_log">Benarkan log verbose daemon</string>
     <string name="android_version">Versi Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nama aplikasi</string>
     <string name="app_priority">Keutamaan aplikasi</string>
     <string name="app_priority_control">Kawalan keutamaan aplikasi</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Tetapan aplikasi</string>
     <string name="appearance">Penampilan</string>
     <string name="applist_title">Senarai aplikasi</string>
-    <string name="azenith_version">Versi AZenith</string>
+    <string name="azenith_version">Versi Stellarium</string>
     <string name="balanced_io_scheduler">Penjadual I/O seimbang</string>
     <string name="balanced_io_scheduler_desc">Penjadual yang digunakan dalam profil seimbang</string>
     <string name="balanced_mali_gov">Gov GPU Mali seimbang</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Maklumat aplikasi</string>
     <string name="str_app_specific_settings_will_ove">Tetapan khusus aplikasi akan mengatasi tetapan global; kekalkan lalai untuk mewarisi konfigurasi global</string>
     <string name="str_apply_add_on_configurations_ta">Gunakan konfigurasi pengoptimuman tambahan yang disesuaikan dengan peranti; jika prestasi permainan menurun, cuba matikan item pengoptimuman yang sepadan</string>
-    <string name="str_archhaven_devs">Pasukan pembangun ArchHaven</string>
+    <string name="str_archhaven_devs">Pasukan pembangun ArchHaven | forked by VzXen</string>
     <string name="str_author">Pengarang</string>
     <string name="str_auto_mode">Mod automatik</string>
     <string name="str_available_nodes">Node sasaran tersedia (%1$d)</string>

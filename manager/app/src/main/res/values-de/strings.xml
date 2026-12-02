@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Über AZenith</string>
+    <string name="about_azenith">Über Stellarium</string>
     <string name="about_source_code">Quellcode auf %1$s anzeigen&lt;br/&gt;Tritt unserem %2$s-Kanal bei</string>
     <string name="accent_color">Akzentfarbe</string>
     <string name="all_checks_finished">Alle Prüfungen abgeschlossen</string>
     <string name="all_set">Alles bereit, du kannst AZenith jetzt verwenden</string>
     <string name="allow_verbose_log">Ausführliches Logging des Daemons</string>
     <string name="android_version">Android-Version</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">App-Name</string>
     <string name="app_priority">App-Priorität</string>
     <string name="app_priority_control">App-Prioritätssteuerung</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">App-Einstellungen</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="applist_title">App-Liste</string>
-    <string name="azenith_version">AZenith-Version</string>
+    <string name="azenith_version">Stellarium-Version</string>
     <string name="balanced_io_scheduler">Ausgeglichener I/O-Scheduler</string>
     <string name="balanced_io_scheduler_desc">Scheduler für das ausgeglichene Profil</string>
     <string name="balanced_mali_gov">Ausgeglichener Mali GPU-Governor</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">App-Informationen</string>
     <string name="str_app_specific_settings_will_ove">App-spezifische Einstellungen überschreiben globale Einstellungen; Standard beibehält die globale Konfiguration</string>
     <string name="str_apply_add_on_configurations_ta">Zusätzliche Optimierungskonfigurationen anwenden, die an das Gerät angepasst sind; bei Leistungsproblemen im Spiel können entsprechende Optimierungen deaktiviert werden</string>
-    <string name="str_archhaven_devs">ArchHaven-Entwicklungsteam</string>
+    <string name="str_archhaven_devs">ArchHaven-Entwicklungsteam | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automatikmodus</string>
     <string name="str_available_nodes">Verfügbare Zielknoten (%1$d)</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">អំពី AZenith</string>
+    <string name="about_azenith">អំពី Stellarium</string>
     <string name="about_source_code">មើលកូដប្រភពនៅ %1$s&lt;br/&gt;ចូលរួមប៉ុស្តិ៍ %2$s របស់យើង</string>
     <string name="accent_color">ពណ៌សង្កត់</string>
     <string name="all_checks_finished">ការត្រួតពិនិត្យទាំងអស់បានបញ្ចប់</string>
     <string name="all_set">អ្វីៗគ្រប់យ៉ាងរួចរាល់ អ្នកអាចប្រើ AZenith ឥឡូវនេះ</string>
     <string name="allow_verbose_log">អនុញ្ញាតឲ្យដំណើរការ Daemon ចេញកំណត់ហេតុលម្អិត</string>
     <string name="android_version">កំណែ Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ឈ្មោះកម្មវិធី</string>
     <string name="app_priority">អាទិភាពកម្មវិធី</string>
     <string name="app_priority_control">ការគ្រប់គ្រងអាទិភាពកម្មវិធី</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">ការកំណត់កម្មវិធី</string>
     <string name="appearance">រូបរាង</string>
     <string name="applist_title">បញ្ជីកម្មវិធី</string>
-    <string name="azenith_version">កំណែ AZenith</string>
+    <string name="azenith_version">កំណែ Stellarium</string>
     <string name="balanced_io_scheduler">កម្មវិធីកំណត់ពេល I/O សមតុល្យ</string>
     <string name="balanced_io_scheduler_desc">កម្មវិធីកំណត់ពេលដែលប្រើក្នុងគម្រោងសមតុល្យ</string>
     <string name="balanced_mali_gov">អ្នកត្រួតពិនិត្យ Mali GPU សមតុល្យ</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ព័ត៌មានកម្មវិធី</string>
     <string name="str_app_specific_settings_will_ove">ការកំណត់ជាក់លាក់របស់កម្មវិធីនឹងគ្របដណ្តប់ការកំណត់សកល រក្សាលំនាំដើមដើម្បីទទួលមរតកការកំណត់សកល</string>
     <string name="str_apply_add_on_configurations_ta">អនុវត្តការកំណត់បង្កើនប្រសិទ្ធិភាពបន្ថែមដែលសមស្របនឹងឧបករណ៍។ ប្រសិនបើហ្គេមមានដំណើរការធ្លាក់ចុះ សូមព្យាយាមបិទធាតុបង្កើនប្រសិទ្ធិភាពដែលត្រូវគ្នា</string>
-    <string name="str_archhaven_devs">ក្រុមអភិវឌ្ឍន៍ ArchHaven</string>
+    <string name="str_archhaven_devs">ក្រុមអភិវឌ្ឍន៍ ArchHaven | forked by VzXen</string>
     <string name="str_author">អ្នកនិពន្ធ</string>
     <string name="str_auto_mode">របៀបស្វ័យប្រវត្តិ</string>
     <string name="str_available_nodes">ថ្នាំងគោលដៅដែលអាចប្រើបាន (%1$d)</string>

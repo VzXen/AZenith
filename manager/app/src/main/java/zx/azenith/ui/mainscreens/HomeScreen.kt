@@ -424,8 +424,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
             }
 
             item { DeviceInfoCard() }
-            item { LinkCard(Icons.Rounded.Favorite, R.string.support_us, R.string.support_us_desc) { uriHandler.openUri("https://t.me/ZeshArch") } }
-            item { LinkCard(Icons.Rounded.Info, R.string.learn_more, R.string.learn_more_desc) { uriHandler.openUri("https://github.com/Liliya2727/AZenith") } }
+            item { LinkCard(Icons.Rounded.Info, R.string.learn_more, R.string.learn_more_desc) { uriHandler.openUri("https://github.com/VzXen/Stellarium") } }
         }
     }
 

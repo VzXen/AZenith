@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Kuhusu AZenith</string>
+    <string name="about_azenith">Kuhusu Stellarium</string>
     <string name="about_source_code">Tazama msimbo wa chanzo kwenye %1$s&lt;br/&gt;Jiunge na kituo chetu cha %2$s</string>
     <string name="accent_color">Rangi ya accent</string>
     <string name="all_checks_finished">Ukaguzi wote umekamilika</string>
     <string name="all_set">Yote yamepangwa, sasa unaweza kutumia AZenith</string>
     <string name="allow_verbose_log">Ruhusu logi za kina za daemon</string>
     <string name="android_version">Toleo la Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Jina la programu</string>
     <string name="app_priority">Kipaumbele cha programu</string>
     <string name="app_priority_control">Udhibiti wa kipaumbele cha programu</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Mipangilio ya Programu</string>
     <string name="appearance">Muonekano</string>
     <string name="applist_title">Orodha ya Programu</string>
-    <string name="azenith_version">Toleo la AZenith</string>
+    <string name="azenith_version">Toleo la Stellarium</string>
     <string name="balanced_io_scheduler">Ratiba ya I/O ya usawa</string>
     <string name="balanced_io_scheduler_desc">Ratiba inayotumiwa na mpango wa usawa</string>
     <string name="balanced_mali_gov">Kidhibiti cha Mali GPU cha usawa</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Maelezo ya programu</string>
     <string name="str_app_specific_settings_will_ove">Mipangilio maalum ya programu itashughulikia mipangilio ya jumla; weka default ili kurithi usanidi wa jumla</string>
     <string name="str_apply_add_on_configurations_ta">Tumia usanidi bora zaidi wa vifaa; ikiwa michezo ina utendaji duni, jaribu kuzima vipengele husika</string>
-    <string name="str_archhaven_devs">Timu ya Wasanidi wa ArchHaven</string>
+    <string name="str_archhaven_devs">Timu ya Wasanidi wa ArchHaven | forked by VzXen</string>
     <string name="str_author">Mwandishi</string>
     <string name="str_auto_mode">Hali otomatiki</string>
     <string name="str_available_nodes">Nodi zinazowezekana (%1$d)</string>

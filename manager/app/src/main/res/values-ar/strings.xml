@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">حول AZenith</string>
+    <string name="about_azenith">حول Stellarium</string>
     <string name="about_source_code">عرض شفرة المصدر على %1$s&lt;br/&gt;انضم إلى قناتنا %2$s</string>
     <string name="accent_color">لون التركيز</string>
     <string name="all_checks_finished">جميع الفحوصات منتهية</string>
     <string name="all_set">كل شيء جاهز، يمكنك الآن استخدام AZenith</string>
     <string name="allow_verbose_log">سجل الخفي المفصل</string>
     <string name="android_version">إصدار Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">اسم التطبيق</string>
     <string name="app_priority">أولوية التطبيق</string>
     <string name="app_priority_control">التحكم في أولوية التطبيق</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">إعدادات التطبيق</string>
     <string name="appearance">المظهر</string>
     <string name="applist_title">قائمة التطبيقات</string>
-    <string name="azenith_version">إصدار AZenith</string>
+    <string name="azenith_version">إصدار Stellarium</string>
     <string name="balanced_io_scheduler">جدولة I/O متوازنة</string>
     <string name="balanced_io_scheduler_desc">الجدولة المستخدمة في ملف تعريف التوازن</string>
     <string name="balanced_mali_gov">محافظ Mali GPU المتوازن</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">معلومات التطبيق</string>
     <string name="str_app_specific_settings_will_ove">الإعدادات الخاصة بالتطبيق ستتجاوز الإعدادات العامة، إذا تركتها افتراضية فستورث التهيئة العامة</string>
     <string name="str_apply_add_on_configurations_ta">تطبيق التهيئات الإضافية المحسنة المتوافقة مع الجهاز؛ إذا لاحظت انخفاضًا في أداء اللعبة، حاول إيقاف عناصر التحسين المقابلة</string>
-    <string name="str_archhaven_devs">فريق تطوير ArchHaven</string>
+    <string name="str_archhaven_devs">فريق تطوير ArchHaven | forked by VzXen</string>
     <string name="str_author">المؤلف</string>
     <string name="str_auto_mode">الوضع التلقائي</string>
     <string name="str_available_nodes">العقد المتاحة (%1$d)</string>

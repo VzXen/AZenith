@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith সম্পৰ্কে</string>
+    <string name="about_azenith">Stellarium সম্পৰ্কে</string>
     <string name="about_source_code">%1$s  ছ\'ৰ্ছ ক\'ড চাওক&lt;br/&gt;আমাৰ %2$s চেনেলত যোগ দিয়ক</string>
     <string name="accent_color">এক্সেণ্ট ৰং</string>
     <string name="all_checks_finished">সকলো পৰীক্ষা শেষ</string>
     <string name="all_set">সকলো প্ৰস্তুত, এতিয়া আপুনি AZenith ব্যৱহাৰ কৰিব পাৰে</string>
     <string name="allow_verbose_log">ডেমন প্ৰক্ৰিয়া বিস্তৃত লগ</string>
     <string name="android_version">Android সংস্কৰণ</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">এপ নাম</string>
     <string name="app_priority">এপ অগ্ৰাধিকাৰ</string>
     <string name="app_priority_control">এপ অগ্ৰাধিকাৰ নিয়ন্ত্ৰণ</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">এপ ছেটিংছ</string>
     <string name="appearance">দেখন</string>
     <string name="applist_title">এপ তালিকা</string>
-    <string name="azenith_version">AZenith সংস্কৰণ</string>
+    <string name="azenith_version">Stellarium সংস্কৰণ</string>
     <string name="balanced_io_scheduler">সুষম I/O শিডিউলাৰ</string>
     <string name="balanced_io_scheduler_desc">সুষম কনফিগাৰেশ্যনত ব্যৱহৃত শিডিউলাৰ</string>
     <string name="balanced_mali_gov">সুষম Mali GPU গৰ্ণৰ</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">এপ তথ্য</string>
     <string name="str_app_specific_settings_will_ove">এপ-নিৰ্দিষ্ট ছেটিংছ গ্ল\'বেল ছেটিংছক অগ্ৰাধিকাৰ দিব, ডিফল্ট ৰাখিলে গ্ল\'বেল কনফিগাৰেচন উত্তৰাধিকাৰী হ\'ব</string>
     <string name="str_apply_add_on_configurations_ta">ডিভাইচৰ বাবে সাধাৰণ অপ্টিমাইজেচন কনফিগাৰেচন প্ৰয়োগ কৰক; যদি গেমৰ কাৰ্য্যদক্ষতা হ্ৰাস পায়, সংশ্লিষ্ট অপ্টিমাইজেচন বিকল্প বন্ধ কৰিবলৈ চেষ্টা কৰক</string>
-    <string name="str_archhaven_devs">ArchHaven বিকাশক দল</string>
+    <string name="str_archhaven_devs">ArchHaven বিকাশক দল | forked by VzXen</string>
     <string name="str_author">লেখক</string>
     <string name="str_auto_mode">স্বয়ংক্ৰিয় ম\'ড</string>
     <string name="str_available_nodes">উপলব্ধ লক্ষ্য ন\'ড (%1$d)</string>

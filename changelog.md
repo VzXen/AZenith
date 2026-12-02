@@ -1,12 +1,14 @@
-## AZenith 5.6.0
+## Stellarium 5.6.0
 ### • Changelog
 - Restored Bypass Charge with the charging-threshold slider
 - Restored `bypass_chg`, `bypass_path`, and `bypass_chg_threshold` configuration keys
 - Existing Standby Charge config values are still read when upgrading
 - Removed the stale `bypasschgconfig` inotify watch and legacy handlers
+- Renamed the app display to Stellarium and credited the fork to VzXen
+- Removed the Support Us card from the home screen
 
 
-## AZenith 5.3
+## Stellarium 5.3
 ### • Changelog
 - Fixed an issue where daemon use 100% of cpu usage
 - Fixed an issue where Profile failed to rotate in many A16 Roms
@@ -15,7 +17,7 @@
 - Small Optimization in backend flow
 
 
-## AZenith 5.2
+## Stellarium 5.2
 ### • Changelog
 - Minor UI Improvement: Implemented a scrollable page and simplified design
 - Fixed a blank icons on notifications
@@ -34,7 +36,7 @@
 - Optimized Daemon Flow...
 
 
-## AZenith 5.1
+## Stellarium 5.1
 ### • Changelog
 - Fixed an issue where app Force Closed issue in Miui and HyperOS Roms
 - Fixed an issue where MediaTek Settings / Snapdragon Settings Labeled as unavailable in some Roms
@@ -53,7 +55,7 @@
   pl, pt, ru, tl, tr, vi, zh-rCN) by @YIDYIF
 
 
-## AZenith 5.0.4
+## Stellarium 5.0.4
 ### • Changelog
 - Fixed an Anti-Bootloop issue on KSU Metamodule mode
 - Refactored AZenith Service to a **Fully Event-Driven** 
@@ -62,7 +64,7 @@
 - Lower the minimum supported Android to **Android 10 (SDK 29)**
 
 
-## AZenith 5.0
+## Stellarium 5.0
 ### • Changelog
 - **Major UI Overhaul**: Implemented a significant redesign of the user interface for a cleaner and more modern experience.
 - Added a new Setup Screen/Onboarding wizard for first-time installations.
@@ -94,7 +96,7 @@
 - Fixed a bug where **MediaTek** devices failed to lock to maximum frequencies in Performance Mode.
 
 
-## AZenith 4.5
+## Stellarium 4.5
 ### • Changelog - CI 1213-57ff2ab
 - Fix initiate logic on Limit Freq slider 
 - Added flag to restore normal frequencies when limit freq is Disabled
@@ -112,7 +114,7 @@
 - Revert Daemon state use properties, and use .lock file instead
 
 
-## AZenith 4.3
+## Stellarium 4.3
 ### • Changelog - CI 1070-b60aaa9
 - Fix data in Device Recognition Files
 
@@ -137,7 +139,7 @@
 - Refactor uninstaller script
 
 
-## AZenith 4.2
+## Stellarium 4.2
 ### • Changelog
 - Added ID, KR, JA, JV, and ZN translation in the WebUI
 - Added gpu mali 'power_policy' for MediaTek
@@ -152,7 +154,7 @@
 - Fix Game Preload toggle won't checked
 
 
-## AZenith 4.0
+## Stellarium 4.0
 ### • Changelog
 - Underscale settings now using option based on percentage
 - Added light theme on webui(follow system)
@@ -168,7 +170,7 @@
 - Minor optimization in daemon flow...
 
 
-## AZenith 3.8
+## Stellarium 3.8
 ### • Changelog
 - Added I/O Scheduler settings
 - Fix an issue where webui causing a random reboot
@@ -178,7 +180,7 @@
 - Some optimization in background flow...
 
 
-## AZenith 3.6
+## Stellarium 3.6
 ### • Changelog
 - Re Added Lite mode
 - Add Resolution Changer / Underscale
@@ -192,7 +194,7 @@
 - Other improvements in backend services
 
 
-## AZenith 3.4
+## Stellarium 3.4
 ### • Changelog 
 - Major changes in backend flow
 - Replace file-based saving value with persistence.prop.
@@ -208,7 +210,7 @@
 - Restructuring codes...
 
 
-## AZenith 3.3
+## Stellarium 3.3
 ### • Changelog
 - Fix CPU Governor Permission and Cpu Frequency anomalies
 - Fix Webui Governor Settings (missing permissions)
@@ -223,14 +225,14 @@
 - Improve ksu exec logic
 
 
-## AZenith 3.1
+## Stellarium 3.1
 ### • Changelog
 - Add searchbar for gamelist edit in WebUi
 - Update mediatek disable thermal
 - Refactoring codes...
 
 
-## AZenith 3.0
+## Stellarium 3.0
 ### • Changelog
 - Compile with ndk-build to support MultiArch
 - Rebrand to universal performance module
@@ -242,7 +244,7 @@
 - Fix missing custom governor file in installation
 
 
-## AZenith 2.8
+## Stellarium 2.8
 ### • Changelog
 - Update : Initial Support for Snapdragon
 - Change : FSTrim is not set on boot now
@@ -253,7 +255,7 @@
 - Change : Refactoring script and other improvement on flow and Logic
 
 
-## AZenith 2.6
+## Stellarium 2.6
 ### • Changelog
 - Change : Change the logic of the slider in webUi and optimize it for low end devices
 - Change : Compress webui and convert it gif to Webp
@@ -261,7 +263,7 @@
 - Change : increase the interval for Real time monitoring
 
 
-## AZenith 2.5
+## Stellarium 2.5
 ### • Changelog
 - Update : Added color scheme settings based on Zirelia 1.0
 - Change : Removed Lite Mode
@@ -291,7 +293,7 @@
 - Change : Decrease perf_cpu_time_max_percent from 3 => 1
 
 
-## AZenith 2.4
+## Stellarium 2.4
 ### • Changelog
 - Changes : Redesign the WebUI a little bit to enhance stability and user experiences
 - Updates : Add 2 new profiles, ECO Mode(Powersave) and Balanced Performance(Lite Mode)
@@ -311,7 +313,7 @@
 - Updates : Add new path to bypass charging : /mt-battery/disable_charger
 
 
-## AZenith 2.0
+## Stellarium 2.0
 ### • Changelog
 - Increase Loop delay to 35 Seconds when Using GamePreload to reduce usage
 - Fix bootloop issue on some devices
@@ -321,7 +323,7 @@
 - Bypass charge now only supports Specific Devices!
 
 
-## AZenith 1.9
+## Stellarium 1.9
 ### • Changelog
 - Introducing Game Preload, Preload game libs to memory to reduce load time and minimize lag
 - Ram Freed, Kill background apps when entering performance profiles to reduce ram usage
@@ -333,18 +335,18 @@
 - Refining Module Logging, now it has 2 logging files, /data/AZenith/AZenith.log && /data/AZenith/AZenithMon.log thanks to @kanaochar
 
 
-## AZenith 1.8 R2
+## Stellarium 1.8 R2
 ### • Changelog
 - Fix Profiler, some settings wouldn't work without this one
 
 
-## AZenith 1.8 R1
+## Stellarium 1.8 R1
 ### • Changelog
 - Optimizing Script
 - Added a script to clear background apps on Performance Profiles
 
 
-## AZenith 1.7
+## Stellarium 1.7
 ### • Changelog
 - Optimize Performance Script and Tweak
 - Added Feature to Underclock CPU Frequency
@@ -355,7 +357,7 @@
 - Fix a bug where ML High Prior always killed the Monitoring Service
 
 
-## AZenith 1.2
+## Stellarium 1.2
 ### • Changelog
 - Fix a bug where service won't start again after being disabled
 - Fix Volt Opt wont save the Value before Disabling it
@@ -366,7 +368,7 @@
 - Some rework on Monitoring Service (Background Service)
 
 
-## AZenith 1.0
+## Stellarium 1.0
 ### • Changelog
 - Initial Release on Github
 - Sync with Encore 2.3 WebUi

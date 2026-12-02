@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenithist</string>
+    <string name="about_azenith">Stellariumist</string>
     <string name="about_source_code">Vaata lähtekoodi %1$s&lt;br/&gt;Liitu meie %2$s kanaliga</string>
     <string name="accent_color">Aktsentvärv</string>
     <string name="all_checks_finished">Kõik kontrollid lõpetatud</string>
     <string name="all_set">Kõik on valmis, saate nüüd kasutada AZenithi</string>
     <string name="allow_verbose_log">Taustprotsessi üksikasjalik logi</string>
     <string name="android_version">Androidi versioon</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Rakenduse nimi</string>
     <string name="app_priority">Rakenduse prioriteet</string>
     <string name="app_priority_control">Rakenduse prioriteedi juhtimine</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Rakenduse seaded</string>
     <string name="appearance">Välimus</string>
     <string name="applist_title">Rakenduste loend</string>
-    <string name="azenith_version">AZenithi versioon</string>
+    <string name="azenith_version">Stellariumi versioon</string>
     <string name="balanced_io_scheduler">Tasakaalustatud I/O planeerija</string>
     <string name="balanced_io_scheduler_desc">Tasakaalustatud profiili planeerija</string>
     <string name="balanced_mali_gov">Tasakaalustatud Mali GPU juht</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Rakenduse teave</string>
     <string name="str_app_specific_settings_will_ove">Rakendusepõhised seaded alistavad globaalsed seaded; vaikimisi jätmine pärib globaalse konfiguratsiooni</string>
     <string name="str_apply_add_on_configurations_ta">Rakenda seadmele kohandatud optimeerimiskonfiguratsioonid; kui mängu jõudlus langeb, proovi vastav optimeering keelata</string>
-    <string name="str_archhaven_devs">ArchHaveni arendustiim</string>
+    <string name="str_archhaven_devs">ArchHaveni arendustiim | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automaatrežiim</string>
     <string name="str_available_nodes">Saadaval olevad sihtsõlmed (%1$d)</string>

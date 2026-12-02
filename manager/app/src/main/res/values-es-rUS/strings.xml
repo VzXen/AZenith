@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Acerca de AZenith</string>
+    <string name="about_azenith">Acerca de Stellarium</string>
     <string name="about_source_code">Ver código fuente en %1$s&lt;br/&gt;Únete a nuestro canal %2$s</string>
     <string name="accent_color">Color de acento</string>
     <string name="all_checks_finished">Todas las comprobaciones finalizadas</string>
     <string name="all_set">Todo listo, ahora puedes usar AZenith</string>
     <string name="allow_verbose_log">Registro detallado del demonio</string>
     <string name="android_version">Versión de Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nombre de la aplicación</string>
     <string name="app_priority">Prioridad de la aplicación</string>
     <string name="app_priority_control">Control de prioridad de la aplicación</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Configuración de la aplicación</string>
     <string name="appearance">Apariencia</string>
     <string name="applist_title">Lista de aplicaciones</string>
-    <string name="azenith_version">Versión de AZenith</string>
+    <string name="azenith_version">Versión de Stellarium</string>
     <string name="balanced_io_scheduler">Planificador de E/S equilibrado</string>
     <string name="balanced_io_scheduler_desc">Planificador utilizado en el perfil equilibrado</string>
     <string name="balanced_mali_gov">Gobernador de GPU Mali equilibrado</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Información de la aplicación</string>
     <string name="str_app_specific_settings_will_ove">La configuración específica de la aplicación anulará la configuración global. Mantener el valor predeterminado hereda la configuración global.</string>
     <string name="str_apply_add_on_configurations_ta">Aplica configuraciones de optimización adicionales adaptadas al dispositivo. Si el rendimiento del juego disminuye, intente desactivar la optimización correspondiente.</string>
-    <string name="str_archhaven_devs">Equipo de desarrollo de ArchHaven</string>
+    <string name="str_archhaven_devs">Equipo de desarrollo de ArchHaven | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Modo automático</string>
     <string name="str_available_nodes">Nodos objetivo disponibles (%1$d)</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Mayelana ne-AZenith</string>
+    <string name="about_azenith">Mayelana ne-Stellarium</string>
     <string name="about_source_code">Buka ikhodi yomthombo ku-%1$s&lt;br/&gt;Joyina isiteshi sethu %2$s</string>
     <string name="accent_color">Umbala ogqamile</string>
     <string name="all_checks_finished">Zonke izihloko seziqediwe</string>
     <string name="all_set">Konke kulungile, manje ungasebenzisa i-AZenith</string>
     <string name="allow_verbose_log">I-daemon ikhipha umbiko ogcwele</string>
     <string name="android_version">Inguqulo ye-Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Igama lesicelo</string>
     <string name="app_priority">Ukubaluleka kwesicelo</string>
     <string name="app_priority_control">Ukulawula ukubaluleka kwesicelo</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Izilungiselelo zesicelo</string>
     <string name="appearance">Ukubukeka</string>
     <string name="applist_title">Uhlu lwezicelo</string>
-    <string name="azenith_version">Inguqulo ye-AZenith</string>
+    <string name="azenith_version">Inguqulo ye-Stellarium</string>
     <string name="balanced_io_scheduler">Isihleli se-I/O esilinganiselwe</string>
     <string name="balanced_io_scheduler_desc">Isihleli esisetshenziswa ngohlelo olulinganiselwe</string>
     <string name="balanced_mali_gov">Umqondisi we-Mali GPU olinganiselwe</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Ulwazi lwesicelo</string>
     <string name="str_app_specific_settings_will_ove">Izilungiselelo ezikhethekile zesicelo zizokwemboza izilungiselelo ezijwayelekile; ukugcina okuzenzakalelayo kuzothola ukuhlelwa okujwayelekile</string>
     <string name="str_apply_add_on_configurations_ta">Faka ukuhlelwa okungeziwe okuhambisana nedivayisi; uma umdlalo wehlisa ukusebenza, zama ukuvala into ehambisanayo</string>
-    <string name="str_archhaven_devs">Ithimba labathuthukisi be-ArchHaven</string>
+    <string name="str_archhaven_devs">Ithimba labathuthukisi be-ArchHaven | forked by VzXen</string>
     <string name="str_author">Umbhali</string>
     <string name="str_auto_mode">Imodi ezenzakalelayo</string>
     <string name="str_available_nodes">Amanodi atholakalayo (%1$d)</string>

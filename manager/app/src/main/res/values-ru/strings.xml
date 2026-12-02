@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">О AZenith</string>
+    <string name="about_azenith">О Stellarium</string>
     <string name="about_source_code">Просмотреть исходный код на %1$s&lt;br/&gt;Присоединиться к нашему каналу %2$s</string>
     <string name="accent_color">Акцентный цвет</string>
     <string name="all_checks_finished">Все проверки завершены</string>
     <string name="all_set">Всё готово, теперь вы можете использовать AZenith</string>
     <string name="allow_verbose_log">Подробный журнал демона</string>
     <string name="android_version">Версия Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Имя приложения</string>
     <string name="app_priority">Приоритет приложения</string>
     <string name="app_priority_control">Управление приоритетом приложения</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Настройки приложения</string>
     <string name="appearance">Внешний вид</string>
     <string name="applist_title">Список приложений</string>
-    <string name="azenith_version">Версия AZenith</string>
+    <string name="azenith_version">Версия Stellarium</string>
     <string name="balanced_io_scheduler">Сбалансированный планировщик I/O</string>
     <string name="balanced_io_scheduler_desc">Планировщик, используемый в сбалансированном профиле</string>
     <string name="balanced_mali_gov">Регулятор GPU Mali для сбалансированного режима</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Информация о приложении</string>
     <string name="str_app_specific_settings_will_ove">Настройки для конкретного приложения переопределяют глобальные; оставьте по умолчанию для наследования глобальной конфигурации</string>
     <string name="str_apply_add_on_configurations_ta">Применение дополнительных оптимизаций, совместимых с устройством; при снижении производительности в игре попробуйте отключить соответствующую оптимизацию</string>
-    <string name="str_archhaven_devs">Команда разработчиков ArchHaven</string>
+    <string name="str_archhaven_devs">Команда разработчиков ArchHaven | forked by VzXen</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматический режим</string>
     <string name="str_available_nodes">Доступные целевые узлы (%1$d)</string>

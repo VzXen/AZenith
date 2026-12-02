@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Om AZenith</string>
+    <string name="about_azenith">Om Stellarium</string>
     <string name="about_source_code">Visa källkoden på %1$s&lt;br/&gt;Gå med i vår %2$s-kanal</string>
     <string name="accent_color">Accentfärg</string>
     <string name="all_checks_finished">Alla kontroller klara</string>
     <string name="all_set">Allt är klart, du kan nu använda AZenith</string>
     <string name="allow_verbose_log">Demonen loggar detaljerade loggar</string>
     <string name="android_version">Android-version</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Appnamn</string>
     <string name="app_priority">Appprioritet</string>
     <string name="app_priority_control">Prioritetskontroll för appar</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Appinställningar</string>
     <string name="appearance">Utseende</string>
     <string name="applist_title">Applista</string>
-    <string name="azenith_version">AZenith-version</string>
+    <string name="azenith_version">Stellarium-version</string>
     <string name="balanced_io_scheduler">Balanserad I/O-schemaläggare</string>
     <string name="balanced_io_scheduler_desc">Schemaläggare som används i balanserad profil</string>
     <string name="balanced_mali_gov">Balanserad Mali GPU-regulator</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Appinformation</string>
     <string name="str_app_specific_settings_will_ove">Appspecifika inställningar åsidosätter globala inställningar; behåll standard för att ärva global konfiguration</string>
     <string name="str_apply_add_on_configurations_ta">Tillämpa ytterligare optimeringskonfigurationer som är anpassade till enheten; om spelet presterar sämre, försök stänga av motsvarande optimeringsalternativ</string>
-    <string name="str_archhaven_devs">ArchHaven utvecklingsteam</string>
+    <string name="str_archhaven_devs">ArchHaven utvecklingsteam | forked by VzXen</string>
     <string name="str_author">Författare</string>
     <string name="str_auto_mode">Automatiskt läge</string>
     <string name="str_available_nodes">Tillgängliga mål noder (%1$d)</string>

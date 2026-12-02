@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">O AZenith</string>
+    <string name="about_azenith">O Stellarium</string>
     <string name="about_source_code">Oglejte si izvorno kodo na %1$s&lt;br/&gt;Pridružite se našemu kanalu %2$s</string>
     <string name="accent_color">Poudarjena barva</string>
     <string name="all_checks_finished">Vsi pregledi končani</string>
     <string name="all_set">Vse pripravljeno, zdaj lahko uporabljate AZenith</string>
     <string name="allow_verbose_log">Podroben izpis dnevnika ozadja</string>
     <string name="android_version">Različica Androida</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Ime aplikacije</string>
     <string name="app_priority">Prioriteta aplikacije</string>
     <string name="app_priority_control">Nadzor prioritete aplikacije</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Nastavitve aplikacije</string>
     <string name="appearance">Videz</string>
     <string name="applist_title">Seznam aplikacij</string>
-    <string name="azenith_version">Različica AZenith</string>
+    <string name="azenith_version">Različica Stellarium</string>
     <string name="balanced_io_scheduler">Uravnoteženi načrtovalnik V/I</string>
     <string name="balanced_io_scheduler_desc">Načrtovalnik, uporabljen v uravnoteženem profilu</string>
     <string name="balanced_mali_gov">Uravnoteženi regulator Mali GPU</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Podatki o aplikaciji</string>
     <string name="str_app_specific_settings_will_ove">Nastavitve za posamezno aplikacijo bodo preglasile globalne nastavitve; pusti privzeto za podedovanje globalne konfiguracije</string>
     <string name="str_apply_add_on_configurations_ta">Uporabi dodatne optimizacijske konfiguracije za napravo; če igra izgubi zmogljivost, poskusi izklopiti ustrezen element optimizacije</string>
-    <string name="str_archhaven_devs">Razvijalci ArchHaven</string>
+    <string name="str_archhaven_devs">Razvijalci ArchHaven | forked by VzXen</string>
     <string name="str_author">Avtor</string>
     <string name="str_auto_mode">Samodejni način</string>
     <string name="str_available_nodes">Razpoložljiva ciljna vozlišča (%1$d)</string>

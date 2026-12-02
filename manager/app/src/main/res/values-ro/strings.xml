@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Despre AZenith</string>
+    <string name="about_azenith">Despre Stellarium</string>
     <string name="about_source_code">Vezi codul sursă pe %1$s&lt;br/&gt;Alătură-te canalului nostru %2$s</string>
     <string name="accent_color">Culoare accent</string>
     <string name="all_checks_finished">Toate verificările s-au încheiat</string>
     <string name="all_set">Totul este pregătit, acum puteți utiliza AZenith</string>
     <string name="allow_verbose_log">Procesul daemon scoate jurnal detaliat</string>
     <string name="android_version">Versiune Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nume aplicație</string>
     <string name="app_priority">Prioritate aplicație</string>
     <string name="app_priority_control">Control prioritate aplicație</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Setări aplicație</string>
     <string name="appearance">Aspect</string>
     <string name="applist_title">Listă aplicații</string>
-    <string name="azenith_version">Versiune AZenith</string>
+    <string name="azenith_version">Versiune Stellarium</string>
     <string name="balanced_io_scheduler">Planificator I/O echilibrat</string>
     <string name="balanced_io_scheduler_desc">Planificatorul utilizat în configurația echilibrată</string>
     <string name="balanced_mali_gov">Governor GPU Mali echilibrat</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informații aplicație</string>
     <string name="str_app_specific_settings_will_ove">Setările specifice aplicației vor suprascrie setările globale. Păstrarea valorilor implicite moștenește configurația globală.</string>
     <string name="str_apply_add_on_configurations_ta">Aplică configurațiile suplimentare adaptate pentru dispozitiv. Dacă jocul are performanțe scăzute, încercați să dezactivați opțiunile de optimizare corespunzătoare.</string>
-    <string name="str_archhaven_devs">Echipa de dezvoltare ArchHaven</string>
+    <string name="str_archhaven_devs">Echipa de dezvoltare ArchHaven | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Mod automat</string>
     <string name="str_available_nodes">Noduri țintă disponibile (%1$d)</string>

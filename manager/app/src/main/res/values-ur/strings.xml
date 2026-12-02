@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith کے بارے میں</string>
+    <string name="about_azenith">Stellarium کے بارے میں</string>
     <string name="about_source_code">%1$s پر سورس کوڈ دیکھیں&lt;br/&gt;ہمارے %2$s چینل میں شامل ہوں</string>
     <string name="accent_color">اکسینٹ رنگ</string>
     <string name="all_checks_finished">تمام چیک مکمل</string>
     <string name="all_set">سب کچھ تیار ہے، اب آپ AZenith استعمال کر سکتے ہیں</string>
     <string name="allow_verbose_log">ڈیمن تفصیلی لاگ آؤٹ پٹ</string>
     <string name="android_version">Android ورژن</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ایپ کا نام</string>
     <string name="app_priority">ایپ کی ترجیح</string>
     <string name="app_priority_control">ایپ کی ترجیح کا کنٹرول</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">ایپ کی ترتیبات</string>
     <string name="appearance">ظاہری شکل</string>
     <string name="applist_title">ایپ کی فہرست</string>
-    <string name="azenith_version">AZenith ورژن</string>
+    <string name="azenith_version">Stellarium ورژن</string>
     <string name="balanced_io_scheduler">متوازن I/O شیڈولر</string>
     <string name="balanced_io_scheduler_desc">متوازن کنفیگریشن پروفائل میں استعمال ہونے والا شیڈولر</string>
     <string name="balanced_mali_gov">متوازن Mali GPU گورنر</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ایپ کی معلومات</string>
     <string name="str_app_specific_settings_will_ove">ایپ مخصوص ترتیبات عالمی ترتیبات کو اوور رائڈ کریں گی، ڈیفالٹ رکھنے پر عالمی کنفیگریشن استعمال ہوگی</string>
     <string name="str_apply_add_on_configurations_ta">ڈیوائس کے لیے موزوں اضافی اصلاحات لاگو کریں؛ اگر گیم میں کارکردگی کم ہو تو متعلقہ آپشن کو بند کرنے کی کوشش کریں</string>
-    <string name="str_archhaven_devs">ArchHaven ڈیولپمنٹ ٹیم</string>
+    <string name="str_archhaven_devs">ArchHaven ڈیولپمنٹ ٹیم | forked by VzXen</string>
     <string name="str_author">مصنف</string>
     <string name="str_auto_mode">آٹو موڈ</string>
     <string name="str_available_nodes">دستیاب ہدف نوڈس (%1$d)</string>

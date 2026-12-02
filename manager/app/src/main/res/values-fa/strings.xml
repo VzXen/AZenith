@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">درباره AZenith</string>
+    <string name="about_azenith">درباره Stellarium</string>
     <string name="about_source_code">مشاهده کد منبع در %1$s&lt;br/&gt;به کانال %2$s ما بپیوندید</string>
     <string name="accent_color">رنگ تاکیدی</string>
     <string name="all_checks_finished">همه بررسی‌ها به پایان رسید</string>
     <string name="all_set">همه چیز آماده است، اکنون می‌توانید از AZenith استفاده کنید</string>
     <string name="allow_verbose_log">خروجی لاگ دقیق برای دیمون</string>
     <string name="android_version">نسخه اندروید</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">نام برنامه</string>
     <string name="app_priority">اولویت برنامه</string>
     <string name="app_priority_control">کنترل اولویت برنامه</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">تنظیمات برنامه</string>
     <string name="appearance">ظاهر</string>
     <string name="applist_title">لیست برنامه‌ها</string>
-    <string name="azenith_version">نسخه AZenith</string>
+    <string name="azenith_version">نسخه Stellarium</string>
     <string name="balanced_io_scheduler">زمان‌بند I/O متوازن</string>
     <string name="balanced_io_scheduler_desc">زمان‌بند مورد استفاده در پیکربندی متوازن</string>
     <string name="balanced_mali_gov">Governor Mali متوازن</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">اطلاعات برنامه</string>
     <string name="str_app_specific_settings_will_ove">تنظیمات اختصاصی برنامه تنظیمات سراسری را بازنویسی می‌کند؛ در صورت نگه داشتن پیش‌فرض، از پیکربندی سراسری استفاده می‌شود</string>
     <string name="str_apply_add_on_configurations_ta">اعمال پیکربندی‌های بهینه اضافی متناسب با دستگاه؛ اگر بازی دچار افت عملکرد شد، می‌توانید موارد بهینه‌سازی مربوطه را غیرفعال کنید</string>
-    <string name="str_archhaven_devs">تیم توسعه ArchHaven</string>
+    <string name="str_archhaven_devs">تیم توسعه ArchHaven | forked by VzXen</string>
     <string name="str_author">نویسنده</string>
     <string name="str_auto_mode">حالت خودکار</string>
     <string name="str_available_nodes">گره‌های هدف موجود (%1$d)</string>

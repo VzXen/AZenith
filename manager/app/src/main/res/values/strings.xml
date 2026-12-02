@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">About AZenith</string>
+    <string name="about_azenith">About Stellarium</string>
     <string name="about_source_code">View source code on %1$s&lt;br/&gt;Join our %2$s channel</string>
     <string name="accent_color">Accent Color</string>
     <string name="all_checks_finished">All checks finished</string>
     <string name="all_set">All set, you can now use AZenith</string>
     <string name="allow_verbose_log">Daemon verbose logging</string>
     <string name="android_version">Android Version</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">App Name</string>
     <string name="app_priority">App Priority</string>
     <string name="app_priority_control">App Priority Control</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">App Settings</string>
     <string name="appearance">Appearance</string>
     <string name="applist_title">App List</string>
-    <string name="azenith_version">AZenith Version</string>
+    <string name="azenith_version">Stellarium Version</string>
     <string name="balanced_io_scheduler">Balanced I/O Scheduler</string>
     <string name="balanced_io_scheduler_desc">Scheduler used in balanced profile</string>
     <string name="balanced_mali_gov">Balanced Mali GPU Governor</string>
@@ -472,7 +472,7 @@
     <string name="str_app_info">App Info</string>
     <string name="str_app_specific_settings_will_ove">App-specific settings will override global settings; keep default to inherit global configuration</string>
     <string name="str_apply_add_on_configurations_ta">Apply additional optimization configurations tailored to the device. If a game experiences performance drops, try disabling the corresponding optimization.</string>
-    <string name="str_archhaven_devs">ArchHaven Developers</string>
+    <string name="str_archhaven_devs">ArchHaven Developers | forked by VzXen</string>
     <string name="str_author">Author</string>
     <string name="str_auto_mode">Auto Mode</string>
     <string name="str_available_nodes">Available Target Nodes (%1$d)</string>

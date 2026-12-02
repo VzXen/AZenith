@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Over AZenith</string>
+    <string name="about_azenith">Over Stellarium</string>
     <string name="about_source_code">Bekijk broncode op %1$s&lt;br/&gt;Word lid van ons %2$s kanaal</string>
     <string name="accent_color">Accentkleur</string>
     <string name="all_checks_finished">Alle controles voltooid</string>
     <string name="all_set">Alles klaar, u kunt nu AZenith gebruiken</string>
     <string name="allow_verbose_log">Daemon gedetailleerde logboeken</string>
     <string name="android_version">Android-versie</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">App-naam</string>
     <string name="app_priority">App-prioriteit</string>
     <string name="app_priority_control">App-prioriteitscontrole</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">App-instellingen</string>
     <string name="appearance">Uiterlijk</string>
     <string name="applist_title">App-lijst</string>
-    <string name="azenith_version">AZenith-versie</string>
+    <string name="azenith_version">Stellarium-versie</string>
     <string name="balanced_io_scheduler">Gebalanceerde I/O-planner</string>
     <string name="balanced_io_scheduler_desc">Planner gebruikt door gebalanceerd profiel</string>
     <string name="balanced_mali_gov">Gebalanceerde Mali GPU-gov</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">App-informatie</string>
     <string name="str_app_specific_settings_will_ove">App-specifieke instellingen overschrijven globale instellingen; standaard laten om globale configuratie over te nemen</string>
     <string name="str_apply_add_on_configurations_ta">Pas extra optimalisaties voor apparaat aan; als game-prestaties afnemen, probeer betreffende optimalisaties uit te schakelen</string>
-    <string name="str_archhaven_devs">ArchHaven ontwikkelteam</string>
+    <string name="str_archhaven_devs">ArchHaven ontwikkelteam | forked by VzXen</string>
     <string name="str_author">Auteur</string>
     <string name="str_auto_mode">Automatische modus</string>
     <string name="str_available_nodes">Beschikbare doelknooppunten (%1$d)</string>

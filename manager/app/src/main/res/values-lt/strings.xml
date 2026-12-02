@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Apie AZenith</string>
+    <string name="about_azenith">Apie Stellarium</string>
     <string name="about_source_code">Peržiūrėti šaltinio kodą %1$s&lt;br/&gt;Prisijunkite prie mūsų %2$s kanalo</string>
     <string name="accent_color">Akcentinė spalva</string>
     <string name="all_checks_finished">Visi patikrinimai baigti</string>
     <string name="all_set">Viskas paruošta, dabar galite naudoti AZenith</string>
     <string name="allow_verbose_log">Išsamus demono žurnalas</string>
     <string name="android_version">Android versija</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Programos pavadinimas</string>
     <string name="app_priority">Programos prioritetas</string>
     <string name="app_priority_control">Programos prioriteto valdymas</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Programos nustatymai</string>
     <string name="appearance">Išvaizda</string>
     <string name="applist_title">Programų sąrašas</string>
-    <string name="azenith_version">AZenith versija</string>
+    <string name="azenith_version">Stellarium versija</string>
     <string name="balanced_io_scheduler">Subalansuotas I/O planuoklis</string>
     <string name="balanced_io_scheduler_desc">Planuoklis, naudojamas subalansuotame profilyje</string>
     <string name="balanced_mali_gov">Subalansuotas Mali GPU valdiklis</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Programos informacija</string>
     <string name="str_app_specific_settings_will_ove">Programai būdingi nustatymai pakeis visuotinius nustatymus; palikite numatytuosius, kad paveldėtų visuotinę konfigūraciją</string>
     <string name="str_apply_add_on_configurations_ta">Taikyti papildomas optimizacijas, pritaikytas prie įrenginio; jei žaidime sumažėja našumas, pabandykite išjungti atitinkamą optimizaciją</string>
-    <string name="str_archhaven_devs">ArchHaven kūrėjų komanda</string>
+    <string name="str_archhaven_devs">ArchHaven kūrėjų komanda | forked by VzXen</string>
     <string name="str_author">Autorius</string>
     <string name="str_auto_mode">Automatinis režimas</string>
     <string name="str_available_nodes">Prieinami mazgai (%1$d)</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenithについて</string>
+    <string name="about_azenith">Stellariumについて</string>
     <string name="about_source_code">ソースコードは %1$s でご覧ください&lt;br/&gt;%2$s チャンネルに参加</string>
     <string name="accent_color">アクセントカラー</string>
     <string name="all_checks_finished">全てのチェックが完了しました</string>
     <string name="all_set">準備完了、AZenith をご利用いただけます</string>
     <string name="allow_verbose_log">デーモンが詳細なログを出力</string>
     <string name="android_version">Androidバージョン</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">アプリ名</string>
     <string name="app_priority">アプリの優先度</string>
     <string name="app_priority_control">アプリの優先度制御</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">アプリ設定</string>
     <string name="appearance">外観</string>
     <string name="applist_title">アプリリスト</string>
-    <string name="azenith_version">AZenithバージョン</string>
+    <string name="azenith_version">Stellariumバージョン</string>
     <string name="balanced_io_scheduler">バランスI/Oスケジューラ</string>
     <string name="balanced_io_scheduler_desc">バランスプロファイルで使用するスケジューラ</string>
     <string name="balanced_mali_gov">バランスMali GPUガバナー</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">アプリ情報</string>
     <string name="str_app_specific_settings_will_ove">アプリ固有の設定はグローバル設定を上書きします。デフォルトのままにするとグローバル構成が継承されます</string>
     <string name="str_apply_add_on_configurations_ta">デバイスに適合する追加の最適化設定を適用します。ゲームのパフォーマンスが低下した場合は、対応する最適化を無効にしてみてください</string>
-    <string name="str_archhaven_devs">ArchHaven開発チーム</string>
+    <string name="str_archhaven_devs">ArchHaven開発チーム | forked by VzXen</string>
     <string name="str_author">作者</string>
     <string name="str_auto_mode">自動モード</string>
     <string name="str_available_nodes">利用可能なターゲットノード (%1$d)</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith-ийн тухай</string>
+    <string name="about_azenith">Stellarium-ийн тухай</string>
     <string name="about_source_code">%1$s-ээр эх кодыг үзэх&lt;br/&gt;манай %2$s сувагт нэгдэх</string>
     <string name="accent_color">Өнгөний схем</string>
     <string name="all_checks_finished">Бүх шалгалт дууссан</string>
     <string name="all_set">Бүх зүйл бэлэн, та одоо AZenith-ийг ашиглаж болно</string>
     <string name="allow_verbose_log">Дэлгэрэнгүй бүртгэл гаргах (демон)</string>
     <string name="android_version">Android хувилбар</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Програмын нэр</string>
     <string name="app_priority">Програмын тэргүүлэх чиглэл</string>
     <string name="app_priority_control">Програмын тэргүүлэх чиглэлийн хяналт</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Програмын тохиргоо</string>
     <string name="appearance">Гадаад байдал</string>
     <string name="applist_title">Програмын жагсаалт</string>
-    <string name="azenith_version">AZenith хувилбар</string>
+    <string name="azenith_version">Stellarium хувилбар</string>
     <string name="balanced_io_scheduler">Тэнцвэртэй I/O хуваарьлагч</string>
     <string name="balanced_io_scheduler_desc">Тэнцвэртэй тохиргоонд ашиглах хуваарьлагч</string>
     <string name="balanced_mali_gov">Тэнцвэртэй Mali GPU зохицуулагч</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Програмын мэдээлэл</string>
     <string name="str_app_specific_settings_will_ove">Програмын тусгай тохиргоо нь ерөнхий тохиргоог дарах болно. Анхдагчаар үлдээвэл ерөнхий тохиргоог өвлөнө</string>
     <string name="str_apply_add_on_configurations_ta">Төхөөрөмжид тохирсон нэмэлт оновчтой тохиргоог хэрэглэх. Хэрэв тоглоомын гүйцэтгэл муудвал холбогдох оновчлолыг унтрааж үзнэ үү</string>
-    <string name="str_archhaven_devs">ArchHaven хөгжүүлэгч баг</string>
+    <string name="str_archhaven_devs">ArchHaven хөгжүүлэгч баг | forked by VzXen</string>
     <string name="str_author">Зохиогч</string>
     <string name="str_auto_mode">Автомат горим</string>
     <string name="str_available_nodes">Боломжтой зорилтот цэгүүд (%1$d)</string>

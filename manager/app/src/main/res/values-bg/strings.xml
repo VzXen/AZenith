@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Относно AZenith</string>
+    <string name="about_azenith">Относно Stellarium</string>
     <string name="about_source_code">Вижте изходния код на %1$s&lt;br/&gt;Присъединете се към нашия %2$s канал</string>
     <string name="accent_color">Акцентен цвят</string>
     <string name="all_checks_finished">Всички проверки завършени</string>
     <string name="all_set">Всичко е готово, вече можете да използвате AZenith</string>
     <string name="allow_verbose_log">Демонът извежда подробен лог</string>
     <string name="android_version">Версия на Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Име на приложението</string>
     <string name="app_priority">Приоритет на приложението</string>
     <string name="app_priority_control">Контрол на приоритета на приложението</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Настройки на приложението</string>
     <string name="appearance">Външен вид</string>
     <string name="applist_title">Списък с приложения</string>
-    <string name="azenith_version">Версия на AZenith</string>
+    <string name="azenith_version">Версия на Stellarium</string>
     <string name="balanced_io_scheduler">Балансиран I/O планировчик</string>
     <string name="balanced_io_scheduler_desc">Планировчик, използван от балансирания профил</string>
     <string name="balanced_mali_gov">Балансиран Mali GPU губернатор</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Информация за приложението</string>
     <string name="str_app_specific_settings_will_ove">Специфичните настройки за приложението ще заменят глобалните настройки. Ако оставите по подразбиране, ще се наследят глобалните конфигурации.</string>
     <string name="str_apply_add_on_configurations_ta">Приложете допълнителни оптимизирани конфигурации, съобразени с устройството. Ако играта покаже спад в производителността, опитайте да изключите съответните оптимизации.</string>
-    <string name="str_archhaven_devs">ArchHaven разработчици</string>
+    <string name="str_archhaven_devs">ArchHaven разработчици | forked by VzXen</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматичен режим</string>
     <string name="str_available_nodes">Налични целеви възли (%1$d)</string>

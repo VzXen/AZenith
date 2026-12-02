@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Om AZenith</string>
+    <string name="about_azenith">Om Stellarium</string>
     <string name="about_source_code">Se kildekoden på %1$s&lt;br/&gt;Bli med i vår %2$s-kanal</string>
     <string name="accent_color">Aksentfarge</string>
     <string name="all_checks_finished">Alle kontroller fullført</string>
     <string name="all_set">Alt er klart, du kan nå bruke AZenith</string>
     <string name="allow_verbose_log">Daemon skriver detaljerte logger</string>
     <string name="android_version">Android-versjon</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Appnavn</string>
     <string name="app_priority">App-prioritet</string>
     <string name="app_priority_control">Prioritetskontroll for apper</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">App-innstillinger</string>
     <string name="appearance">Utseende</string>
     <string name="applist_title">App-liste</string>
-    <string name="azenith_version">AZenith-versjon</string>
+    <string name="azenith_version">Stellarium-versjon</string>
     <string name="balanced_io_scheduler">Balansert I/O-planlegger</string>
     <string name="balanced_io_scheduler_desc">Planlegger brukt i balansert profil</string>
     <string name="balanced_mali_gov">Balansert Mali GPU-regulator</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Appinformasjon</string>
     <string name="str_app_specific_settings_will_ove">App-spesifikke innstillinger overstyrer globale innstillinger; behold standard for å arve global konfigurasjon</string>
     <string name="str_apply_add_on_configurations_ta">Bruk tilleggsoptimaliseringer for enheten. Hvis spillet opplever ytelsesfall, prøv å deaktivere tilsvarende optimaliseringer.</string>
-    <string name="str_archhaven_devs">ArchHaven-utviklingsteam</string>
+    <string name="str_archhaven_devs">ArchHaven-utviklingsteam | forked by VzXen</string>
     <string name="str_author">Forfatter</string>
     <string name="str_auto_mode">Automatisk modus</string>
     <string name="str_available_nodes">Tilgjengelige målnoder (%1$d)</string>
