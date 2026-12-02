@@ -40,6 +40,9 @@
     <string name="cd_wallpaper">Device Wallpaper</string>
     <string name="charging_threshold">Charging Threshold</string>
     <string name="charging_threshold_desc">Automatically start charging when battery drops below the threshold</string>
+    <string name="bypass_threshold_enabled">Use charging threshold</string>
+    <string name="bypass_threshold_enabled_desc">When off, bypass starts as soon as the charger is connected</string>
+    <string name="bypass_threshold_presets">Quick presets</string>
     <string name="check_root_access">Check Root Access</string>
     <string name="color_blue">Blue</string>
     <string name="color_blue_desc">Adjust blue channel intensity</string>

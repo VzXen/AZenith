@@ -102,6 +102,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -998,6 +999,7 @@ private fun BypassChargingSubPane(
     var bypassPath by remember { mutableStateOf("") }
     var bypassState by remember { mutableStateOf(false) }
     var thresholdValue by remember { mutableFloatStateOf(20f) }
+    var thresholdEnabled by remember { mutableStateOf(true) }
 
     var availableNodes by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var isLoadingNodes by remember { mutableStateOf(true) }
@@ -1041,6 +1043,7 @@ private fun BypassChargingSubPane(
             bypassPath = cfg.bypassPath
             bypassState = cfg.bypassChg
             thresholdValue = cfg.bypassChgThreshold.toFloat().coerceIn(20f, 50f)
+            thresholdEnabled = cfg.bypassChgThresholdEnabled
         }
         refreshNodes()
     }
@@ -1305,6 +1308,11 @@ private fun BypassChargingSubPane(
                     BypassThresholdSliderCard(
                         threshold = thresholdValue,
                         enabled = isConfigured,
+                        thresholdEnabled = thresholdEnabled,
+                        onThresholdEnabledChange = { isEnabled ->
+                            thresholdEnabled = isEnabled
+                            ConfigUtils.setBool("bypass_chg_threshold_enabled", isEnabled)
+                        },
                         onThresholdChange = { thresholdValue = it },
                         onThresholdChangeFinished = { finalVal ->
                             val roundVal = finalVal.roundToInt()
@@ -2525,7 +2533,9 @@ private fun BypassThresholdSliderCard(
     onThresholdChangeFinished: (Float) -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(20.dp),
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    thresholdEnabled: Boolean = true,
+    onThresholdEnabledChange: (Boolean) -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
     var sliderValue by remember(threshold) { mutableFloatStateOf(threshold.coerceIn(20f, 50f)) }
@@ -2572,29 +2582,44 @@ private fun BypassThresholdSliderCard(
                             color = scheme.onSurface
                         )
                         Text(
-                            text = stringResource(R.string.charging_threshold_desc),
+                            text = if (thresholdEnabled) {
+                                stringResource(R.string.charging_threshold_desc)
+                            } else {
+                                stringResource(R.string.bypass_threshold_enabled_desc)
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant.copy(alpha = 0.82f)
                         )
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (enabled) scheme.primaryContainer else scheme.surfaceContainerHighest
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        text = "${sliderValue.roundToInt()}%",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = if (enabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (enabled) scheme.primaryContainer else scheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            text = "${sliderValue.roundToInt()}%",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = if (enabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    Switch(
+                        checked = thresholdEnabled,
+                        onCheckedChange = onThresholdEnabledChange,
+                        enabled = enabled
                     )
                 }
             }
 
             ZenithSlider(
                 value = sliderValue,
-                enabled = enabled,
+                enabled = enabled && thresholdEnabled,
                 onValueChange = {
                     val step = 5f
                     val snapped = (it / step).roundToInt() * step

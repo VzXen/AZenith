@@ -1520,6 +1520,7 @@ pub fn handle_dynamic_bypass(ctx: &mut DaemonContext) {
             || (ctx.game.gamestart.is_some() && IS_TRUE!(ctx.opts_bypass_charging()));
         if bypass_active_session {
             let threshold = ctx.config.bypass_chg_threshold;
+            let threshold_enabled = ctx.config.bypass_chg_threshold_enabled;
             let current_battery = ctx.current_system_cache.battery_level;
             let is_device_charging = ctx.current_system_cache.is_charging != 0;
 
@@ -1531,16 +1532,32 @@ pub fn handle_dynamic_bypass(ctx: &mut DaemonContext) {
                 ctx.config.bypass_chg
             };
 
+            // With the threshold toggle off, bypass engages as soon as the
+            // charger is connected instead of waiting for the battery level.
+            let threshold_reached = !threshold_enabled || current_battery >= threshold;
+
             if current_battery >= 0 && bypass_charging_allowed && is_device_charging {
-                if current_battery >= threshold {
+                if threshold_reached {
                     if read_current_ma() > 50 {
                         if !ctx.bypass.bypass_applied && enable_bypass(ctx) == 0 {
-                            log_info!("bypass", "bypass enabled battery={} threshold={}", current_battery, threshold);
+                            log_info!(
+                                "bypass",
+                                "bypass enabled battery={} threshold={} threshold_enabled={}",
+                                current_battery,
+                                threshold,
+                                threshold_enabled
+                            );
                             ctx.bypass.bypass_applied = true;
                         }
                     }
                 } else if ctx.bypass.bypass_applied {
-                    log_info!("bypass", "bypass disabled battery={} threshold={}", current_battery, threshold);
+                    log_info!(
+                        "bypass",
+                        "bypass disabled battery={} threshold={} threshold_enabled={}",
+                        current_battery,
+                        threshold,
+                        threshold_enabled
+                    );
                     disable_bypass(ctx);
                     ctx.bypass.bypass_applied = false;
                 }

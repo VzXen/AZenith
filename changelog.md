@@ -1,3 +1,12 @@
+## Stellarium 5.6.2
+### • Changelog
+- Added an on/off toggle for the Bypass Charge charging threshold
+- When the toggle is off, bypass charging starts as soon as the charger is connected instead of waiting for the threshold
+- Added quick 20/30/40/50 presets under the threshold slider
+- The threshold toggle is also available inside the GameSpace bypass settings
+- Existing configs keep the old behaviour: the threshold stays enabled by default
+
+
 ## Stellarium 5.6.1
 ### • Changelog
 - Fixed the daemon integrity check that rejected the Stellarium module name ("Trying to rename me?")

@@ -561,13 +561,15 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
     if old_cfg.bypass_path != new_cfg.bypass_path
         || old_cfg.bypass_chg != new_cfg.bypass_chg
         || old_cfg.bypass_chg_threshold != new_cfg.bypass_chg_threshold
+        || old_cfg.bypass_chg_threshold_enabled != new_cfg.bypass_chg_threshold_enabled
     {
         log_info!(
             "inotify",
-            "config.json bypass updated chg={} path={} threshold={}",
+            "config.json bypass updated chg={} path={} threshold={} threshold_enabled={}",
             new_cfg.bypass_chg,
             new_cfg.bypass_path,
-            new_cfg.bypass_chg_threshold
+            new_cfg.bypass_chg_threshold,
+            new_cfg.bypass_chg_threshold_enabled
         );
         crate::bypass::handle_dynamic_bypass(ctx);
     }

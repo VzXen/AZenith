@@ -73,9 +73,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -158,6 +155,7 @@ fun BypassChargeScreen(navController: NavController) {
     var bypassPath by remember { mutableStateOf("") }
     var bypassChgState by remember { mutableStateOf<Boolean?>(null) }
     var thresholdValue by remember { mutableStateOf<Float?>(null) }
+    var thresholdEnabled by remember { mutableStateOf<Boolean?>(null) }
     
     val isUnsupported = bypassPath == "UNSUPPORTED"
     val isNeedSetup = bypassPath == "NEED_SETUP"
@@ -173,6 +171,7 @@ fun BypassChargeScreen(navController: NavController) {
             val cfg = ConfigUtils.load()
             bypassPath = cfg.bypassPath
             thresholdValue = cfg.bypassChgThreshold.toFloat().coerceIn(20f, 50f)
+            thresholdEnabled = cfg.bypassChgThresholdEnabled
             bypassChgState = cfg.bypassChg
         }
     }
@@ -198,6 +197,18 @@ fun BypassChargeScreen(navController: NavController) {
         bypassChgState = isChecked
         writeScope.launch(Dispatchers.IO) {
             ConfigUtils.setBool("bypass_chg", isChecked)
+        }
+    }
+    val onToggleThreshold: (Boolean) -> Unit = { isEnabled ->
+        thresholdEnabled = isEnabled
+        writeScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("bypass_chg_threshold_enabled", isEnabled)
+        }
+    }
+    val onThresholdPreset: (Int) -> Unit = { preset ->
+        thresholdValue = preset.toFloat()
+        writeScope.launch(Dispatchers.IO) {
+            ConfigUtils.setInt("bypass_chg_threshold", preset)
         }
     }
 
@@ -263,9 +274,12 @@ fun BypassChargeScreen(navController: NavController) {
                         isNeedSetup = isNeedSetup,
                         bypassChgState = bypassChgState,
                         thresholdValue = thresholdValue,
+                        thresholdEnabled = thresholdEnabled,
                         onToggle = onToggleBypass,
+                        onToggleThreshold = onToggleThreshold,
                         onThresholdChange = onThresholdChange,
                         onThresholdFinished = onThresholdFinished,
+                        onThresholdPreset = onThresholdPreset,
                         onOpenCheck = { navController.navigate("bypasschg_check") }
                     )
                 }
@@ -298,9 +312,12 @@ fun BypassChargeScreen(navController: NavController) {
                     isNeedSetup = isNeedSetup,
                     bypassChgState = bypassChgState,
                     thresholdValue = thresholdValue,
+                    thresholdEnabled = thresholdEnabled,
                     onToggle = onToggleBypass,
+                    onToggleThreshold = onToggleThreshold,
                     onThresholdChange = onThresholdChange,
                     onThresholdFinished = onThresholdFinished,
+                    onThresholdPreset = onThresholdPreset,
                     onOpenCheck = { navController.navigate("bypasschg_check") }
                 )
             }
@@ -354,9 +371,12 @@ private fun LazyListScope.bypassOptionItems(
     isNeedSetup: Boolean,
     bypassChgState: Boolean?,
     thresholdValue: Float?,
+    thresholdEnabled: Boolean?,
     onToggle: (Boolean) -> Unit,
+    onToggleThreshold: (Boolean) -> Unit,
     onThresholdChange: (Float) -> Unit,
     onThresholdFinished: (Float) -> Unit,
+    onThresholdPreset: (Int) -> Unit,
     onOpenCheck: () -> Unit
 ) {
     item {
@@ -455,8 +475,30 @@ private fun LazyListScope.bypassOptionItems(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.bypass_threshold_enabled),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colorScheme.onSurface
+                                )
+
+                                Switch(
+                                    checked = thresholdEnabled ?: true,
+                                    onCheckedChange = onToggleThreshold,
+                                    enabled = !isUnsupported
+                                )
+                            }
+
                             Text(
-                                text = stringResource(R.string.charging_threshold_desc),
+                                text = if (thresholdEnabled == false) {
+                                    stringResource(R.string.bypass_threshold_enabled_desc)
+                                } else {
+                                    stringResource(R.string.charging_threshold_desc)
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colorScheme.outline
                             )
@@ -497,12 +539,12 @@ private fun LazyListScope.bypassOptionItems(
 
                             ZenithSlider(
                                 value = animatedSliderValue,
-                                enabled = !isUnsupported,
+                                enabled = !isUnsupported && thresholdEnabled != false,
                                 onValueChange = onThresholdChange,
                                 onValueChangeFinished = { onThresholdFinished(currentVal) },
                                 valueRange = 20f..50f,
                                 steps = 5,
-                                accent = if (isUnsupported) colorScheme.outline else colorScheme.primary,
+                                accent = if (isUnsupported || thresholdEnabled == false) colorScheme.outline else colorScheme.primary,
                                 modifier = Modifier.fillMaxWidth().height(40.dp)
                             )
 
@@ -512,6 +554,39 @@ private fun LazyListScope.bypassOptionItems(
                             ) {
                                 Text(stringResource(R.string.str_20), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
                                 Text(stringResource(R.string.str_50), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Text(
+                                text = stringResource(R.string.bypass_threshold_presets),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.onSurfaceVariant
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(20, 30, 40, 50).forEach { preset ->
+                                    val selected = currentVal.roundToInt() == preset
+                                    OutlinedButton(
+                                        onClick = { onThresholdPreset(preset) },
+                                        enabled = !isUnsupported && thresholdEnabled != false,
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = if (selected) colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
+                                        )
+                                    ) {
+                                        Text(
+                                            text = "$preset%",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

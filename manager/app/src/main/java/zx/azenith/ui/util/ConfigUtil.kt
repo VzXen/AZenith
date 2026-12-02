@@ -90,7 +90,8 @@ data class AZenithConfig(
     // Bypass Charging
     @SerialName("bypass_chg") val bypassChg: Boolean = false,
     @SerialName("bypass_path") val bypassPath: String = "NEED_SETUP",
-    @SerialName("bypass_chg_threshold") val bypassChgThreshold: Int = 20
+    @SerialName("bypass_chg_threshold") val bypassChgThreshold: Int = 20,
+    @SerialName("bypass_chg_threshold_enabled") val bypassChgThresholdEnabled: Boolean = true
 )
 
 object ConfigUtils {
@@ -275,6 +276,7 @@ object ConfigUtils {
             "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "bypass_chg"
             "bypass_path", "persist.sys.azenithconf.bypasspath" -> "bypass_path"
             "bypass_chg_threshold", "persist.sys.azenithconf.bypasschgthreshold" -> "bypass_chg_threshold"
+            "bypass_chg_threshold_enabled", "persist.sys.azenithconf.bypasschgthresholdenabled" -> "bypass_chg_threshold_enabled"
             else -> null
         }
     }
@@ -325,6 +327,7 @@ object ConfigUtils {
             "bypass_chg" -> cfg.bypassChg.toString()
             "bypass_path" -> cfg.bypassPath
             "bypass_chg_threshold" -> cfg.bypassChgThreshold.toString()
+            "bypass_chg_threshold_enabled" -> cfg.bypassChgThresholdEnabled.toString()
             else -> ""
         }
     }
@@ -376,6 +379,7 @@ object ConfigUtils {
             "bypass_chg" -> cfg.copy(bypassChg = parseFlexibleBool(valStr))
             "bypass_path" -> cfg.copy(bypassPath = valStr)
             "bypass_chg_threshold" -> cfg.copy(bypassChgThreshold = valStr.trim().toIntOrNull() ?: 20)
+            "bypass_chg_threshold_enabled" -> cfg.copy(bypassChgThresholdEnabled = parseFlexibleBool(valStr))
             else -> cfg
         }
     }

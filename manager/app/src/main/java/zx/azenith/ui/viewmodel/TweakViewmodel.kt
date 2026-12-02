@@ -131,6 +131,7 @@ class TweakViewModel : ViewModel() {
         "disable_thermal",
         "use_fpsgo",
         "bypass_chg_threshold",
+        "bypass_chg_threshold_enabled",
         "preload_budget",
         "custom_default_cpu_gov",
         "custom_powersave_cpu_gov",
