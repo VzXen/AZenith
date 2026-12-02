@@ -1,3 +1,10 @@
+## Stellarium 5.6.1
+### • Changelog
+- Fixed the daemon integrity check that rejected the Stellarium module name ("Trying to rename me?")
+- The check now accepts both Stellarium and the legacy AZenith火 name, and the ArchHaven author prefix
+- KernelSU description now reports Stellarium as alive instead of AZenith
+
+
 ## Stellarium 5.6.0
 ### • Changelog
 - Restored Bypass Charge with the charging-threshold slider
