@@ -1,8 +1,8 @@
 id=AZenith
-name=AZenith火
+name=Stellarium
 version=
 versionCode=
-author=ArchHaven Developers
-description=One, Two, Three! AZenith has arrived!
+author=ArchHaven Developers | forked by VzXen
+description=One, Two, Three! Stellarium has arrived!
 updateJson=https://raw.githubusercontent.com/Liliya2727/AZenith/main/update.json
 banner=module.banner.jpg
