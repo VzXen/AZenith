@@ -61,7 +61,12 @@ if [ -f "$workspace/version" ]; then
 	build_version=$(tr -d '\n\r ' <"$workspace/version")
 fi
 
-title="${TITLE:-AZenith}"
+module_name=""
+if [ -f "$workspace/module.yaml" ]; then
+	module_name=$(sed -n 's/^name:[[:space:]]*//p' "$workspace/module.yaml" | head -n1)
+fi
+
+title="${module_name:-${TITLE:-Stellarium}}"
 if [ -n "$build_version" ]; then
 	title+=" $build_version"
 fi
@@ -80,15 +85,39 @@ if [ -n "${COMMIT_MESSAGE:-}" ]; then
 	caption+='</pre>'
 fi
 
+# Link the exact commit first, then the workflow run on the next line.
+commit_sha="${GITHUB_SHA:-}"
+commit_url="${COMMIT_URL:-}"
+if [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -f "$GITHUB_EVENT_PATH" ] && command -v python3 >/dev/null 2>&1; then
+	event_sha=$(python3 -c '
+import json, os
+with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+    data = json.load(fh)
+pr = data.get("pull_request") or {}
+sha = (pr.get("head") or {}).get("sha")
+if not sha:
+    sha = data.get("after") or (data.get("head_commit") or {}).get("id") or ""
+print(sha)
+')
+	if [ -n "$event_sha" ]; then
+		commit_sha="$event_sha"
+	fi
+fi
+if [ -z "$commit_url" ] && [ -n "$commit_sha" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+	commit_url="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}/commit/${commit_sha}"
+fi
+
 links=""
-if [ -n "${COMMIT_URL:-}" ]; then
-	links+="<a href=\"$COMMIT_URL\">Commit</a>"
+if [ -n "$commit_url" ]; then
+	commit_label="${commit_sha:0:7}"
+	[ -n "$commit_label" ] || commit_label="Commit"
+	links+="Commit: <a href=\"$commit_url\">$commit_label</a>"
 fi
 if [ -n "${RUN_URL:-}" ]; then
 	if [ -n "$links" ]; then
-		links+=" · "
+		links+=$'\n'
 	fi
-	links+="<a href=\"$RUN_URL\">Workflow run</a>"
+	links+="Workflow run: <a href=\"$RUN_URL\">$RUN_URL</a>"
 fi
 if [ -n "$links" ]; then
 	caption+=$'\n\n'
