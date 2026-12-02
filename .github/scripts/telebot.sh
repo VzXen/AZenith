@@ -109,15 +109,13 @@ fi
 
 links=""
 if [ -n "$commit_url" ]; then
-	commit_label="${commit_sha:0:7}"
-	[ -n "$commit_label" ] || commit_label="Commit"
-	links+="Commit: <a href=\"$commit_url\">$commit_label</a>"
+	links+="<b><a href=\"$commit_url\">Commit</a></b>"
 fi
 if [ -n "${RUN_URL:-}" ]; then
 	if [ -n "$links" ]; then
 		links+=$'\n'
 	fi
-	links+="Workflow run: <a href=\"$RUN_URL\">$RUN_URL</a>"
+	links+="<b><a href=\"$RUN_URL\">Workflow run</a></b>"
 fi
 if [ -n "$links" ]; then
 	caption+=$'\n\n'
