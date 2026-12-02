@@ -1,3 +1,11 @@
+## AZenith 5.6.0
+### • Changelog
+- Restored Bypass Charge with the charging-threshold slider
+- Restored `bypass_chg`, `bypass_path`, and `bypass_chg_threshold` configuration keys
+- Existing Standby Charge config values are still read when upgrading
+- Removed the stale `bypasschgconfig` inotify watch and legacy handlers
+
+
 ## AZenith 5.3
 ### • Changelog
 - Fixed an issue where daemon use 100% of cpu usage
