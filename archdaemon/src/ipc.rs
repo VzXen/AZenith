@@ -533,37 +533,6 @@ fn process_event(
                 }
             }
         }
-        "bypasspath" => {
-            let path = "/data/adb/.config/AZenith/bypasschgconfig/bypasspath";
-            if let Ok(s) = fileops::read_string_result(path) {
-                let trimmed = s.trim().to_string();
-                if !trimmed.is_empty() && ctx.config.bypass_path != trimmed {
-                    ctx.config.bypass_path = trimmed.clone();
-                    let _ = archconfig::update(|c| c.bypass_path = trimmed);
-                }
-            }
-        }
-        "bypasschg" => {
-            let path = "/data/adb/.config/AZenith/bypasschgconfig/bypasschg";
-            if let Ok(s) = fileops::read_string_result(path) {
-                if let Some(val) = archconfig::parse_bool_flexible(s.trim()) {
-                    if ctx.config.bypass_chg != val {
-                        ctx.config.bypass_chg = val;
-                        let _ = archconfig::update(|c| c.bypass_chg = val);
-                    }
-                }
-            }
-        }
-        "bypasschgthreshold" => {
-            let path = "/data/adb/.config/AZenith/bypasschgconfig/bypasschgthreshold";
-            if let Ok(s) = fileops::read_string_result(path) {
-                let val: i32 = s.trim().parse().unwrap_or(20);
-                if ctx.config.bypass_chg_threshold != val {
-                    ctx.config.bypass_chg_threshold = val;
-                    let _ = archconfig::update(|c| c.bypass_chg_threshold = val);
-                }
-            }
-        }
         _ => {}
     }
 }
