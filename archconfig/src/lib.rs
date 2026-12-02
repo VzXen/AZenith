@@ -97,7 +97,11 @@ pub struct AZenithConfig {
     pub fpsged: bool,
 
     // Bypass Charging
+    // Keep the short-lived Standby Charge names readable so a config.json
+    // written by a Standby Charge build keeps its toggle and node path.
+    #[serde(alias = "standby_chg")]
     pub bypass_chg: bool,
+    #[serde(alias = "standby_path")]
     pub bypass_path: String,
     pub bypass_chg_threshold: i32,
 }
@@ -880,5 +884,18 @@ mod tests {
         assert_eq!(mirrored, updated);
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn standby_charge_keys_load_as_bypass_charge() {
+        let json = r#"{
+            "standby_chg": true,
+            "standby_path": "/sys/class/power_supply/battery/input_suspend"
+        }"#;
+
+        let cfg: AZenithConfig = serde_json::from_str(json).unwrap();
+        assert!(cfg.bypass_chg);
+        assert_eq!(cfg.bypass_path, "/sys/class/power_supply/battery/input_suspend");
+        assert_eq!(cfg.bypass_chg_threshold, 20);
     }
 }
