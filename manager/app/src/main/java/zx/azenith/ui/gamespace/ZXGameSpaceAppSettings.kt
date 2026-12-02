@@ -306,7 +306,7 @@ internal fun ZXGameSpaceAppSettingsOverlay(
         var bypassSupported by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             bypassSupported = withContext(Dispatchers.IO) {
-                val path = ConfigUtils.load().standbyPath
+                val path = ConfigUtils.load().bypassPath
                 path != "UNSUPPORTED" && path != "NEED_SETUP"
             }
         }

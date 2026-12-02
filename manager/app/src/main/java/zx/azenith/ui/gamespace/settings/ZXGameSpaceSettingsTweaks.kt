@@ -474,7 +474,7 @@ private fun TweaksMainSubPane(
 
     val bypassEnabled by produceState(false) {
         value = withContext(Dispatchers.IO) {
-            ConfigUtils.load().standbyChg
+            ConfigUtils.load().bypassChg
         }
     }
 
@@ -1038,8 +1038,8 @@ private fun BypassChargingSubPane(
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val cfg = ConfigUtils.load()
-            bypassPath = cfg.standbyPath
-            bypassState = cfg.standbyChg
+            bypassPath = cfg.bypassPath
+            bypassState = cfg.bypassChg
         }
         refreshNodes()
     }
@@ -1291,7 +1291,7 @@ private fun BypassChargingSubPane(
                     onPositioned = if (isConfigured) onFirstPositioned else null,
                     onCheckedChange = { isChecked ->
                         bypassState = isChecked
-                        ConfigUtils.setBool("standby_chg", isChecked)
+                        ConfigUtils.setBool("bypass_chg", isChecked)
                     },
                     shape = masterSwitchShape
                 )
@@ -1481,7 +1481,7 @@ private fun BypassChargingSubPane(
             selectedOption = availableNodes.firstOrNull { it.first == bypassPath },
             onOptionSelected = { (nodeName, _) ->
                 bypassPath = nodeName
-                ConfigUtils.set("standby_path", nodeName)
+                ConfigUtils.set("bypass_path", nodeName)
             },
             optionLabel = { it.first },
             optionSupporting = { it.second },
@@ -1511,7 +1511,7 @@ private fun BypassChargingSubPane(
             }
             val applyNodeAction = {
                 bypassPath = node
-                ConfigUtils.set("standby_path", node)
+                ConfigUtils.set("bypass_path", node)
                 foundWorkingNode = null
             }
             CompositionLocalProvider(LocalGamepadFocusEnabled provides true) {

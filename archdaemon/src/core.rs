@@ -427,7 +427,7 @@ impl DaemonContext {
     }
 
     pub fn config_bypasspath_str(&self) -> &str {
-        &self.config.standby_path
+        &self.config.bypass_path
     }
 
     pub fn saved_renderer_str(&self) -> &str {
