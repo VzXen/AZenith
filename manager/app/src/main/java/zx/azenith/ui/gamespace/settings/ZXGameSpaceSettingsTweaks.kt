@@ -1143,7 +1143,7 @@ private fun BypassChargingSubPane(
         ) {
             TweaksSubTabHeader(
                 title = stringResource(R.string.bcharging),
-                subtitle = stringResource(R.string.str_pause_battery_charging_when_pl),
+                subtitle = "Power device directly from adapter without battery degradation",
                 onBackClick = onBackClick
             )
 
@@ -1270,7 +1270,7 @@ private fun BypassChargingSubPane(
             }
 
             // Controls Section
-            TweaksSectionHeader("Standby Charge Controls")
+            TweaksSectionHeader("Bypass Charging Controls")
 
             Column(
                 modifier = Modifier
@@ -1327,7 +1327,7 @@ private fun BypassChargingSubPane(
                 val nodePathDesc = availableNodes.find { it.first == bypassPath }?.second
                 SettingsActionCard(
                     icon = Icons.Rounded.Cable,
-                    title = "Hardware Standby Node",
+                    title = "Hardware Bypass Node",
                     summary = when {
                         isNeedSetup -> "Tap to bind from ${availableNodes.size} detected nodes or scan below"
                         isUnsupported -> "No supported charging switch nodes detected"
@@ -1534,7 +1534,7 @@ private fun BypassChargingSubPane(
                             )
                         }
                         Text(
-                            text = "Automated diagnostics confirmed cutoff control using node [$node]. Apply this node as the active hardware standby charge target?",
+                            text = "Automated diagnostics confirmed cutoff control using node [$node]. Apply this node as the active hardware bypass target?",
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant
                         )
