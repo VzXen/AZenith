@@ -254,7 +254,7 @@
     <string name="gpu_mali">GPU Mali Scheduling</string>
     <string name="gpu_mali_desc">Force GPU to process tasks in series, improving frame rate stability</string>
     <string name="gpu_power_cap">GPU Power Cap</string>
-    <string name="gpu_power_cap_desc">Limit the Mali GPU clock in the Performance profile to cut heat and power draw. On Helio G99 (MT6789) the GPU tops out at 1650 MHz, so 1700 and 1750 MHz are skipped. MediaTek only; applied immediately when Performance is active.</string>
+    <string name="gpu_power_cap_desc">Pick the exact Mali GPU clock in the Performance profile to cut heat and power draw. The list follows your device OPP table (Helio G99: 1750 down to 1003 MHz). MediaTek only; applied immediately when Performance is active.</string>
     <string name="ged_aniso">Disable Anisotropic Filtering</string>
     <string name="ged_aniso_desc">MediaTek GED hint that raises GPU fill rate in games at the cost of texture sharpness. MediaTek only.</string>
     <string name="ksm">Kernel Samepage Merging</string>
@@ -262,7 +262,7 @@
     <string name="sustained_gaming">Sustained Gaming</string>
     <string name="sustained_gaming_desc">Cap CPU and GPU clocks to a sustainable level instead of pinning maximum. Recommended for long UE4 sessions where heat matters more than the first minute of boost. Applies immediately in the Performance profile, otherwise on the next game. MediaTek only.</string>
     <string name="dynamic_gpu_cap">Dynamic GPU Cap</string>
-    <string name="dynamic_gpu_cap_desc">Let ThermalCore lower the GPU OPP from GPU temperature and a nominal power budget, while the static or per-game cap stays the ceiling. On Helio G99 (MT6789) a 100% ceiling is 1650 MHz. Requires ThermalCore and the Performance profile. Lowers immediately and raises only after a few seconds of headroom. MediaTek only.</string>
+    <string name="dynamic_gpu_cap_desc">Let ThermalCore lower the GPU OPP from GPU temperature and a nominal power budget, while the selected static or per-game clock stays the ceiling. Requires ThermalCore and the Performance profile. Lowers immediately and raises only after a few seconds of headroom. MediaTek only.</string>
     <string name="ue4_affinity">UE4 Thread Affinity (Experimental)</string>
     <string name="ue4_affinity_desc">Pin known UE4 render and game threads to the big CPU cluster when a game starts in the Performance profile, and keep re-applying while the game runs so late threads are caught. Threads that Android restricts to the little-core cpuset are moved to top-app first. Worker threads keep normal scheduling. Off by default. MediaTek only.</string>
     <string name="gaming_memory">Game Memory Preset</string>
@@ -273,11 +273,11 @@
     <string name="external_thermal_desc">Another module (for example LickingT) owns thermal policy. Stellarium will only read temperatures and will not write thermal zones, EARA, battery-OC, PPM policy, or GPU power limits. Takes effect on the next profile application or reboot.</string>
     <string name="section_gpu_gaming">GPU &amp; Gaming</string>
     <string name="app_gpu_cap">Per-game GPU Cap</string>
-    <string name="app_gpu_cap_desc">Lower the GPU clock ceiling for this game only. Default follows the global GPU cap.</string>
+    <string name="app_gpu_cap_desc">Pick the exact GPU clock ceiling for this game only. Default follows the global GPU cap.</string>
     <string name="app_fpsgo">Per-game FPSGO</string>
     <string name="app_fpsgo_desc">Override FPSGO frame-rate boosting for this game. Default follows the global preference.</string>
     <string name="heavy_ue4_preset">Heavy UE4 Preset</string>
-    <string name="heavy_ue4_preset_desc">One tap: ~720p, 45 fps target where supported, 80% GPU cap, FPSGO on, DND and bypass charging. Tune individual rows afterwards if needed.</string>
+    <string name="heavy_ue4_preset_desc">One tap: ~720p, 45 fps target where supported, 1400 MHz GPU cap, FPSGO on, DND and bypass charging. Tune individual rows afterwards if needed.</string>
     <string name="heavy_ue4_preset_applied">Heavy UE4 preset applied</string>
     <string name="instruction_sets">Android ABI</string>
     <string name="io_settings">I/O Settings</string>

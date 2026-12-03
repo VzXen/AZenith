@@ -83,6 +83,8 @@ import zx.azenith.ui.component.*
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.RebootManager
 import zx.azenith.ui.util.getChipsetVendor
+import zx.azenith.ui.util.gpuCapSelectedIndex
+import zx.azenith.ui.util.rememberGpuCapMhzValues
 
 
 /**
@@ -109,10 +111,6 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.external_thermal" to 2,
     "prefs.trace" to 2,
     "prefs.walt_tunes" to 2,)
-
-/** Stored values for the GPU cap dropdown; "Disabled" keeps the kernel maximum. */
-private val GPU_CAP_VALUES = listOf("Disabled", "90", "80", "70", "60", "50")
-private val GPU_CAP_PERCENT_LABELS = listOf("90%", "80%", "70%", "60%", "50%")
 
 @Composable
 fun PreferenceTweakScreen(navController: NavController) {
@@ -155,6 +153,7 @@ fun PreferenceTweakScreen(navController: NavController) {
     var DTraces by remember { mutableStateOf<Boolean?>(null) }
     var dlogcat by remember { mutableStateOf<Boolean?>(null) }
     var distherm by remember { mutableStateOf<Boolean?>(null) }
+    val gpuCapValues = rememberGpuCapMhzValues()
 
     // Load all properties asynchronously - skeleton shows immediately while loading
     LaunchedEffect(Unit) {
@@ -409,7 +408,8 @@ fun PreferenceTweakScreen(navController: NavController) {
                                 }
                             }
                             add {
-                                val gpuCapLabels = listOf(stringResource(R.string.disabled)) + GPU_CAP_PERCENT_LABELS
+                                val gpuCapOptions = listOf("Disabled") + gpuCapValues.map { it.toString() }
+                                val gpuCapLabels = listOf(stringResource(R.string.disabled)) + gpuCapValues.map { "$it MHz" }
                                 Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
                                     JumpRow(activeId = jumpPulse, entryId = "prefs.gpu_cap") {
                                         ExpressiveDropdownItem(
@@ -417,10 +417,10 @@ fun PreferenceTweakScreen(navController: NavController) {
                                             title = stringResource(R.string.gpu_power_cap),
                                             summary = if (isMediaTek) stringResource(R.string.gpu_power_cap_desc) else stringResource(R.string.str_unavailable_mediatek),
                                             items = gpuCapLabels,
-                                            selectedIndex = GPU_CAP_VALUES.indexOf(gpuCap ?: "Disabled").coerceAtLeast(0),
+                                            selectedIndex = gpuCapSelectedIndex(gpuCap ?: "Disabled", gpuCapValues),
                                             enabled = isMediaTek,
                                             onItemSelected = { index ->
-                                                val value = GPU_CAP_VALUES.getOrElse(index) { "Disabled" }
+                                                val value = gpuCapOptions.getOrElse(index) { "Disabled" }
                                                 gpuCap = value
                                                 ConfigUtils.set("gpu_cap", value)
                                                 Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetGpuCap $value").submit()

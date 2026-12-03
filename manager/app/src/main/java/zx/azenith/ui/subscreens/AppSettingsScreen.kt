@@ -96,6 +96,8 @@ import zx.azenith.ui.util.getSupportedRefreshRates
 import zx.azenith.ui.util.getSupportedDownscaleFactors
 import zx.azenith.ui.util.getSupportedFpsTargets
 import zx.azenith.ui.util.ConfigUtils
+import zx.azenith.ui.util.gpuCapSelectedIndex
+import zx.azenith.ui.util.rememberGpuCapMhzValues
 import zx.azenith.ui.component.ExpressiveSliderItem
 import zx.azenith.ui.viewmodel.AppSettingsViewModel
 import zx.azenith.ui.viewmodel.ApplistViewmodel
@@ -483,19 +485,21 @@ fun AppSettingsScreen(
                                     )
                                 }
                                 add {
-                                    val appGpuCapValues = listOf("default", "100", "90", "80", "70", "60", "50")
-                                    val appGpuCapLabels = listOf(
-                                        stringResource(R.string.default_label),
-                                        "100%", "90%", "80%", "70%", "60%", "50%"
-                                    )
+                                    val gpuCapValues = rememberGpuCapMhzValues()
+                                    val appGpuCapValues =
+                                        listOf("default") + gpuCapValues.map { it.toString() }
+                                    val appGpuCapLabels =
+                                        listOf(stringResource(R.string.default_label)) +
+                                            gpuCapValues.map { "$it MHz" }
                                     ExpressiveDropdownItem(
                                         icon = Icons.Rounded.Memory,
                                         title = stringResource(R.string.app_gpu_cap),
                                         summary = stringResource(R.string.app_gpu_cap_desc),
                                         items = appGpuCapLabels,
-                                        selectedIndex = appGpuCapValues
-                                            .indexOf(displayConfig.gpu_cap)
-                                            .coerceAtLeast(0),
+                                        selectedIndex = gpuCapSelectedIndex(
+                                            displayConfig.gpu_cap,
+                                            gpuCapValues
+                                        ),
                                         onItemSelected = { index ->
                                             packageName?.let { pkg ->
                                                 viewModel.updateSetting(

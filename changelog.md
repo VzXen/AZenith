@@ -1,3 +1,12 @@
+## Stellarium 5.7.0
+### • Changelog
+- GPU Power Cap and per-game GPU Cap now select an exact clock in MHz instead of a percentage, and the list is read from the real kernel OPP table (Helio G99: 1750, 1700, 1650, 1500, 1400, 1300, 1100, 1003)
+- The 5.6.9 MT6789 1650 MHz hard cap is gone, so 1700 and 1750 MHz are selectable again; the value you pick is authoritative
+- ThermalCore reads the ceiling as MHz and still accepts old percentage files, so existing configs keep working without a reset
+- Dynamic GPU Cap still lowers from temperature and power; it now respects the exact selected clock as its ceiling
+- The Heavy UE4 preset now sets a 1400 MHz GPU cap instead of 80%
+
+
 ## Stellarium 5.6.9
 ### • Changelog
 - On Helio G99 (MT6789), 1650 MHz is now the GPU table top: both the static and dynamic cap skip 1700 and 1750 MHz, so a 100% ceiling means 1650 MHz

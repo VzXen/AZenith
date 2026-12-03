@@ -124,9 +124,9 @@ class AppSettingsViewModel : ViewModel() {
     }
 
     /**
-     * One-tap heavy UE4 preset: 720p-class resolution, 45 fps target, 80% GPU
-     * ceiling, FPSGO on, DND and bypass charging. The user can still tweak any
-     * individual row afterwards; this only writes a starting configuration.
+     * One-tap heavy UE4 preset: 720p-class resolution, 45 fps target, 1400 MHz
+     * GPU ceiling, FPSGO on, DND and bypass charging. The user can still tweak
+     * any individual row afterwards; this only writes a starting configuration.
      */
     fun applyHeavyUe4Preset(packageName: String, downscale: String, fps: String) {
         val current = fullConfig[packageName] ?: AppConfig()
@@ -137,7 +137,7 @@ class AppSettingsViewModel : ViewModel() {
             bypass_charging = "true",
             resolution_downscale = downscale,
             resolution_fps = fps,
-            gpu_cap = "80",
+            gpu_cap = "1400",
             fpsgo = "true"
         )
         val newMap = fullConfig.toMutableMap()
