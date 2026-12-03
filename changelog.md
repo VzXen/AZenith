@@ -1,3 +1,11 @@
+## Stellarium 5.6.9
+### • Changelog
+- On Helio G99 (MT6789), 1650 MHz is now the GPU table top: both the static and dynamic cap skip 1700 and 1750 MHz, so a 100% ceiling means 1650 MHz
+- The Performance profile pins the 1650 MHz OPP even when GPU Power Cap is Disabled, so gaming cannot fall back to the higher steps
+- Dynamic GPU Cap still derates from temperature and power below 1650 MHz; other MediaTek SoCs keep their real OPP table
+- Balanced and Powersave still release the OPP node, so normal UI use is unchanged
+
+
 ## Stellarium 5.6.8
 ### • Changelog
 - UE4 Thread Affinity is now re-applied every few seconds while a game runs, so threads that UE4 creates after startup (`GameThread`, `RHIThread`, `RenderThread 1`) are pinned as well

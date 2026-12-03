@@ -29,6 +29,13 @@ use std::path::Path;
 /// the single writer of `/proc/gpufreqv2/fix_target_opp_index`.
 pub const GPU_CEILING_PATH: &str = "/data/adb/.config/AZenith/gpu_cap_ceiling";
 
+/// Some Helio G99 (MT6789) units are unstable at the two highest GPU OPPs.
+/// On that SoC the cap math treats 1650 MHz as the table top, so even a
+/// "Disabled" static cap or a 100% dynamic ceiling cannot select 1700/1750 MHz
+/// in the Performance profile. Other MediaTek SoCs keep their real table.
+const MT6789_MAX_GPU_FREQ_KHZ: u64 = 1_650_000;
+const DEVICE_COMPATIBLE: &str = "/proc/device-tree/compatible";
+
 /// PPM policies that act as frequency limiters and must be disabled in Performance
 /// (adopted from Uperf's `disable_kernel_boost`: keep only `HARD_USER_LIMIT` active).
 const PPM_LIMIT_POLICIES: [&str; 9] = [
@@ -236,17 +243,63 @@ fn effective_gpu_cap(base: Option<u64>) -> Option<u64> {
     }
 }
 
+/// Add the SoC hard ceiling even when no static cap is selected. On MT6789 a
+/// missing cap becomes 100%, which resolves to the 1650 MHz OPP because the
+/// table top is clamped there. On other SoCs `None` is kept so "Disabled"
+/// still leaves the OPP node unconstrained.
+fn with_soc_ceiling(cap: Option<u64>) -> Option<u64> {
+    cap.or_else(|| mt6789_hard_max_freq().map(|_| 100))
+}
+
+/// Ceiling for the Performance profile.
+fn performance_gpu_cap() -> Option<u64> {
+    with_soc_ceiling(gpu_cap_percent())
+}
+
+/// SoC-specific hard ceiling for the OPP table. `None` means keep the table top.
+fn mt6789_hard_max_freq() -> Option<u64> {
+    let compatible = fs::read_to_string(DEVICE_COMPATIBLE).ok()?;
+    compatible
+        .to_ascii_lowercase()
+        .contains("mt6789")
+        .then_some(MT6789_MAX_GPU_FREQ_KHZ)
+}
+
+/// Highest OPP index at or below `pct`% of the highest usable frequency.
+/// `hard_max` excludes OPPs above an SoC-specific limit and moves the 100%
+/// reference down to the highest remaining step.
+fn cap_index_for(opps: &[(i32, u64)], pct: u64, hard_max: Option<u64>) -> Option<i32> {
+    let usable: Vec<(i32, u64)> = opps
+        .iter()
+        .copied()
+        .filter(|(_, freq)| hard_max.map_or(true, |max| *freq <= max))
+        .collect();
+    let top = usable.iter().map(|(_, freq)| *freq).max()?;
+    let limit = top.saturating_mul(pct) / 100;
+    usable
+        .iter()
+        .rev()
+        .find(|(_, freq)| *freq <= limit)
+        .or_else(|| usable.first())
+        .map(|(idx, _)| *idx)
+}
+
 /// Highest OPP at or below `pct`% of the top frequency, using the real OPP
 /// index the kernel expects. `None` when the table is unavailable/invalid.
 fn gpufreqv2_cap_index(pct: u64) -> Option<i32> {
-    let opps = gpufreqv2_opps();
-    let top = opps.last().map(|(_, freq)| *freq)?;
+    cap_index_for(&gpufreqv2_opps(), pct, mt6789_hard_max_freq())
+}
+
+/// Frequency at or below `pct`% of the highest usable entry.
+fn legacy_cap_freq(freqs: &[u64], pct: u64, hard_max: Option<u64>) -> Option<u64> {
+    let usable: Vec<u64> = freqs
+        .iter()
+        .copied()
+        .filter(|freq| hard_max.map_or(true, |max| *freq <= max))
+        .collect();
+    let top = *usable.iter().max()?;
     let limit = top.saturating_mul(pct) / 100;
-    opps.iter()
-        .rev()
-        .find(|(_, freq)| *freq <= limit)
-        .or_else(|| opps.first())
-        .map(|(idx, _)| *idx)
+    usable.into_iter().rev().find(|freq| *freq <= limit)
 }
 
 /// Frequency from the legacy `gpufreq_opp_dump` table at or below `pct`%.
@@ -260,9 +313,7 @@ fn gpufreq_legacy_cap_freq(pct: u64) -> Option<u64> {
         })
         .collect();
     freqs.sort_unstable();
-    let top = *freqs.last()?;
-    let limit = top.saturating_mul(pct) / 100;
-    freqs.into_iter().rev().find(|freq| *freq <= limit)
+    legacy_cap_freq(&freqs, pct, mt6789_hard_max_freq())
 }
 
 /// GPU OPP: `/proc/gpufreq` (legacy) or `/proc/gpufreqv2` (newer).
@@ -421,7 +472,7 @@ pub fn mediatek_performance() {
         // publish the ceiling it must respect.
         publish_gpu_ceiling(gpu_cap_percent().unwrap_or(100));
     } else {
-        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", performance_gpu_cap());
     }
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
@@ -547,7 +598,7 @@ pub fn mediatek_apply_gpu_cap(value: &str) {
         if dynamic_gpu_owner() {
             publish_gpu_ceiling(ceiling);
         } else {
-            apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+            apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", performance_gpu_cap());
         }
         return;
     }
@@ -556,7 +607,7 @@ pub fn mediatek_apply_gpu_cap(value: &str) {
         .parse::<u64>()
         .ok()
         .filter(|pct| (50..=100).contains(pct));
-    let effective = effective_gpu_cap(cap);
+    let effective = with_soc_ceiling(effective_gpu_cap(cap));
     if dynamic_gpu_owner() {
         publish_gpu_ceiling(effective.unwrap_or(100));
     } else {
@@ -600,7 +651,7 @@ fn restore_static_gpu_cap() {
     if get_curprofile() != "1" {
         return;
     }
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", performance_gpu_cap());
 }
 
 /// Apply the Sustained Gaming toggle immediately when the Performance profile
@@ -623,7 +674,53 @@ pub fn mediatek_apply_sustained(value: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_gpufreqv2_opp;
+    use super::{
+        cap_index_for, legacy_cap_freq, parse_gpufreqv2_opp, MT6789_MAX_GPU_FREQ_KHZ,
+    };
+
+    // Ascending, matching `gpufreqv2_opps()`.
+    const OPPS: [(i32, u64); 6] = [
+        (5, 1_300_000),
+        (4, 1_400_000),
+        (3, 1_500_000),
+        (2, 1_650_000),
+        (1, 1_700_000),
+        (0, 1_750_000),
+    ];
+
+    #[test]
+    fn soc_hard_max_moves_the_ceiling_reference() {
+        // Without the clamp, 100% selects the real top OPP.
+        assert_eq!(cap_index_for(&OPPS, 100, None), Some(0));
+        // MT6789: 1750/1700 are not selectable, so 100% is 1650 MHz.
+        assert_eq!(
+            cap_index_for(&OPPS, 100, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(2)
+        );
+        // 90% of 1650 is 1485 MHz, so the highest row below it is 1400.
+        assert_eq!(
+            cap_index_for(&OPPS, 90, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(4)
+        );
+        // A limit above the real top changes nothing.
+        assert_eq!(cap_index_for(&OPPS, 100, Some(2_000_000)), Some(0));
+        // A limit below every row is refused instead of guessing.
+        assert_eq!(cap_index_for(&OPPS, 100, Some(100_000)), None);
+    }
+
+    #[test]
+    fn legacy_table_respects_the_soc_hard_max() {
+        let freqs = [1_400_000u64, 1_500_000, 1_650_000, 1_700_000, 1_750_000];
+        assert_eq!(legacy_cap_freq(&freqs, 100, None), Some(1_750_000));
+        assert_eq!(
+            legacy_cap_freq(&freqs, 100, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(1_650_000)
+        );
+        assert_eq!(
+            legacy_cap_freq(&freqs, 90, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(1_400_000)
+        );
+    }
 
     #[test]
     fn parses_gpufreqv2_rows() {

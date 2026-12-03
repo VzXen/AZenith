@@ -20,6 +20,11 @@ pub const PROFILE_PATH: &str = "/data/adb/.config/AZenith/API/current_profile";
 
 const DEFAULT_CEILING_PCT: u64 = 100;
 const MIN_CEILING_PCT: u64 = 50;
+/// Some Helio G99 (MT6789) units are unstable at the two highest GPU OPPs.
+/// Treat 1650 MHz as the table top on that SoC so a 100% ceiling can never
+/// select 1700 or 1750 MHz. Other MediaTek SoCs keep their real table.
+pub const MT6789_MAX_GPU_FREQ_KHZ: u64 = 1_650_000;
+const DEVICE_COMPATIBLE: &str = "/proc/device-tree/compatible";
 /// Consecutive seconds of headroom required before raising the cap.
 const RAISE_TICKS: u32 = 3;
 /// Only one actuation per second even when inotify fires faster.
@@ -119,19 +124,35 @@ pub fn power_budget_mw(temp_c: i32) -> u64 {
     }
 }
 
+/// SoC-specific hard ceiling for the OPP table. `None` means use the table top.
+pub fn hard_max_freq_khz() -> Option<u64> {
+    let compatible = fs::read_to_string(DEVICE_COMPATIBLE).ok()?;
+    compatible
+        .to_ascii_lowercase()
+        .contains("mt6789")
+        .then_some(MT6789_MAX_GPU_FREQ_KHZ)
+}
+
 /// Pick the highest-frequency OPP that fits both the ceiling and the budget.
-pub fn pick_index(opps: &[GpuOpp], ceiling_pct: u64, temp_c: i32) -> Option<i32> {
-    let top = opps.iter().map(|opp| opp.freq).max()?;
+/// `hard_max_freq` drops OPPs above an SoC-specific limit before the ceiling
+/// percentage is applied, so 100% means the highest usable step.
+pub fn pick_index(
+    opps: &[GpuOpp],
+    ceiling_pct: u64,
+    temp_c: i32,
+    hard_max_freq: Option<u64>,
+) -> Option<i32> {
+    let usable = || {
+        opps.iter()
+            .filter(|opp| hard_max_freq.map_or(true, |max| opp.freq <= max))
+    };
+    let top = usable().map(|opp| opp.freq).max()?;
     let ceiling_pct = ceiling_pct.clamp(MIN_CEILING_PCT, 100);
     let ceiling_freq = top.saturating_mul(ceiling_pct) / 100;
     let target_freq = ceiling_freq.saturating_mul(temp_multiplier(temp_c)) / 100;
     let budget = power_budget_mw(temp_c);
 
-    let within_ceiling = || {
-        opps
-            .iter()
-            .filter(move |opp| opp.freq <= target_freq)
-    };
+    let within_ceiling = || usable().filter(move |opp| opp.freq <= target_freq);
 
     within_ceiling()
         .filter(|opp| opp.power == 0 || opp.power <= budget)
@@ -257,7 +278,8 @@ impl DynamicGpuCap {
             }
         };
         let ceiling = read_ceiling_pct();
-        let Some(desired) = pick_index(&opps, ceiling, temp_c) else {
+        let hard_max = hard_max_freq_khz();
+        let Some(desired) = pick_index(&opps, ceiling, temp_c, hard_max) else {
             return;
         };
 
@@ -375,20 +397,36 @@ mod tests {
     fn ceiling_limits_index() {
         // 97% of 1_750_000 is 1_697_500, so the highest row below it is
         // index 2 at 1_650_000.
-        assert_eq!(pick_index(&opps(), 97, 30), Some(2));
+        assert_eq!(pick_index(&opps(), 97, 30, None), Some(2));
         // Half the top frequency lands on 800000.
-        assert_eq!(pick_index(&opps(), 50, 30), Some(9));
+        assert_eq!(pick_index(&opps(), 50, 30, None), Some(9));
+    }
+
+    #[test]
+    fn soc_hard_max_sets_table_top() {
+        // MT6789: 1750/1700 are excluded, so a 100% ceiling is 1650 MHz.
+        assert_eq!(
+            pick_index(&opps(), 100, 30, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(2)
+        );
+        // 90% of 1650 is 1485 MHz, so the highest row below it is 1400.
+        assert_eq!(
+            pick_index(&opps(), 90, 30, Some(MT6789_MAX_GPU_FREQ_KHZ)),
+            Some(4)
+        );
+        // A limit above the real top changes nothing.
+        assert_eq!(pick_index(&opps(), 100, 30, Some(2_000_000)), Some(0));
     }
 
     #[test]
     fn temperature_and_power_derate() {
         // Cool: the full ceiling is allowed, including the 2505 mW top OPP.
-        assert_eq!(pick_index(&opps(), 100, 30), Some(0));
+        assert_eq!(pick_index(&opps(), 100, 30, None), Some(0));
         // 60C derates to 95% and a 2200 mW budget.
-        assert_eq!(pick_index(&opps(), 100, 60), Some(2));
+        assert_eq!(pick_index(&opps(), 100, 60, None), Some(2));
         // 70C multiplies the ceiling by 72%: 1_260_000, so the highest OPP
         // below that is index 6 at 1_100_000.
-        assert_eq!(pick_index(&opps(), 100, 70), Some(6));
+        assert_eq!(pick_index(&opps(), 100, 70, None), Some(6));
         assert_eq!(temp_multiplier(85), 50);
         assert_eq!(power_budget_mw(85), 1300);
         assert_eq!(temp_multiplier(40), 100);
@@ -409,6 +447,6 @@ mod tests {
 
     #[test]
     fn empty_table_is_safe() {
-        assert_eq!(pick_index(&[], 100, 55), None);
+        assert_eq!(pick_index(&[], 100, 55, None), None);
     }
 }
