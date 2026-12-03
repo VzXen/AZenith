@@ -203,7 +203,6 @@ object SearchIndex {
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
             keywordsRes = listOf(R.string.str_tweak_configuration_settings),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.app_priority",
@@ -212,7 +211,6 @@ object SearchIndex {
             icon = Icons.Rounded.SwapVerticalCircle,
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.dnd",
@@ -229,7 +227,6 @@ object SearchIndex {
             icon = Icons.Outlined.ContentCut,
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.governors",
@@ -622,7 +619,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.trace",
@@ -631,7 +627,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.logd",
@@ -640,7 +635,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.gpu_mali",

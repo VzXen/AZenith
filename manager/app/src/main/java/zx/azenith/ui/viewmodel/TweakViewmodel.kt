@@ -574,6 +574,26 @@ class TweakViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Runs a filesystem trim immediately, regardless of the persisted toggle.
+     * Returns true when the CLI reported success.
+     */
+    suspend fun trimFilesystemNow(): Boolean = withContext(Dispatchers.IO) {
+        Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings FSTrimNow")
+            .exec()
+            .isSuccess
+    }
+
+    /**
+     * Force-stops hidden background apps immediately, regardless of the
+     * persisted toggle. Returns true when the CLI reported success.
+     */
+    suspend fun clearBackgroundAppsNow(): Boolean = withContext(Dispatchers.IO) {
+        Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings ClearBg")
+            .exec()
+            .isSuccess
+    }
+
     fun updateThermalCore(checked: Boolean) {
         thermalState = checked
         viewModelScope.launch(Dispatchers.IO) {

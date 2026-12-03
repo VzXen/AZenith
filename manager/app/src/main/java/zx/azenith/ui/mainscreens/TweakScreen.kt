@@ -246,16 +246,6 @@ fun TweakScreen(
         }
     }
 
-    // .exec() is a blocking su round-trip. Left on the main thread it stalls the
-    // first frame of the Tweaks tab, which is exactly when this screen is
-    // entered, so move it off and let the row render immediately.
-    var isFullModeEnabled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        isFullModeEnabled = withContext(Dispatchers.IO) {
-            DebugUtils.isFullModeEnabled()
-        }
-    }
-
     // Read once for the whole screen. The restore dialog compared the backup's
     // SoC against this property in three separate places, two of them inside
     // content lambdas, so every recomposition of that dialog paid a fresh
@@ -438,34 +428,50 @@ fun TweakScreen(
                                     )
                                 }
                             }
-                            if (isFullModeEnabled) {
-                                add {
-                                    JumpRow(activeId = jumpPulse, entryId = "tweaks.memory_killer") {
-                                        ExpressiveSwitchItem(
-                                            icon = Icons.Rounded.CleaningServices,
-                                            title = stringResource(R.string.memory_killer),
-                                            summary = stringResource(R.string.memory_killer_desc),
-                                            checked = viewModel.memKillerState!!,
-                                            onCheckedChange = { viewModel.updateMemoryKiller(it) },
-                                            focusKey = "tweaks.memory_killer",
-                                            focusIndex = 4
-                                        )
-                                    }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.memory_killer") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.CleaningServices,
+                                        title = stringResource(R.string.memory_killer),
+                                        summary = stringResource(R.string.memory_killer_desc),
+                                        checked = viewModel.memKillerState!!,
+                                        onCheckedChange = { viewModel.updateMemoryKiller(it) },
+                                        focusKey = "tweaks.memory_killer",
+                                        focusIndex = 4
+                                    )
                                 }
                             }
-                            if (isFullModeEnabled) {
-                                add {
-                                    JumpRow(activeId = jumpPulse, entryId = "tweaks.app_priority") {
-                                        ExpressiveSwitchItem(
-                                            icon = Icons.Rounded.SwapVerticalCircle,
-                                            title = stringResource(R.string.app_priority_control),
-                                            summary = stringResource(R.string.app_priority_control_desc),
-                                            checked = viewModel.appPriorState!!,
-                                            onCheckedChange = { viewModel.updateAppPriority(it) },
-                                            focusKey = "tweaks.app_priority",
-                                            focusIndex = 4
-                                        )
-                                    }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.clear_bg_now") {
+                                    ExpressiveListItem(
+                                        onClick = {
+                                            scope.launch {
+                                                val ok = viewModel.clearBackgroundAppsNow()
+                                                snackbarHostState.showSnackbar(
+                                                    context.getString(
+                                                        if (ok) R.string.done else R.string.action_failed
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        headlineContent = { Text(stringResource(R.string.clear_bg_now)) },
+                                        supportingContent = { Text(stringResource(R.string.clear_bg_now_desc)) },
+                                        leadingContent = { LeadingIcon(icon = Icons.Rounded.AutoDelete) },
+                                        focusKey = "tweaks.clear_bg_now"
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.app_priority") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.SwapVerticalCircle,
+                                        title = stringResource(R.string.app_priority_control),
+                                        summary = stringResource(R.string.app_priority_control_desc),
+                                        checked = viewModel.appPriorState!!,
+                                        onCheckedChange = { viewModel.updateAppPriority(it) },
+                                        focusKey = "tweaks.app_priority",
+                                        focusIndex = 4
+                                    )
                                 }
                             }
                             add {
@@ -481,19 +487,37 @@ fun TweakScreen(
                                     )
                                 }
                             }
-                            if (isFullModeEnabled) {
-                                add {
-                                    JumpRow(activeId = jumpPulse, entryId = "tweaks.fstrim") {
-                                        ExpressiveSwitchItem(
-                                            icon = Icons.Outlined.ContentCut,
-                                            title = stringResource(R.string.trim_filesystem),
-                                            summary = stringResource(R.string.trim_filesystem_desc),
-                                            checked = viewModel.fstrimState!!,
-                                            onCheckedChange = { viewModel.updateFstrim(it) },
-                                            focusKey = "tweaks.fstrim",
-                                            focusIndex = 4
-                                        )
-                                    }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.fstrim") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Outlined.ContentCut,
+                                        title = stringResource(R.string.trim_filesystem),
+                                        summary = stringResource(R.string.trim_filesystem_desc),
+                                        checked = viewModel.fstrimState!!,
+                                        onCheckedChange = { viewModel.updateFstrim(it) },
+                                        focusKey = "tweaks.fstrim",
+                                        focusIndex = 4
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.fstrim_now") {
+                                    ExpressiveListItem(
+                                        onClick = {
+                                            scope.launch {
+                                                val ok = viewModel.trimFilesystemNow()
+                                                snackbarHostState.showSnackbar(
+                                                    context.getString(
+                                                        if (ok) R.string.done else R.string.action_failed
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        headlineContent = { Text(stringResource(R.string.trim_now)) },
+                                        supportingContent = { Text(stringResource(R.string.trim_now_desc)) },
+                                        leadingContent = { LeadingIcon(icon = Icons.Rounded.SettingsSuggest) },
+                                        focusKey = "tweaks.fstrim_now"
+                                    )
                                 }
                             }
                             add {

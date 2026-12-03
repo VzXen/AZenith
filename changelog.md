@@ -1,3 +1,13 @@
+## Stellarium 5.6.3
+### • Changelog
+- Memory Cleaner, App Priority Control, Filesystem Trim, JIT Compilation, Disable Tracing, and Disable System Logging are now visible without the hidden Full Mode gate
+- The per-app App Priority override is now visible in both the normal and GameSpace app settings
+- Added "Clear background apps now" to run the memory cleaner on demand
+- Added "Trim filesystem now" to run fstrim on demand without waiting for the next boot
+- DND while gaming behaviour is unchanged
+- Existing saved settings are respected; no migration needed
+
+
 ## Stellarium 5.6.2
 ### • Changelog
 - Added an on/off toggle for the Bypass Charge charging threshold

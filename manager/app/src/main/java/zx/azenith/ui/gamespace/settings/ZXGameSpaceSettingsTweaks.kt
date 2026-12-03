@@ -178,7 +178,6 @@ import zx.azenith.ui.component.zxDropDownAnchor
 import zx.azenith.ui.subscreens.ColorPreset
 import zx.azenith.ui.subscreens.ColorSliderItem
 import zx.azenith.ui.util.AudioUtil
-import zx.azenith.ui.util.DebugUtils
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.RebootManager
 import zx.azenith.ui.util.RootUtils
@@ -461,13 +460,6 @@ private fun TweaksMainSubPane(
 
     val refreshRateDropDown = rememberZXDropDownState()
     val rendererDropDown = rememberZXDropDownState()
-
-    var isFullModeEnabled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        isFullModeEnabled = withContext(Dispatchers.IO) {
-            DebugUtils.isFullModeEnabled()
-        }
-    }
 
     val socVendor = remember { getChipsetVendor(context) }
     val isMediaTek = socVendor == "mediatek"
@@ -804,7 +796,6 @@ private fun TweaksMainSubPane(
                     onCheckedChange = { tweakViewModel.updateDndMode(it) }
                 )
             }
-            if (isFullModeEnabled) {
                 cards.add {
                     SettingsSwitchCard(
                         icon = Icons.Rounded.ContentCut,
@@ -823,7 +814,6 @@ private fun TweaksMainSubPane(
                         onCheckedChange = { tweakViewModel.updateMemoryKiller(it) }
                     )
                 }
-            }
             cards.add {
                 SettingsSwitchCard(
                     icon = Icons.Rounded.ThermostatAuto,
@@ -833,7 +823,6 @@ private fun TweaksMainSubPane(
                     onCheckedChange = { tweakViewModel.updateThermalCore(it) }
                 )
             }
-            if (isFullModeEnabled) {
                 cards.add {
                     SettingsSwitchCard(
                         icon = Icons.Rounded.SwapVerticalCircle,
@@ -843,7 +832,6 @@ private fun TweaksMainSubPane(
                         onCheckedChange = { tweakViewModel.updateAppPriority(it) }
                     )
                 }
-            }
 
             AdaptiveSettingsGrid(
                 items = cards,
@@ -1832,7 +1820,6 @@ private fun PreferencedTweaksSubPane(
     val isMediaTek = socVendor == "mediatek"
     val isSnapdragon = socVendor == "qualcomm"
 
-    var isFullModeEnabled by remember { mutableStateOf(false) }
     var schedTunes by remember { mutableStateOf(false) }
     var waltTunes by remember { mutableStateOf(false) }
     var sflState by remember { mutableStateOf(false) }
@@ -1844,7 +1831,6 @@ private fun PreferencedTweaksSubPane(
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            isFullModeEnabled = DebugUtils.isFullModeEnabled()
             val cfg = ConfigUtils.load()
             schedTunes = cfg.schedtunes
             waltTunes = cfg.walttunes
@@ -1926,7 +1912,6 @@ private fun PreferencedTweaksSubPane(
         )
     }
 
-    if (isFullModeEnabled) {
         cards.add { shape ->
             SettingsSwitchCard(
                 icon = Icons.Rounded.Bolt,
@@ -1971,7 +1956,6 @@ private fun PreferencedTweaksSubPane(
                 shape = shape
             )
         }
-    }
 
     cards.add { shape ->
         SettingsSwitchCard(

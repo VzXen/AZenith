@@ -270,6 +270,8 @@
     <string name="max_val">Max (%1$d)</string>
     <string name="memory_killer">Memory Cleaner</string>
     <string name="memory_killer_desc">Free RAM memory when a game starts</string>
+    <string name="clear_bg_now">Clear background apps now</string>
+    <string name="clear_bg_now_desc">Force-stop hidden background apps immediately, without starting a game</string>
     <string name="menu_refresh">Refresh</string>
     <string name="menu_show_system_apps">Show System Apps</string>
     <string name="filter_games">Games</string>
@@ -595,6 +597,9 @@
     <string name="toast_update_success">Update installed successfully!</string>
     <string name="trim_filesystem">Filesystem Trim</string>
     <string name="trim_filesystem_desc">Reclaim unused flash blocks on system partitions to improve I/O performance</string>
+    <string name="trim_now">Trim filesystem now</string>
+    <string name="trim_now_desc">Run fstrim immediately instead of waiting for the next boot</string>
+    <string name="action_failed">Action failed. Check root access and module binaries</string>
     <string name="uninstall">Uninstall</string>
     <string name="uninstall_confirm_content">Uninstalling the module will delete all AZenith-related files. It requires a reboot to take effect. Continue?</string>
     <string name="unknown_app">Unknown App</string>
