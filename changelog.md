@@ -1,3 +1,11 @@
+## Stellarium 5.6.7
+### • Changelog
+- Fixed UE4 Thread Affinity on ROMs where games run in the `background`/`foreground` cpuset that only allows the little cores: matching render and game threads are moved to the `top-app` cpuset before being pinned to the big cluster
+- Verified on Helio G99 with Wuthering Waves: `RenderThread`, `GameThread`, `RHIThread`, and `RenderThread 1` stay on CPU 6-7 after the move
+- Raised the Dynamic GPU Cap cool-temperature power budget to 2600 mW so a 100% ceiling can use the top 1750 MHz OPP instead of stopping at 1700 MHz
+- Both features remain off by default and only act in the Performance profile
+
+
 ## Stellarium 5.6.6
 ### • Changelog
 - Added Dynamic GPU Cap for MediaTek `gpufreqv2` kernels: ThermalCore lowers the GPU OPP from the GPU temperature and the OPP table's nominal power budget, while the static or per-game GPU cap stays the hard ceiling

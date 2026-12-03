@@ -113,7 +113,9 @@ pub fn power_budget_mw(temp_c: i32) -> u64 {
     } else if temp_c >= 60 {
         2200
     } else {
-        2400
+        // Cool enough for the top OPP (2505 mW); a 2400 budget here would
+        // silently shave the highest step off even at a 100% ceiling.
+        2600
     }
 }
 
@@ -380,6 +382,10 @@ mod tests {
 
     #[test]
     fn temperature_and_power_derate() {
+        // Cool: the full ceiling is allowed, including the 2505 mW top OPP.
+        assert_eq!(pick_index(&opps(), 100, 30), Some(0));
+        // 60C derates to 95% and a 2200 mW budget.
+        assert_eq!(pick_index(&opps(), 100, 60), Some(2));
         // 70C multiplies the ceiling by 72%: 1_260_000, so the highest OPP
         // below that is index 6 at 1_100_000.
         assert_eq!(pick_index(&opps(), 100, 70), Some(6));

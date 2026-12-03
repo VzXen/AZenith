@@ -657,8 +657,38 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
 const UE4_THREAD_NAMES: [&str; 6] =
     ["renderthread", "rhithread", "gamethread", "unitymain", "unitygfx", "vulkan"];
 
-/// Build a CPU mask containing only the highest-capacity cluster.
-fn big_core_mask() -> Option<libc::cpu_set_t> {
+/// Android cpuset that allows every CPU. Moving a thread here first is needed
+/// when the game lives in `background`/`foreground`, whose `cpus` is usually
+/// limited to the little cores; without it the kernel rejects affinity to the
+/// big cluster with EINVAL.
+const TOP_APP_TASKS: &str = "/dev/cpuset/top-app/tasks";
+
+/// Parse a cpuset list such as `0-5,7` into individual CPU numbers.
+fn parse_cpu_list(raw: &str) -> Vec<usize> {
+    let mut cpus = Vec::new();
+    for part in raw.trim().split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        match part.split_once('-') {
+            Some((start, end)) => {
+                if let (Ok(start), Ok(end)) = (start.parse::<usize>(), end.parse::<usize>()) {
+                    cpus.extend(start..=end);
+                }
+            }
+            None => {
+                if let Ok(cpu) = part.parse::<usize>() {
+                    cpus.push(cpu);
+                }
+            }
+        }
+    }
+    cpus
+}
+
+/// Collect the online CPUs with the highest capacity, plus a mask for them.
+fn big_core_cpus() -> Option<(Vec<usize>, libc::cpu_set_t)> {
     let mut best_capacity = 0u64;
     let mut capacities: Vec<(usize, u64)> = Vec::new();
 
@@ -690,15 +720,35 @@ fn big_core_mask() -> Option<libc::cpu_set_t> {
         return None;
     }
 
-    let mut set = unsafe { std::mem::zeroed::<libc::cpu_set_t>() };
-    let mut count = 0;
-    for (cpu, capacity) in capacities {
-        if capacity == best_capacity && cpu < libc::CPU_SETSIZE as usize {
-            unsafe { libc::CPU_SET(cpu, &mut set) };
-            count += 1;
-        }
+    let cpus: Vec<usize> = capacities
+        .iter()
+        .filter(|(_, capacity)| *capacity == best_capacity)
+        .map(|(cpu, _)| *cpu)
+        .filter(|cpu| *cpu < libc::CPU_SETSIZE as usize)
+        .collect();
+    if cpus.is_empty() {
+        return None;
     }
-    (count > 0).then_some(set)
+
+    let mut set = unsafe { std::mem::zeroed::<libc::cpu_set_t>() };
+    for cpu in &cpus {
+        unsafe { libc::CPU_SET(*cpu, &mut set) };
+    }
+    Some((cpus, set))
+}
+
+fn set_affinity(tid: i32, set: &libc::cpu_set_t) -> bool {
+    unsafe {
+        libc::sched_setaffinity(
+            tid,
+            std::mem::size_of::<libc::cpu_set_t>(),
+            set as *const libc::cpu_set_t,
+        ) == 0
+    }
+}
+
+fn move_to_top_app(tid: i32) -> bool {
+    fs::write(TOP_APP_TASKS, format!("{tid}\n")).is_ok()
 }
 
 fn pin_ue4_threads(pid: i32, set: &libc::cpu_set_t) -> usize {
@@ -718,14 +768,11 @@ fn pin_ue4_threads(pid: i32, set: &libc::cpu_set_t) -> usize {
         if !UE4_THREAD_NAMES.iter().any(|name| comm.contains(name)) {
             continue;
         }
-        let rc = unsafe {
-            libc::sched_setaffinity(
-                tid,
-                std::mem::size_of::<libc::cpu_set_t>(),
-                set as *const libc::cpu_set_t,
-            )
-        };
-        if rc == 0 {
+        // Games usually run in the background/foreground cpuset, which only
+        // contains the little cores. Move the thread to top-app and retry
+        // before giving up, otherwise the big-core mask is rejected.
+        let ok = set_affinity(tid, set) || (move_to_top_app(tid) && set_affinity(tid, set));
+        if ok {
             pinned += 1;
         }
     }
@@ -739,7 +786,7 @@ pub fn apply_ue4_affinity(ctx: &DaemonContext) {
     if !ctx.config.ue4_affinity {
         return;
     }
-    let Some(mask) = big_core_mask() else {
+    let Some((_cpus, mask)) = big_core_cpus() else {
         crate::log_debug!("profile", "ue4 affinity skipped: no heterogeneous CPU cluster found");
         return;
     };
@@ -773,4 +820,18 @@ impl Default for PreloadArgs {
 fn c_string_from_fixed(arr: &[u8]) -> CString {
     let len = arr.iter().position(|&b| b == 0).unwrap_or(arr.len());
     CString::new(&arr[..len]).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_cpu_list;
+
+    #[test]
+    fn parse_cpu_list_handles_ranges_and_singles() {
+        assert_eq!(parse_cpu_list("0-5"), vec![0, 1, 2, 3, 4, 5]);
+        assert_eq!(parse_cpu_list("0-2,5,7-8"), vec![0, 1, 2, 5, 7, 8]);
+        assert_eq!(parse_cpu_list("0-7\n"), (0..=7).collect::<Vec<_>>());
+        assert!(parse_cpu_list("").is_empty());
+        assert!(parse_cpu_list("x-y").is_empty());
+    }
 }
