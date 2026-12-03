@@ -33,6 +33,7 @@ use crate::util::{notify, toast};
 
 use std::ffi::CString;
 use std::fs;
+use std::sync::atomic::{AtomicI32, AtomicU64, AtomicUsize, Ordering};
 use std::thread;
 
 // ---------------------------------------------------------------------------
@@ -657,6 +658,15 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
 const UE4_THREAD_NAMES: [&str; 6] =
     ["renderthread", "rhithread", "gamethread", "unitymain", "unitygfx", "vulkan"];
 
+/// The daemon loop runs roughly once per second; re-pin every few seconds so
+/// threads created after game start (and affinity resets from the vendor
+/// scheduler) are picked up. Only active while a game runs in the Performance
+/// profile.
+const UE4_REPIN_INTERVAL_MS: u64 = 2500;
+static LAST_UE4_PIN_MS: AtomicU64 = AtomicU64::new(0);
+static LAST_UE4_PINNED: AtomicUsize = AtomicUsize::new(usize::MAX);
+static LAST_UE4_PID: AtomicI32 = AtomicI32::new(0);
+
 /// Android cpuset that allows every CPU. Moving a thread here first is needed
 /// when the game lives in `background`/`foreground`, whose `cpus` is usually
 /// limited to the little cores; without it the kernel rejects affinity to the
@@ -786,11 +796,23 @@ pub fn apply_ue4_affinity(ctx: &DaemonContext) {
     if !ctx.config.ue4_affinity {
         return;
     }
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    if now.saturating_sub(LAST_UE4_PIN_MS.load(Ordering::Relaxed)) < UE4_REPIN_INTERVAL_MS {
+        return;
+    }
+    LAST_UE4_PIN_MS.store(now, Ordering::Relaxed);
+
     let Some((_cpus, mask)) = big_core_cpus() else {
         crate::log_debug!("profile", "ue4 affinity skipped: no heterogeneous CPU cluster found");
         return;
     };
 
+    let mut total = 0;
+    let mut first_pid = 0;
     for i in 0..ctx.game.game_pid_count {
         let pid = ctx.game.game_pids[i as usize];
         if pid <= 0 {
@@ -798,7 +820,24 @@ pub fn apply_ue4_affinity(ctx: &DaemonContext) {
         }
         let pinned = pin_ue4_threads(pid, &mask);
         if pinned > 0 {
-            crate::log_info!("profile", "ue4 affinity pid={} threads={}", pid, pinned);
+            if first_pid == 0 {
+                first_pid = pid;
+            }
+            total += pinned;
+            crate::log_debug!("profile", "ue4 affinity pid={} threads={}", pid, pinned);
+        }
+    }
+
+    if total > 0 {
+        let previous = LAST_UE4_PINNED.swap(total, Ordering::Relaxed);
+        let previous_pid = LAST_UE4_PID.swap(first_pid, Ordering::Relaxed);
+        if previous != total || previous_pid != first_pid {
+            crate::log_info!(
+                "profile",
+                "ue4 affinity active pid={} threads={}",
+                first_pid,
+                total
+            );
         }
     }
 }

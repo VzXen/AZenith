@@ -1,3 +1,10 @@
+## Stellarium 5.6.8
+### • Changelog
+- UE4 Thread Affinity is now re-applied every few seconds while a game runs, so threads that UE4 creates after startup (`GameThread`, `RHIThread`, `RenderThread 1`) are pinned as well
+- The first pass at game start pinned only 2 threads on Helio G99; the periodic pass catches the rest without blocking the profile
+- Dynamic GPU Cap is unchanged: on a cool GPU with a 100% ceiling it now holds the top 1750 MHz OPP, and derates as the GPU heats up
+
+
 ## Stellarium 5.6.7
 ### • Changelog
 - Fixed UE4 Thread Affinity on ROMs where games run in the `background`/`foreground` cpuset that only allows the little cores: matching render and game threads are moved to the `top-app` cpuset before being pinned to the big cluster

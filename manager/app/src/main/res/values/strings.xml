@@ -264,7 +264,7 @@
     <string name="dynamic_gpu_cap">Dynamic GPU Cap</string>
     <string name="dynamic_gpu_cap_desc">Let ThermalCore lower the GPU OPP from GPU temperature and a nominal power budget, while the static or per-game cap stays the ceiling. Requires ThermalCore and the Performance profile. Lowers immediately and raises only after a few seconds of headroom. MediaTek only.</string>
     <string name="ue4_affinity">UE4 Thread Affinity (Experimental)</string>
-    <string name="ue4_affinity_desc">Pin known UE4 render and game threads to the big CPU cluster when a game starts in the Performance profile. Threads that Android restricts to the little-core cpuset are moved to top-app first. Worker threads keep normal scheduling. Takes effect on the next game launch; off by default. MediaTek only.</string>
+    <string name="ue4_affinity_desc">Pin known UE4 render and game threads to the big CPU cluster when a game starts in the Performance profile, and keep re-applying while the game runs so late threads are caught. Threads that Android restricts to the little-core cpuset are moved to top-app first. Worker threads keep normal scheduling. Off by default. MediaTek only.</string>
     <string name="gaming_memory">Game Memory Preset</string>
     <string name="gaming_memory_desc">Tune zram swappiness, reserve free pages, and pause KSM while the Performance profile is active. Original values and KSM state are restored when the profile ends.</string>
     <string name="gaming_io">Game I/O Preset</string>
