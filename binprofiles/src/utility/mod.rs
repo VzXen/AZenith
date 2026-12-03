@@ -15,7 +15,7 @@
 //! Utility commands merged from `binutils` (`sys.azenith-utilityconf`).
 
 use crate::utils::logging::{log_debug, log_error, log_info, log_warn};
-use crate::utils::{MY_PATH, cfg, chmod, resetprop, setprop, systemv};
+use crate::utils::{MY_PATH, cfg, chmod, resetprop, setprop, systemv, write_unlock};
 use glob::glob;
 use std::fs;
 use std::path::Path;
@@ -279,4 +279,46 @@ pub fn check_mali_path() {
         println!("false");
         std::process::exit(1);
     }
+}
+
+/// Kernel Samepage Merging (KSM). Opt-in memory page deduplication for
+/// RAM-constrained devices. The node is absent on kernels built without KSM,
+/// so every write is guarded.
+pub fn set_ksm(mode: &str) {
+    let base = "/sys/kernel/mm/ksm";
+    if !Path::new(&format!("{base}/run")).exists() {
+        log_debug("ksm", "KSM is not available on this kernel");
+        return;
+    }
+
+    let enable = matches!(mode.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on");
+    if enable {
+        // Conservative scan rate: enough to reclaim duplicate pages without
+        // keeping a CPU core busy.
+        write_unlock("512", &format!("{base}/pages_to_scan"));
+        write_unlock("100", &format!("{base}/sleep_millisecs"));
+        write_unlock("1", &format!("{base}/run"));
+        log_info("ksm", "enabled");
+    } else {
+        write_unlock("0", &format!("{base}/run"));
+        log_info("ksm", "disabled");
+    }
+}
+
+/// MediaTek GED GPU tuner: toggle anisotropic filtering.
+///
+/// `-1` targets every process; `1` disables the filter (higher fill rate in
+/// games, softer textures), `0` restores the kernel default. The node only
+/// exists on kernels that ship `ged/gpu_tuner`.
+pub fn set_ged_aniso(mode: &str) {
+    let node = "/sys/kernel/ged/gpu_tuner/custom_hint_set";
+    if !Path::new(node).exists() {
+        log_debug("ged_aniso", "GED gpu_tuner custom_hint_set is not available");
+        return;
+    }
+
+    let enable = matches!(mode.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on");
+    let value = if enable { "1" } else { "0" };
+    write_unlock(&format!("-1 anisotropic_disable {value}"), node);
+    log_info("ged_aniso", if enable { "enabled" } else { "disabled" });
 }

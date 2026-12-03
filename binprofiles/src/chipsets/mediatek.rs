@@ -100,15 +100,166 @@ fn apply_ppm_policy_status(limit: &str) {
     }
 }
 
+/// First run of ASCII digits in `s`, parsed as `i32`.
+fn first_int(s: &str) -> Option<i32> {
+    let mut digits = String::new();
+    for ch in s.chars() {
+        if ch.is_ascii_digit() {
+            digits.push(ch);
+        } else if !digits.is_empty() {
+            break;
+        }
+    }
+    digits.parse::<i32>().ok()
+}
+
+/// Every run of ASCII digits in `s`, in order.
+fn all_ints(s: &str) -> Vec<i32> {
+    let mut out = Vec::new();
+    let mut digits = String::new();
+    for ch in s.chars() {
+        if ch.is_ascii_digit() {
+            digits.push(ch);
+        } else if !digits.is_empty() {
+            if let Ok(v) = digits.parse::<i32>() {
+                out.push(v);
+            }
+            digits.clear();
+        }
+    }
+    if !digits.is_empty() {
+        if let Ok(v) = digits.parse::<i32>() {
+            out.push(v);
+        }
+    }
+    out
+}
+
+/// Parse one line of a MediaTek `gpufreqv2` OPP table into `(real_index, kHz)`.
+///
+/// Kernels print the table in several shapes, for example `[00] freq: 1000000,
+/// volt: 85000`, `[ 0*] freq = 1100000`, `OPP0: freq=950000`, or a plain
+/// `0 1000000 85000`. Only rows where both the index and a plausible frequency
+/// can be recovered are accepted, so an unknown layout is left untouched.
+fn parse_gpufreqv2_opp(line: &str) -> Option<(i32, u64)> {
+    let lower = line.to_ascii_lowercase();
+
+    let bracket_idx = line
+        .split_once('[')
+        .and_then(|(_, rest)| rest.split_once(']'))
+        .and_then(|(inside, _)| first_int(inside));
+    let opp_idx = bracket_idx.or_else(|| {
+        lower
+            .split_once("opp")
+            .and_then(|(_, rest)| first_int(rest))
+    });
+    let freq = lower
+        .find("freq")
+        .and_then(|pos| first_int(&lower[pos + 4..]));
+
+    if let (Some(idx), Some(freq)) = (opp_idx, freq) {
+        if (0..=255).contains(&idx) && freq > 10_000 {
+            return Some((idx, freq as u64));
+        }
+    }
+
+    // Fallback for whitespace/comma rows such as `0 1000000 85000`.
+    let nums = all_ints(line);
+    if nums.len() >= 2 && (0..=255).contains(&nums[0]) && nums[1] > 10_000 {
+        return Some((nums[0], nums[1] as u64));
+    }
+
+    None
+}
+
+/// Real OPP index -> frequency (kHz) pairs from the first readable
+/// `gpufreqv2` table, sorted ascending by frequency.
+fn gpufreqv2_opps() -> Vec<(i32, u64)> {
+    const TABLES: [&str; 3] = [
+        "/proc/gpufreqv2/gpu_working_opp_table",
+        "/proc/gpufreqv2/gpu_signed_opp_table",
+        "/proc/gpufreqv2/stack_working_opp_table",
+    ];
+
+    for table in TABLES {
+        let Ok(content) = fs::read_to_string(table) else {
+            continue;
+        };
+        let mut entries: Vec<(i32, u64)> = content
+            .lines()
+            .filter_map(parse_gpufreqv2_opp)
+            .collect();
+        if !entries.is_empty() {
+            entries.sort_by_key(|(_, freq)| *freq);
+            entries.dedup_by_key(|(idx, _)| *idx);
+            return entries;
+        }
+    }
+
+    Vec::new()
+}
+
+/// Percentage from `gpu_cap`, clamped to a safe 50-100 range.
+fn gpu_cap_percent() -> Option<u64> {
+    let pct = cfg()
+        .gpu_cap
+        .trim()
+        .trim_end_matches('%')
+        .parse::<u64>()
+        .ok()?;
+    (50..=100).contains(&pct).then_some(pct)
+}
+
+/// Highest OPP at or below `pct`% of the top frequency, using the real OPP
+/// index the kernel expects. `None` when the table is unavailable/invalid.
+fn gpufreqv2_cap_index(pct: u64) -> Option<i32> {
+    let opps = gpufreqv2_opps();
+    let top = opps.last().map(|(_, freq)| *freq)?;
+    let limit = top.saturating_mul(pct) / 100;
+    opps.iter()
+        .rev()
+        .find(|(_, freq)| *freq <= limit)
+        .or_else(|| opps.first())
+        .map(|(idx, _)| *idx)
+}
+
+/// Frequency from the legacy `gpufreq_opp_dump` table at or below `pct`%.
+fn gpufreq_legacy_cap_freq(pct: u64) -> Option<u64> {
+    let content = fs::read_to_string("/proc/gpufreq/gpufreq_opp_dump").ok()?;
+    let mut freqs: Vec<u64> = content
+        .lines()
+        .filter_map(|line| {
+            let pos = line.find("freq = ")?;
+            first_int(&line[pos + 7..]).map(|v| v as u64)
+        })
+        .collect();
+    freqs.sort_unstable();
+    let top = *freqs.last()?;
+    let limit = top.saturating_mul(pct) / 100;
+    freqs.into_iter().rev().find(|freq| *freq <= limit)
+}
+
 /// GPU OPP: `/proc/gpufreq` (legacy) or `/proc/gpufreqv2` (newer).
 /// `max_freq` `None` means the `gpufreq_opp_freq` node is intentionally skipped.
-fn apply_gpu_opp_limit(max_freq: Option<u64>, fix_index: &str) {
+/// `cap_pct` optionally lowers the ceiling; when it cannot be resolved the
+/// existing target is kept instead of writing a guessed value.
+fn apply_gpu_opp_limit(max_freq: Option<u64>, fix_index: &str, cap_pct: Option<u64>) {
     if Path::new("/proc/gpufreq").exists() {
-        if let Some(freq) = max_freq {
+        let target = match cap_pct {
+            Some(pct) => gpufreq_legacy_cap_freq(pct).or_else(|| max_freq.map(|f| f * pct / 100)),
+            None => max_freq,
+        };
+        if let Some(freq) = target {
             write_lock(&freq.to_string(), "/proc/gpufreq/gpufreq_opp_freq");
         }
     } else if Path::new("/proc/gpufreqv2").exists() {
-        write_lock(fix_index, "/proc/gpufreqv2/fix_target_opp_index");
+        let target_index = match cap_pct {
+            Some(pct) => gpufreqv2_cap_index(pct)
+                .map(|idx| idx.to_string())
+                .unwrap_or_else(|| fix_index.to_string()),
+            None => fix_index.to_string(),
+        };
+        write_lock(&target_index, "/proc/gpufreqv2/fix_target_opp_index");
     }
 }
 
@@ -165,7 +316,7 @@ pub fn mediatek_balance() {
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
     write_lock("1", "/proc/cpufreq/cpufreq_power_mode");
-    apply_gpu_opp_limit(Some(0), "-1");
+    apply_gpu_opp_limit(Some(0), "-1", None);
     write_lock("1", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("0");
     
@@ -212,7 +363,7 @@ pub fn mediatek_performance() {
     write_lock("1", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("1", "/proc/cpufreq/cpufreq_cci_mode");
     write_lock("3", "/proc/cpufreq/cpufreq_power_mode");
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0");
+    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
     
@@ -258,7 +409,7 @@ pub fn mediatek_powersave() {
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
     write_lock("1", "/proc/cpufreq/cpufreq_power_mode");
-    apply_gpu_opp_limit(Some(0), "-1");
+    apply_gpu_opp_limit(Some(0), "-1", None);
     write_lock("1", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("0");
     
@@ -284,4 +435,51 @@ pub fn mediatek_powersave() {
     apply_dvfsrc("255", "-1", "powersave");
     apply_dram_freq(false);
     apply_mali_power_policy("coarse_demand");
+}
+
+/// Apply a new GPU cap value immediately.
+///
+/// The UI passes `"Disabled"` or a percentage such as `"80"`; anything
+/// unparseable is treated as disabled. Only the Performance profile pins the
+/// GPU, so Balanced/Powersave are intentionally left untouched and keep their
+/// dynamic scaling.
+pub fn mediatek_apply_gpu_cap(value: &str) {
+    if get_curprofile() != "1" {
+        return;
+    }
+    let cap = value
+        .trim()
+        .trim_end_matches('%')
+        .parse::<u64>()
+        .ok()
+        .filter(|pct| (50..=100).contains(pct));
+    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", cap);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_gpufreqv2_opp;
+
+    #[test]
+    fn parses_gpufreqv2_rows() {
+        assert_eq!(
+            parse_gpufreqv2_opp("[00*] freq: 1120000, volt: 92500, vsram: 95000"),
+            Some((0, 1_120_000))
+        );
+        assert_eq!(
+            parse_gpufreqv2_opp("[01] freq: 1000000, volt: 85000"),
+            Some((1, 1_000_000))
+        );
+        assert_eq!(
+            parse_gpufreqv2_opp("[ 2*] freq = 850000"),
+            Some((2, 850_000))
+        );
+        assert_eq!(
+            parse_gpufreqv2_opp("OPP3: freq=650000 volt=75000"),
+            Some((3, 650_000))
+        );
+        assert_eq!(parse_gpufreqv2_opp("4 400000 70000"), Some((4, 400_000)));
+        assert_eq!(parse_gpufreqv2_opp("freq: 1000000"), None);
+        assert_eq!(parse_gpufreqv2_opp("garbage"), None);
+    }
 }

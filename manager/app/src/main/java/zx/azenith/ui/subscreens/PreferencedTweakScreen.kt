@@ -91,8 +91,11 @@ import zx.azenith.ui.util.getChipsetVendor
  * carry no keys of their own.
  */
 private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
+    "prefs.gpu_cap" to 2,
     "prefs.gpu_mali" to 2,
+    "prefs.ged_aniso" to 2,
     "prefs.jit" to 2,
+    "prefs.ksm" to 2,
     "prefs.logd" to 2,
     "prefs.sched_tunes" to 2,
     "prefs.section" to 1,
@@ -100,6 +103,10 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.thermals" to 2,
     "prefs.trace" to 2,
     "prefs.walt_tunes" to 2,)
+
+/** Stored values for the GPU cap dropdown; "Disabled" keeps the kernel maximum. */
+private val GPU_CAP_VALUES = listOf("Disabled", "90", "80", "70", "60", "50")
+private val GPU_CAP_PERCENT_LABELS = listOf("90%", "80%", "70%", "60%", "50%")
 
 @Composable
 fun PreferenceTweakScreen(navController: NavController) {
@@ -129,6 +136,9 @@ fun PreferenceTweakScreen(navController: NavController) {
     var sflstate by remember { mutableStateOf<Boolean?>(null) }
     var jitstate by remember { mutableStateOf<Boolean?>(null) }
     var malischedstate by remember { mutableStateOf<Boolean?>(null) }
+    var gpuCap by remember { mutableStateOf<String?>(null) }
+    var gedAnisoState by remember { mutableStateOf<Boolean?>(null) }
+    var ksmState by remember { mutableStateOf<Boolean?>(null) }
     var waltTunes by remember { mutableStateOf<Boolean?>(null) }
     var DTraces by remember { mutableStateOf<Boolean?>(null) }
     var dlogcat by remember { mutableStateOf<Boolean?>(null) }
@@ -144,6 +154,9 @@ fun PreferenceTweakScreen(navController: NavController) {
         sflstate = cfg.sfl
         jitstate = cfg.justintime
         malischedstate = cfg.maliSched
+        gpuCap = cfg.gpuCap
+        gedAnisoState = cfg.gedAniso
+        ksmState = cfg.ksm
         waltTunes = cfg.walttunes
         DTraces = cfg.disableTrace
         dlogcat = cfg.killLogd
@@ -151,7 +164,8 @@ fun PreferenceTweakScreen(navController: NavController) {
 
         // Capture baselines after all values are loaded
         if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
-            malischedstate != null && waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
+            malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
+            waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
             RebootManager.captureBaselineOnce("pref_schedtunes", schedTunes!!)
             RebootManager.captureBaselineOnce("pref_SFL", sflstate!!)
             RebootManager.captureBaselineOnce("pref_justintime", jitstate!!)
@@ -230,7 +244,8 @@ fun PreferenceTweakScreen(navController: NavController) {
             item { JumpRow(activeId = jumpPulse, entryId = "prefs.section", highlightShape = azShape(14.dp)) { PrefSectionTitle(stringResource(R.string.section_prefstweaks)) } }
                         item {
                             if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
-                                malischedstate != null && waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
+                                malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
+                                waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
 
                                 val isMediaTek   = socType == "mediatek"
                                 val isSnapdragon = socType == "qualcomm"
@@ -373,6 +388,63 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                                 }
                                                                             )
                                     }
+                                }
+                            }
+                            add {
+                                val gpuCapLabels = listOf(stringResource(R.string.disabled)) + GPU_CAP_PERCENT_LABELS
+                                Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
+                                    JumpRow(activeId = jumpPulse, entryId = "prefs.gpu_cap") {
+                                        ExpressiveDropdownItem(
+                                            icon = Icons.Rounded.Memory,
+                                            title = stringResource(R.string.gpu_power_cap),
+                                            summary = if (isMediaTek) stringResource(R.string.gpu_power_cap_desc) else stringResource(R.string.str_unavailable_mediatek),
+                                            items = gpuCapLabels,
+                                            selectedIndex = GPU_CAP_VALUES.indexOf(gpuCap ?: "Disabled").coerceAtLeast(0),
+                                            enabled = isMediaTek,
+                                            onItemSelected = { index ->
+                                                val value = GPU_CAP_VALUES.getOrElse(index) { "Disabled" }
+                                                gpuCap = value
+                                                ConfigUtils.set("gpu_cap", value)
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetGpuCap $value").submit()
+                                            },
+                                            focusKey = "prefs.gpu_cap"
+                                        )
+                                    }
+                                }
+                            }
+                            add {
+                                Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
+                                    JumpRow(activeId = jumpPulse, entryId = "prefs.ged_aniso") {
+                                        ExpressiveSwitchItem(
+                                            icon = Icons.Rounded.Image,
+                                            title = stringResource(R.string.ged_aniso),
+                                            summary = if (isMediaTek) stringResource(R.string.ged_aniso_desc) else stringResource(R.string.str_unavailable_mediatek),
+                                            checked = gedAnisoState == true,
+                                            enabled = isMediaTek,
+                                            onCheckedChange = { isChecked ->
+                                                gedAnisoState = isChecked
+                                                ConfigUtils.setBool("ged_aniso", isChecked)
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetGedAniso ${if (isChecked) "1" else "0"}").submit()
+                                            },
+                                            focusKey = "prefs.ged_aniso"
+                                        )
+                                    }
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.ksm") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.CleaningServices,
+                                        title = stringResource(R.string.ksm),
+                                        summary = stringResource(R.string.ksm_desc),
+                                        checked = ksmState == true,
+                                        onCheckedChange = { isChecked ->
+                                            ksmState = isChecked
+                                            ConfigUtils.setBool("ksm", isChecked)
+                                            Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetKsm ${if (isChecked) "1" else "0"}").submit()
+                                        },
+                                        focusKey = "prefs.ksm"
+                                    )
                                 }
                             }
                             add {

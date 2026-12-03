@@ -253,6 +253,12 @@
     <string name="quick_settings_value_yes">Yes</string>
     <string name="gpu_mali">GPU Mali Scheduling</string>
     <string name="gpu_mali_desc">Force GPU to process tasks in series, improving frame rate stability</string>
+    <string name="gpu_power_cap">GPU Power Cap</string>
+    <string name="gpu_power_cap_desc">Limit the Mali GPU clock in the Performance profile to cut heat and power draw. MediaTek only; applied immediately when Performance is active.</string>
+    <string name="ged_aniso">Disable Anisotropic Filtering</string>
+    <string name="ged_aniso_desc">MediaTek GED hint that raises GPU fill rate in games at the cost of texture sharpness. MediaTek only.</string>
+    <string name="ksm">Kernel Samepage Merging</string>
+    <string name="ksm_desc">Deduplicate identical memory pages to free RAM on memory-constrained devices, at the cost of a little CPU time.</string>
     <string name="instruction_sets">Android ABI</string>
     <string name="io_settings">I/O Settings</string>
     <string name="jit_compilation">JIT Compilation</string>

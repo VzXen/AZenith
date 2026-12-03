@@ -40,7 +40,7 @@ use std::time::Duration;
 
 const AZENITH_PROPERTIES: &str = "persist.sys.azenith";
 
-const VALID_AZENITH_PROPS: [&str; 49] = [
+const VALID_AZENITH_PROPS: [&str; 52] = [
     "persist.sys.azenith.custom_default_balanced_IO",
     "persist.sys.azenith.custom_default_cpu_gov",
     "persist.sys.azenith.custom_default_maligpu_gov",
@@ -77,8 +77,11 @@ const VALID_AZENITH_PROPS: [&str; 49] = [
     "persist.sys.azenithconf.fpsged",
     "persist.sys.azenithconf.freqoffset",
     "persist.sys.azenithconf.fstrim",
+    "persist.sys.azenithconf.gedaniso",
+    "persist.sys.azenithconf.gpucap",
     "persist.sys.azenithconf.iosched",
     "persist.sys.azenithconf.justintime",
+    "persist.sys.azenithconf.ksm",
     "persist.sys.azenithconf.litemode",
     "persist.sys.azenithconf.logd",
     "persist.sys.azenithconf.malisched",

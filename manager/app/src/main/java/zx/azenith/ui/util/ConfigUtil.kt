@@ -67,11 +67,13 @@ data class AZenithConfig(
     @SerialName("scheme_config") val schemeConfig: String = "1000 1000 1000 1000",
     val sfl: Boolean = false,
     @SerialName("mali_sched") val maliSched: Boolean = false,
+    @SerialName("gpu_cap") val gpuCap: String = "Disabled",
 
     // Features
     @SerialName("app_preload") val appPreload: Boolean = false,
     @SerialName("preload_budget") val preloadBudget: String = "500M",
     @SerialName("clear_bg") val clearBg: Boolean = false,
+    val ksm: Boolean = false,
     @SerialName("app_priority") val appPriority: Boolean = true,
     val dnd: Boolean = false,
     val fstrim: Boolean = false,
@@ -86,6 +88,7 @@ data class AZenithConfig(
     @SerialName("disable_thermal") val disableThermal: Boolean = false,
     @SerialName("use_fpsgo") val useFpsgo: Boolean = false,
     val fpsged: Boolean = false,
+    @SerialName("ged_aniso") val gedAniso: Boolean = false,
 
     // Bypass Charging
     @SerialName("bypass_chg") val bypassChg: Boolean = false,
@@ -258,9 +261,11 @@ object ConfigUtils {
             "scheme_config", "persist.sys.azenithconf.schemeconfig" -> "scheme_config"
             "sfl", "persist.sys.azenithconf.SFL" -> "sfl"
             "mali_sched", "persist.sys.azenithconf.malisched" -> "mali_sched"
+            "gpu_cap", "persist.sys.azenithconf.gpucap" -> "gpu_cap"
             "app_preload", "persist.sys.azenithconf.APreload" -> "app_preload"
             "preload_budget", "persist.sys.azenithconf.preloadbudget" -> "preload_budget"
             "clear_bg", "persist.sys.azenithconf.clearbg" -> "clear_bg"
+            "ksm", "persist.sys.azenithconf.ksm" -> "ksm"
             "app_priority", "persist.sys.azenithconf.iosched" -> "app_priority"
             "dnd", "persist.sys.azenithconf.dnd" -> "dnd"
             "fstrim", "persist.sys.azenithconf.fstrim" -> "fstrim"
@@ -273,6 +278,7 @@ object ConfigUtils {
             "disable_thermal", "persist.sys.azenithconf.DThermal" -> "disable_thermal"
             "use_fpsgo", "persist.sys.azenithconf.usefpsgo" -> "use_fpsgo"
             "fpsged", "persist.sys.azenithconf.fpsged" -> "fpsged"
+            "ged_aniso", "persist.sys.azenithconf.gedaniso" -> "ged_aniso"
             "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "bypass_chg"
             "bypass_path", "persist.sys.azenithconf.bypasspath" -> "bypass_path"
             "bypass_chg_threshold", "persist.sys.azenithconf.bypasschgthreshold" -> "bypass_chg_threshold"
@@ -309,9 +315,11 @@ object ConfigUtils {
             "scheme_config" -> cfg.schemeConfig
             "sfl" -> cfg.sfl.toString()
             "mali_sched" -> cfg.maliSched.toString()
+            "gpu_cap" -> cfg.gpuCap
             "app_preload" -> cfg.appPreload.toString()
             "preload_budget" -> cfg.preloadBudget
             "clear_bg" -> cfg.clearBg.toString()
+            "ksm" -> cfg.ksm.toString()
             "app_priority" -> cfg.appPriority.toString()
             "dnd" -> cfg.dnd.toString()
             "fstrim" -> cfg.fstrim.toString()
@@ -324,6 +332,7 @@ object ConfigUtils {
             "disable_thermal" -> cfg.disableThermal.toString()
             "use_fpsgo" -> cfg.useFpsgo.toString()
             "fpsged" -> cfg.fpsged.toString()
+            "ged_aniso" -> cfg.gedAniso.toString()
             "bypass_chg" -> cfg.bypassChg.toString()
             "bypass_path" -> cfg.bypassPath
             "bypass_chg_threshold" -> cfg.bypassChgThreshold.toString()
@@ -361,9 +370,11 @@ object ConfigUtils {
             "scheme_config" -> cfg.copy(schemeConfig = valStr)
             "sfl" -> cfg.copy(sfl = parseFlexibleBool(valStr))
             "mali_sched" -> cfg.copy(maliSched = parseFlexibleBool(valStr))
+            "gpu_cap" -> cfg.copy(gpuCap = valStr)
             "app_preload" -> cfg.copy(appPreload = parseFlexibleBool(valStr))
             "preload_budget" -> cfg.copy(preloadBudget = valStr)
             "clear_bg" -> cfg.copy(clearBg = parseFlexibleBool(valStr))
+            "ksm" -> cfg.copy(ksm = parseFlexibleBool(valStr))
             "app_priority" -> cfg.copy(appPriority = parseFlexibleBool(valStr))
             "dnd" -> cfg.copy(dnd = parseFlexibleBool(valStr))
             "fstrim" -> cfg.copy(fstrim = parseFlexibleBool(valStr))
@@ -376,6 +387,7 @@ object ConfigUtils {
             "disable_thermal" -> cfg.copy(disableThermal = parseFlexibleBool(valStr))
             "use_fpsgo" -> cfg.copy(useFpsgo = parseFlexibleBool(valStr))
             "fpsged" -> cfg.copy(fpsged = parseFlexibleBool(valStr))
+            "ged_aniso" -> cfg.copy(gedAniso = parseFlexibleBool(valStr))
             "bypass_chg" -> cfg.copy(bypassChg = parseFlexibleBool(valStr))
             "bypass_path" -> cfg.copy(bypassPath = valStr)
             "bypass_chg_threshold" -> cfg.copy(bypassChgThreshold = valStr.trim().toIntOrNull() ?: 20)

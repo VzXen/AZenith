@@ -647,6 +647,34 @@ object SearchIndex {
             requires = listOf(SearchRequirement.MediaTek)
         ),
         SearchEntry(
+            id = "prefs.gpu_cap",
+            titleRes = R.string.gpu_power_cap,
+            summaryRes = R.string.gpu_power_cap_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.str_unavailable_mediatek),
+            requires = listOf(SearchRequirement.MediaTek)
+        ),
+        SearchEntry(
+            id = "prefs.ged_aniso",
+            titleRes = R.string.ged_aniso,
+            summaryRes = R.string.ged_aniso_desc,
+            icon = Icons.Rounded.Image,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.str_unavailable_mediatek),
+            requires = listOf(SearchRequirement.MediaTek)
+        ),
+        SearchEntry(
+            id = "prefs.ksm",
+            titleRes = R.string.ksm,
+            summaryRes = R.string.ksm_desc,
+            icon = Icons.Rounded.CleaningServices,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
             id = "prefs.thermals",
             titleRes = R.string.disable_thermals,
             summaryRes = R.string.disable_thermals_desc,

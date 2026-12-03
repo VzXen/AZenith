@@ -1,3 +1,12 @@
+## Stellarium 5.6.4
+### • Changelog
+- Added a MediaTek GPU power cap for the Performance profile (90/80/70/60/50% of the top OPP), using the real `gpufreqv2` OPP index so the Mali-G57 on Helio G99 stays cooler and draws less power
+- Added a MediaTek GED "Disable anisotropic filtering" toggle for higher GPU fill rate in games (reversible, guarded by node existence)
+- Added an opt-in Kernel Samepage Merging (KSM) toggle to deduplicate memory pages on RAM-constrained devices
+- All three options are off/unchanged by default, do nothing when the kernel node is missing, and can be reverted from the same screen
+- The GPU cap applies immediately when the Performance profile is active and on the next profile switch otherwise
+
+
 ## Stellarium 5.6.3
 ### • Changelog
 - Memory Cleaner, App Priority Control, Filesystem Trim, JIT Compilation, Disable Tracing, and Disable System Logging are now visible without the hidden Full Mode gate

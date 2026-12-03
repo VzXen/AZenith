@@ -805,6 +805,14 @@ pub fn prefsettings() -> bool {
         apply_disable_trace();
     }
 
+    if c.ksm {
+        crate::utility::set_ksm("1");
+    }
+
+    // Restore the GED default when disabled; the helper is a no-op on kernels
+    // without the MediaTek gpu_tuner node.
+    crate::utility::set_ged_aniso(if c.ged_aniso { "1" } else { "0" });
+
     apply_logd(c.kill_logd);
 
     true

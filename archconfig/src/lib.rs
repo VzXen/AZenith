@@ -76,11 +76,16 @@ pub struct AZenithConfig {
     pub scheme_config: String,
     pub sfl: bool,
     pub mali_sched: bool,
+    /// MediaTek GPU clock ceiling for the Performance profile: "Disabled"
+    /// or a percentage string such as "80".
+    pub gpu_cap: String,
 
     // Features
     pub app_preload: bool,
     pub preload_budget: String,
     pub clear_bg: bool,
+    /// Kernel Samepage Merging (memory page deduplication).
+    pub ksm: bool,
     pub app_priority: bool,
     pub dnd: bool,
     pub fstrim: bool,
@@ -95,6 +100,8 @@ pub struct AZenithConfig {
     pub disable_thermal: bool,
     pub use_fpsgo: bool,
     pub fpsged: bool,
+    /// MediaTek GED GPU tuner: disable anisotropic filtering.
+    pub ged_aniso: bool,
 
     // Bypass Charging
     // Keep the short-lived Standby Charge names readable so a config.json
@@ -154,11 +161,13 @@ impl Default for AZenithConfig {
             scheme_config: "1000 1000 1000 1000".to_string(),
             sfl: false,
             mali_sched: false,
+            gpu_cap: "Disabled".to_string(),
 
             // Features
             app_preload: false,
             preload_budget: "500M".to_string(),
             clear_bg: false,
+            ksm: false,
             app_priority: true,
             dnd: false,
             fstrim: false,
@@ -173,6 +182,7 @@ impl Default for AZenithConfig {
             disable_thermal: false,
             use_fpsgo: false,
             fpsged: false,
+            ged_aniso: false,
 
             // Bypass Charging
             bypass_chg: false,
@@ -226,9 +236,11 @@ impl AZenithConfig {
             "scheme_config" => Ok(self.scheme_config.clone()),
             "sfl" => Ok(self.sfl.to_string()),
             "mali_sched" => Ok(self.mali_sched.to_string()),
+            "gpu_cap" => Ok(self.gpu_cap.clone()),
             "app_preload" => Ok(self.app_preload.to_string()),
             "preload_budget" => Ok(self.preload_budget.clone()),
             "clear_bg" => Ok(self.clear_bg.to_string()),
+            "ksm" => Ok(self.ksm.to_string()),
             "app_priority" => Ok(self.app_priority.to_string()),
             "dnd" => Ok(self.dnd.to_string()),
             "fstrim" => Ok(self.fstrim.to_string()),
@@ -241,6 +253,7 @@ impl AZenithConfig {
             "disable_thermal" => Ok(self.disable_thermal.to_string()),
             "use_fpsgo" => Ok(self.use_fpsgo.to_string()),
             "fpsged" => Ok(self.fpsged.to_string()),
+            "ged_aniso" => Ok(self.ged_aniso.to_string()),
             "bypass_chg" => Ok(self.bypass_chg.to_string()),
             "bypass_path" => Ok(self.bypass_path.clone()),
             "bypass_chg_threshold" => Ok(self.bypass_chg_threshold.to_string()),
@@ -299,9 +312,11 @@ impl AZenithConfig {
             "scheme_config" => self.scheme_config = val.to_string(),
             "sfl" => self.sfl = parse_b(key, val)?,
             "mali_sched" => self.mali_sched = parse_b(key, val)?,
+            "gpu_cap" => self.gpu_cap = val.to_string(),
             "app_preload" => self.app_preload = parse_b(key, val)?,
             "preload_budget" => self.preload_budget = val.to_string(),
             "clear_bg" => self.clear_bg = parse_b(key, val)?,
+            "ksm" => self.ksm = parse_b(key, val)?,
             "app_priority" => self.app_priority = parse_b(key, val)?,
             "dnd" => self.dnd = parse_b(key, val)?,
             "fstrim" => self.fstrim = parse_b(key, val)?,
@@ -314,6 +329,7 @@ impl AZenithConfig {
             "disable_thermal" => self.disable_thermal = parse_b(key, val)?,
             "use_fpsgo" => self.use_fpsgo = parse_b(key, val)?,
             "fpsged" => self.fpsged = parse_b(key, val)?,
+            "ged_aniso" => self.ged_aniso = parse_b(key, val)?,
             "bypass_chg" => self.bypass_chg = parse_b(key, val)?,
             "bypass_path" => self.bypass_path = val.to_string(),
             "bypass_chg_threshold" => {
@@ -475,6 +491,10 @@ impl AZenithConfig {
                 }
                 false
             }
+            "persist.sys.azenithconf.gpucap" => {
+                self.gpu_cap = val.to_string();
+                true
+            }
             "persist.sys.azenithconf.APreload" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.app_preload = b;
@@ -489,6 +509,13 @@ impl AZenithConfig {
             "persist.sys.azenithconf.clearbg" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.clear_bg = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.ksm" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.ksm = b;
                     return true;
                 }
                 false
@@ -573,6 +600,13 @@ impl AZenithConfig {
             "persist.sys.azenithconf.fpsged" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.fpsged = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.gedaniso" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.ged_aniso = b;
                     return true;
                 }
                 false
@@ -949,5 +983,40 @@ mod tests {
             "1"
         ));
         assert!(prop_cfg.bypass_chg_threshold_enabled);
+    }
+
+    #[test]
+    fn mediatek_new_keys_round_trip_and_map_props() {
+        let mut cfg = AZenithConfig::default();
+        assert_eq!(cfg.gpu_cap, "Disabled");
+        assert!(!cfg.ksm);
+        assert!(!cfg.ged_aniso);
+
+        cfg.set_key("gpu_cap", "80").unwrap();
+        cfg.set_key("ksm", "true").unwrap();
+        cfg.set_key("ged_aniso", "1").unwrap();
+        assert_eq!(cfg.get_key("gpu_cap").unwrap(), "80");
+        assert_eq!(cfg.get_key("ksm").unwrap(), "true");
+        assert_eq!(cfg.get_key("ged_aniso").unwrap(), "true");
+
+        let json = serde_json::to_string(&cfg).unwrap();
+        let parsed: AZenithConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed.gpu_cap, "80");
+        assert!(parsed.ksm);
+        assert!(parsed.ged_aniso);
+
+        let mut prop_cfg = AZenithConfig::default();
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gpucap", "70"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.ksm", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gedaniso", "on"));
+        assert_eq!(prop_cfg.gpu_cap, "70");
+        assert!(prop_cfg.ksm);
+        assert!(prop_cfg.ged_aniso);
+
+        // Older configs that predate these keys keep safe defaults.
+        let legacy: AZenithConfig = serde_json::from_str(r#"{"fpsged": true}"#).unwrap();
+        assert_eq!(legacy.gpu_cap, "Disabled");
+        assert!(!legacy.ksm);
+        assert!(!legacy.ged_aniso);
     }
 }
