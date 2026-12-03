@@ -143,7 +143,7 @@ fun BypassChargeCheckScreen(navController: NavController) {
 
 
     fun refreshBypassData(onComplete: ((List<Pair<String, String>>) -> Unit)? = null) {
-        activePath = ConfigUtils.load().standbyPath.ifEmpty { "UNSUPPORTED" }
+        activePath = ConfigUtils.load().bypassPath.ifEmpty { "UNSUPPORTED" }
         
         scope.launch(Dispatchers.IO) {
             val binaryPath = "/data/adb/modules/AZenith/system/bin/sys.azenith-service"
@@ -223,7 +223,7 @@ fun BypassChargeCheckScreen(navController: NavController) {
 
 
     fun applyBypassNode(nodeName: String) {
-        ConfigUtils.set("standby_path", nodeName)
+        ConfigUtils.set("bypass_path", nodeName)
         activePath = nodeName
     }
 

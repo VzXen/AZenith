@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith жөнүндө</string>
+    <string name="about_azenith">Stellarium жөнүндө</string>
     <string name="about_source_code">%1$s булагын көрүү&lt;br/&gt;%2$s каналына кошулуңуз</string>
     <string name="accent_color">Тема түсү</string>
     <string name="all_checks_finished">Бардык текшерүүлөр бүттү</string>
     <string name="all_set">Баары даяр, сиз AZenith колдоно аласыз</string>
     <string name="allow_verbose_log">Демон процесси кеңири журнал чыгарат</string>
     <string name="android_version">Android версиясы</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Колдонмо аталышы</string>
     <string name="app_priority">Колдонмо приоритети</string>
     <string name="app_priority_control">Колдонмо приоритетин башкаруу</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Колдонмо жөндөөлөрү</string>
     <string name="appearance">Көрүнүш</string>
     <string name="applist_title">Колдонмолор тизмеси</string>
-    <string name="azenith_version">AZenith версиясы</string>
+    <string name="azenith_version">Stellarium версиясы</string>
     <string name="balanced_io_scheduler">Теңдештирилген I/O графикчиси</string>
     <string name="balanced_io_scheduler_desc">Теңдештирилген конфигурация колдонгон графикчи</string>
     <string name="balanced_mali_gov">Теңдештирилген Mali GPU ылдамдык жөнгө салгычы</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Колдонмо маалыматы</string>
     <string name="str_app_specific_settings_will_ove">Колдонмого тиешелүү жөндөөлөр жалпы жөндөөлөрдү алмаштырат, демейки калтыруу глобалдык конфигурацияны мурастайт</string>
     <string name="str_apply_add_on_configurations_ta">Түзмөккө ылайыкталган кошумча оптималдаштыруу конфигурацияларын колдонуу; эгерде оюндун иштөөсү төмөндөсө, тиешелүү оптималдаштыруу опциясын өчүрүүгө аракет кылыңыз</string>
-    <string name="str_archhaven_devs">ArchHaven иштеп чыгуучулар тобу</string>
+    <string name="str_archhaven_devs">ArchHaven иштеп чыгуучулар тобу | forked by VzXen</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматтык режим</string>
     <string name="str_available_nodes">Жеткиликтүү максаттуу түйүндөр (%1$d)</string>

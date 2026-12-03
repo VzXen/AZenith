@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Acerca de AZenith</string>
+    <string name="about_azenith">Acerca de Stellarium</string>
     <string name="about_source_code">Ver el código fuente en %1$s&lt;br/&gt;Únete a nuestro canal de %2$s</string>
     <string name="accent_color">Color de acento</string>
     <string name="all_checks_finished">Todas las comprobaciones finalizadas</string>
     <string name="all_set">Todo listo, ahora puedes usar AZenith</string>
     <string name="allow_verbose_log">Registro detallado del daemon</string>
     <string name="android_version">Versión de Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nombre de la aplicación</string>
     <string name="app_priority">Prioridad de la aplicación</string>
     <string name="app_priority_control">Control de prioridad de la aplicación</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Configuración de la aplicación</string>
     <string name="appearance">Apariencia</string>
     <string name="applist_title">Lista de aplicaciones</string>
-    <string name="azenith_version">Versión de AZenith</string>
+    <string name="azenith_version">Versión de Stellarium</string>
     <string name="balanced_io_scheduler">Planificador de E/S equilibrado</string>
     <string name="balanced_io_scheduler_desc">Planificador utilizado en el perfil equilibrado</string>
     <string name="balanced_mali_gov">Gobernador de GPU Mali equilibrado</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Información de la aplicación</string>
     <string name="str_app_specific_settings_will_ove">La configuración específica de la aplicación anulará la configuración global; mantener el valor predeterminado hereda la configuración global.</string>
     <string name="str_apply_add_on_configurations_ta">Aplica configuraciones de optimización adicionales adaptadas al dispositivo; si el juego experimenta una disminución del rendimiento, intenta desactivar las optimizaciones correspondientes.</string>
-    <string name="str_archhaven_devs">Equipo de desarrollo ArchHaven</string>
+    <string name="str_archhaven_devs">Equipo de desarrollo ArchHaven | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Modo automático</string>
     <string name="str_available_nodes">Nodos objetivo disponibles (%1$d)</string>
@@ -427,7 +427,7 @@
     <string name="gov_settingsdesc">Configurar gobernador y programadores</string>
     <string name="gov_settingsdesc2">Configure los valores de gobernador de CPU, GPU y programadores de E/S de su dispositivo, cada valor se aplica a cada perfil de AZenith</string>
     <string name="presets">Ajustes preestablecidos</string>
-    <string name="str_bypass_need_setup">La ruta de carga standby aún no se ha configurado. Complete primero la configuración mediante la verificación de compatibilidad.</string>
+    <string name="str_bypass_need_setup">La ruta de carga bypass aún no se ha configurado. Complete primero la configuración mediante la verificación de compatibilidad.</string>
     <string name="reboot_required_content">Esta opción requiere reiniciar para aplicarse. ¿Continuar?</string>
     <string name="disable_auto_mode_desc">Evita que los perfiles cambien automáticamente cuando se detecta un juego. Luego, usted mismo configura el perfil desde el mosaico Perfil actual en la página de inicio.</string>
     <string name="no_apps_found">Ninguna aplicación coincide con esta búsqueda</string>

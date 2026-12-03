@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith Hakkında</string>
+    <string name="about_azenith">Stellarium Hakkında</string>
     <string name="about_source_code">%1$s kaynak kodunu görüntüleyin&lt;br/&gt;%2$s kanalımıza katılın</string>
     <string name="accent_color">Vurgu rengi</string>
     <string name="all_checks_finished">Tüm kontroller tamamlandı</string>
     <string name="all_set">Her şey hazır, artık AZenith\'i kullanabilirsiniz</string>
     <string name="allow_verbose_log">Arka plan işlemi ayrıntılı günlük kaydı</string>
     <string name="android_version">Android sürümü</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Uygulama adı</string>
     <string name="app_priority">Uygulama önceliği</string>
     <string name="app_priority_control">Uygulama öncelik kontrolü</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Uygulama ayarları</string>
     <string name="appearance">Görünüm</string>
     <string name="applist_title">Uygulama listesi</string>
-    <string name="azenith_version">AZenith sürümü</string>
+    <string name="azenith_version">Stellarium sürümü</string>
     <string name="balanced_io_scheduler">Dengeli G/Ç zamanlayıcısı</string>
     <string name="balanced_io_scheduler_desc">Dengeli profil tarafından kullanılan zamanlayıcı</string>
     <string name="balanced_mali_gov">Dengeli Mali GPU yöneticisi</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Uygulama bilgisi</string>
     <string name="str_app_specific_settings_will_ove">Uygulamaya özel ayarlar genel ayarları geçersiz kılar; varsayılan bırakılırsa genel yapılandırma devralınır</string>
     <string name="str_apply_add_on_configurations_ta">Cihaza uygun ek optimizasyon yapılandırmalarını uygulayın; oyunda performans düşüşü yaşanırsa ilgili optimizasyonu kapatmayı deneyin.</string>
-    <string name="str_archhaven_devs">ArchHaven geliştirici ekibi</string>
+    <string name="str_archhaven_devs">ArchHaven geliştirici ekibi | forked by VzXen</string>
     <string name="str_author">Yazar</string>
     <string name="str_auto_mode">Otomatik mod</string>
     <string name="str_available_nodes">Kullanılabilir hedef düğümler (%1$d)</string>
@@ -427,7 +427,7 @@
     <string name="gov_settingsdesc">Yöneticiyi ve Zamanlayıcıları Yapılandırın</string>
     <string name="gov_settingsdesc2">Cihazınızın CPU, GPU yöneticisi ve G/Ç zamanlayıcı değerini yapılandırın, her değer her AZenith profiline uygulanır</string>
     <string name="presets">Ön Ayarlar</string>
-    <string name="str_bypass_need_setup">Standby şarj yolu henüz ayarlanmadı. Lütfen önce Uyumluluk Denetimi aracılığıyla kurulumu tamamlayın.</string>
+    <string name="str_bypass_need_setup">Bypass şarj yolu henüz ayarlanmadı. Lütfen önce Uyumluluk Denetimi aracılığıyla kurulumu tamamlayın.</string>
     <string name="reboot_required_content">Bu seçeneğin uygulanması için yeniden başlatma gerekir. Devam edilsin mi?</string>
     <string name="disable_auto_mode_desc">Bir oyun algılandığında profillerin otomatik olarak değişmesini durdurur. Daha sonra profili Ana sayfadaki Geçerli Profil kutucuğundan kendiniz ayarlarsınız.</string>
     <string name="no_apps_found">Bu aramayla eşleşen uygulama yok</string>

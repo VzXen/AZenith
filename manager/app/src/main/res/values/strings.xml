@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">About AZenith</string>
+    <string name="about_azenith">About Stellarium</string>
     <string name="about_source_code">View source code on %1$s&lt;br/&gt;Join our %2$s channel</string>
     <string name="accent_color">Accent Color</string>
     <string name="all_checks_finished">All checks finished</string>
     <string name="all_set">All set, you can now use AZenith</string>
     <string name="allow_verbose_log">Daemon verbose logging</string>
     <string name="android_version">Android Version</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">App Name</string>
     <string name="app_priority">App Priority</string>
     <string name="app_priority_control">App Priority Control</string>
@@ -16,14 +16,14 @@
     <string name="app_settings_title">App Settings</string>
     <string name="appearance">Appearance</string>
     <string name="applist_title">App List</string>
-    <string name="azenith_version">AZenith Version</string>
+    <string name="azenith_version">Stellarium Version</string>
     <string name="balanced_io_scheduler">Balanced I/O Scheduler</string>
     <string name="balanced_io_scheduler_desc">Scheduler used in balanced profile</string>
     <string name="balanced_mali_gov">Balanced Mali GPU Governor</string>
     <string name="balanced_mali_gov_desc">GPU governor used in balanced profile</string>
     <string name="banner">Banner</string>
-    <string name="bcharging">Standby Charge</string>
-    <string name="bcharging_desc">Configure AZenith standby charge feature</string>
+    <string name="bcharging">Bypass Charging</string>
+    <string name="bcharging_desc">Configure AZenith bypass charging feature</string>
     <string name="bypass_not_supported">This feature is not supported on your device</string>
     <string name="cd_app_icon">App Icon</string>
     <string name="cd_back">Back</string>
@@ -40,6 +40,9 @@
     <string name="cd_wallpaper">Device Wallpaper</string>
     <string name="charging_threshold">Charging Threshold</string>
     <string name="charging_threshold_desc">Automatically start charging when battery drops below the threshold</string>
+    <string name="bypass_threshold_enabled">Use charging threshold</string>
+    <string name="bypass_threshold_enabled_desc">When off, bypass starts as soon as the charger is connected</string>
+    <string name="bypass_threshold_presets">Quick presets</string>
     <string name="check_root_access">Check Root Access</string>
     <string name="color_blue">Blue</string>
     <string name="color_blue_desc">Adjust blue channel intensity</string>
@@ -53,7 +56,7 @@
     <string name="current_profile">Current Profile</string>
     <string name="custom">Custom</string>
     <string name="CompatibilityCheck">Compatibility Check</string>
-    <string name="CompatibilityCheck_desc">Run diagnostics to check if the device supports standby charge</string>
+    <string name="CompatibilityCheck_desc">Run diagnostics to check if the device supports bypass charging</string>
     <string name="default_cpu_gov">Default CPU Governor</string>
     <string name="default_cpu_gov_desc">Governor used in balanced profile</string>
     <string name="default_label">Default</string>
@@ -83,7 +86,7 @@
     <string name="dialog_restore_fail_title">Restore Failed</string>
     <string name="dialog_start_hw_test_content">AZenith will perform a current drop test on the built-in battery node. The diagnosis is safe and takes a few seconds.</string>
     <string name="dialog_start_hw_test_title">Start Hardware Test?</string>
-    <string name="dialog_switch_node_content">Force switch standby charge configuration target to [%1$s]?</string>
+    <string name="dialog_switch_node_content">Force switch bypass configuration target to [%1$s]?</string>
     <string name="dialog_switch_node_title">Switch Control Node?</string>
     <string name="dialog_update_available_confirm">Update Now</string>
     <string name="dialog_update_available_content">Manager app version (%1$d) is lower than the module version (%2$d). Update now to get the latest features?</string>
@@ -103,8 +106,8 @@
     <string name="dnd_mode_gaming">Do Not Disturb While Gaming</string>
     <string name="dnd_mode_gaming_desc">Automatically enable Do Not Disturb under performance profile</string>
     <string name="done">Done</string>
-    <string name="enable_bypass_charge">Enable Standby Charge</string>
-    <string name="enable_bypass_charge_desc">Enable standby charge under performance profile</string>
+    <string name="enable_bypass_charge">Enable Bypass Charging</string>
+    <string name="enable_bypass_charge_desc">Enable bypass charging under performance profile</string>
     <string name="err_failed_load_changelog">Failed to load changelog</string>
     <string name="err_invalid_backup">Backup file is invalid or corrupted (.zx)</string>
     <string name="experimental_empty_desc">Experimental features show up here as they are ready for testing.</string>
@@ -267,6 +270,8 @@
     <string name="max_val">Max (%1$d)</string>
     <string name="memory_killer">Memory Cleaner</string>
     <string name="memory_killer_desc">Free RAM memory when a game starts</string>
+    <string name="clear_bg_now">Clear background apps now</string>
+    <string name="clear_bg_now_desc">Force-stop hidden background apps immediately, without starting a game</string>
     <string name="menu_refresh">Refresh</string>
     <string name="menu_show_system_apps">Show System Apps</string>
     <string name="filter_games">Games</string>
@@ -466,13 +471,13 @@
     <string name="str_20">20%</string>
     <string name="str_40">40%</string>
     <string name="str_50">50%</string>
-    <string name="str_active_bypass_node">Current Standby Charge Node</string>
+    <string name="str_active_bypass_node">Current Bypass Charging Node</string>
     <string name="str_adjust_and_calibrate_your_scre">Adjust screen color and saturation via SurfaceFlinger service, no kernel support needed</string>
     <string name="str_adjust_gradient">Adjust Gradient</string>
     <string name="str_app_info">App Info</string>
     <string name="str_app_specific_settings_will_ove">App-specific settings will override global settings; keep default to inherit global configuration</string>
     <string name="str_apply_add_on_configurations_ta">Apply additional optimization configurations tailored to the device. If a game experiences performance drops, try disabling the corresponding optimization.</string>
-    <string name="str_archhaven_devs">ArchHaven Developers</string>
+    <string name="str_archhaven_devs">ArchHaven Developers | forked by VzXen</string>
     <string name="str_author">Author</string>
     <string name="str_auto_mode">Auto Mode</string>
     <string name="str_available_nodes">Available Target Nodes (%1$d)</string>
@@ -524,12 +529,11 @@
     <string name="str_maintainer">Maintainer</string>
     <string name="str_max_video_size">Video size limit is 50 MB</string>
     <string name="str_no_active_nodes">No Active Working Nodes</string>
-    <string name="str_no_active_nodes_desc">No available standby charge nodes mapped in system properties</string>
+    <string name="str_no_active_nodes_desc">No available bypass nodes mapped in system properties</string>
     <string name="str_no_compatible_nodes">No Compatible Nodes</string>
     <string name="str_open_source">Open Source</string>
     <string name="str_package_name">Package Name</string>
-    <string name="str_pause_battery_charging_when_pl">Keep your battery at its current level by smartly pausing and resuming charging during your game session, reducing device heat while preserving your battery charge.</string>
-    <string name="standby_charge_floor_desc" formatted="false">Standby Charge locks onto your battery percentage when a game starts (pausing at target and resuming if it drops by 2%). A built-in 20% safety floor ensures charging never pauses below 20% battery.</string>
+    <string name="str_pause_battery_charging_when_pl">Pause battery charging while plugged in, power is directly supplied to the motherboard, significantly reducing device heat during gaming and extending battery life.</string>
     <string name="str_per_app_applist_settings">Per-App &amp; App List Settings</string>
     <string name="str_performance_profile">Performance Profile</string>
     <string name="str_pick_media">Select Media File</string>
@@ -542,7 +546,7 @@
     <string name="str_rianixia">Rianixia</string>
     <string name="str_root_access_denied">Root access denied. AZenith requires root access to run.</string>
     <string name="str_root_access_granted">Root access granted. All set!</string>
-    <string name="str_run_diagnostics_above_or_check">Run the diagnostics above, or check if the kernel includes standby charge nodes</string>
+    <string name="str_run_diagnostics_above_or_check">Run the diagnostics above, or check if the kernel includes bypass charging nodes</string>
     <string name="str_safely_test">Safely test device compatibility</string>
     <string name="str_save_compressed_logs_to_a_fold">Save compressed logs to a specified folder</string>
     <string name="str_save_your_current_tweak_settin">Save your current tweak settings</string>
@@ -553,7 +557,7 @@
     <string name="str_source_code">Source Code</string>
     <string name="str_support_group">Support Group</string>
     <string name="str_switch_node">Switch Node</string>
-    <string name="str_switch_node_desc">Use this node as the standby charge target</string>
+    <string name="str_switch_node_desc">Use this node as the bypass target</string>
     <string name="str_test_this_node">Test This Node</string>
     <string name="str_test_this_node_desc">Cut the charge current for 10 seconds and report the verdict</string>
     <string name="str_these_settings_apply_to_all_en">The below settings apply to all enabled apps by default. You can configure them individually for each app in the app list.</string>
@@ -593,6 +597,9 @@
     <string name="toast_update_success">Update installed successfully!</string>
     <string name="trim_filesystem">Filesystem Trim</string>
     <string name="trim_filesystem_desc">Reclaim unused flash blocks on system partitions to improve I/O performance</string>
+    <string name="trim_now">Trim filesystem now</string>
+    <string name="trim_now_desc">Run fstrim immediately instead of waiting for the next boot</string>
+    <string name="action_failed">Action failed. Check root access and module binaries</string>
     <string name="uninstall">Uninstall</string>
     <string name="uninstall_confirm_content">Uninstalling the module will delete all AZenith-related files. It requires a reboot to take effect. Continue?</string>
     <string name="unknown_app">Unknown App</string>
@@ -610,7 +617,7 @@
     <string name="gov_settingsdesc">Configure Governor and Schedulers</string>
     <string name="gov_settingsdesc2">Configure your device CPU, GPU Governor and IO Schedulers value, each value applied to each AZenith profile</string>
     <string name="presets">Presets</string>
-    <string name="str_bypass_need_setup">Standby charge path hasn\'t been set up yet. Please complete the setup via Compatibility Check first.</string>
+    <string name="str_bypass_need_setup">Bypass charge path hasn\'t been set up yet. Please complete the setup via Compatibility Check first.</string>
     <string name="reboot_required_content">This option requires a reboot to be applied. Continue?</string>
     <string name="show_notifications">Show Current Profile Notifications</string>
     <string name="dialog_exit_confirm_title">Close AZenith?</string>

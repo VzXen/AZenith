@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Um AZenith</string>
+    <string name="about_azenith">Um Stellarium</string>
     <string name="about_source_code">Skoða frumkóða á %1$s&lt;br/&gt;Vertu með í %2$s rásinni okkar</string>
     <string name="accent_color">Áherslulitur</string>
     <string name="all_checks_finished">Öll skoðun lokið</string>
     <string name="all_set">Allt tilbúið, þú getur nú notað AZenith</string>
     <string name="allow_verbose_log">Leyfa nákvæmar annálar frá bakgrunnsþjónustu</string>
     <string name="android_version">Android útgáfa</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Forritaheiti</string>
     <string name="app_priority">Forgangsröð forrits</string>
     <string name="app_priority_control">Stjórnun forgangsröðunar forrits</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Forritastillingar</string>
     <string name="appearance">Útlit</string>
     <string name="applist_title">Forritalisti</string>
-    <string name="azenith_version">AZenith útgáfa</string>
+    <string name="azenith_version">Stellarium útgáfa</string>
     <string name="balanced_io_scheduler">Jafnvægisskipuleggjandi I/O</string>
     <string name="balanced_io_scheduler_desc">Skipuleggjandi notaður í jafnvægisstillingu</string>
     <string name="balanced_mali_gov">Jafnvægisstjórnandi Mali GPU</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Forritaupplýsingar</string>
     <string name="str_app_specific_settings_will_ove">Sérstillingar forrits yfirskrifa alþjóðlegt stillingar; ef haldið sjálfgefið, erfir alþjóðlega stillingu</string>
     <string name="str_apply_add_on_configurations_ta">Nota viðbótar fínstillingar sem passa við tæki; ef frammistaða leiks lækkar, reyndu að slökkva á samsvarandi fínstillingum</string>
-    <string name="str_archhaven_devs">ArchHaven þróunarteymi</string>
+    <string name="str_archhaven_devs">ArchHaven þróunarteymi | forked by VzXen</string>
     <string name="str_author">Höfundur</string>
     <string name="str_auto_mode">Sjálfvirk stilling</string>
     <string name="str_available_nodes">Tiltæk markhnút (%1$d)</string>

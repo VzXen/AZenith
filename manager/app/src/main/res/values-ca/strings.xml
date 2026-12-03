@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Sobre AZenith</string>
+    <string name="about_azenith">Sobre Stellarium</string>
     <string name="about_source_code">Veure el codi font a %1$s&lt;br/&gt;Uniu-vos al nostre canal %2$s</string>
     <string name="accent_color">Color d\'accent</string>
     <string name="all_checks_finished">Totes les comprovacions finalitzades</string>
     <string name="all_set">Tot a punt, ja podeu utilitzar AZenith</string>
     <string name="allow_verbose_log">Registre detallat del dimoni</string>
     <string name="android_version">Versió d\'Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nom de l\'aplicació</string>
     <string name="app_priority">Prioritat de l\'aplicació</string>
     <string name="app_priority_control">Control de prioritat de l\'aplicació</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Configuració de l\'aplicació</string>
     <string name="appearance">Aparença</string>
     <string name="applist_title">Llista d\'aplicacions</string>
-    <string name="azenith_version">Versió d\'AZenith</string>
+    <string name="azenith_version">Versió d\'Stellarium</string>
     <string name="balanced_io_scheduler">Planificador d\'E/S equilibrat</string>
     <string name="balanced_io_scheduler_desc">Planificador utilitzat pel perfil equilibrat</string>
     <string name="balanced_mali_gov">Governador de GPU Mali equilibrat</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Informació de l\'aplicació</string>
     <string name="str_app_specific_settings_will_ove">La configuració específica de l\'aplicació substituirà la configuració global; si es manté per defecte, hereta la configuració global</string>
     <string name="str_apply_add_on_configurations_ta">Aplica configuracions d\'optimització addicionals adaptades al dispositiu; si el joc mostra baixada de rendiment, proveu de desactivar l\'optimització corresponent</string>
-    <string name="str_archhaven_devs">Equip de desenvolupament d\'ArchHaven</string>
+    <string name="str_archhaven_devs">Equip de desenvolupament d\'ArchHaven | forked by VzXen</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Mode automàtic</string>
     <string name="str_available_nodes">Nodes objectiu disponibles (%1$d)</string>

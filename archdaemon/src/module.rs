@@ -34,13 +34,21 @@ fn line_starts_with(lines: &[String], prefix: &str) -> bool {
 // ---------------------------------------------------------------------------
 // is_kanged
 // ---------------------------------------------------------------------------
+// The fork ships as `name=Stellarium`, while installs that have not been
+// upgraded yet still carry the upstream `name=AZenith火`. Both are ours, so
+// accept either and keep rejecting genuinely foreign renames.
+const MODULE_NAME: &str = "name=Stellarium";
+const LEGACY_MODULE_NAME: &str = "name=AZenith火";
+// Keep this a prefix so the fork credit ("| forked by VzXen") still matches.
+const MODULE_AUTHOR: &str = "author=ArchHaven Developers";
+
 pub fn is_kanged() {
     let lines = read_module_prop_lines();
 
-    if !line_starts_with(&lines, "name=AZenith火") {
+    if !line_starts_with(&lines, MODULE_NAME) && !line_starts_with(&lines, LEGACY_MODULE_NAME) {
         doorprize();
     }
-    if !line_starts_with(&lines, "author=ArchHaven Developers") {
+    if !line_starts_with(&lines, MODULE_AUTHOR) {
         doorprize();
     }
 }
@@ -73,7 +81,7 @@ pub fn check_module_version() {
 
     if !line_starts_with(&lines, &expected) {
         log_fatal!("integrity", "version mismatch expected={} path={}", daemon_version, MODULE_PROP);
-        notify("Daemon Error", "AZenith version mismatch, please reinstall!", true, 0, None);
+        notify("Daemon Error", "Stellarium version mismatch, please reinstall!", true, 0, None);
         set("sys.azenith.service", "");
         set("sys.azenith.state", "stopped");
         std::process::exit(1);

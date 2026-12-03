@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith-i buruz</string>
+    <string name="about_azenith">Stellarium-i buruz</string>
     <string name="about_source_code">Ikusi iturburua %1$s helbidean&lt;br/&gt;Sartu gure %2$s kanalera</string>
     <string name="accent_color">Kolore nagusia</string>
     <string name="all_checks_finished">Egiaztapen guztiak amaituta</string>
     <string name="all_set">Dena prest, orain AZenith erabil dezakezu</string>
     <string name="allow_verbose_log">Zaindari prozesuaren erregistro xehea</string>
     <string name="android_version">Android bertsioa</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Aplikazioaren izena</string>
     <string name="app_priority">Aplikazioaren lehentasuna</string>
     <string name="app_priority_control">Aplikazioen lehentasunaren kontrola</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Aplikazioaren ezarpenak</string>
     <string name="appearance">Itxura</string>
     <string name="applist_title">Aplikazioen zerrenda</string>
-    <string name="azenith_version">AZenith bertsioa</string>
+    <string name="azenith_version">Stellarium bertsioa</string>
     <string name="balanced_io_scheduler">I/O plangintza orekatua</string>
     <string name="balanced_io_scheduler_desc">Profil orekatuan erabilitako plangintza</string>
     <string name="balanced_mali_gov">Mali GPU erregulatzaile orekatua</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Aplikazioaren informazioa</string>
     <string name="str_app_specific_settings_will_ove">Aplikazio bakoitzaren ezarpenek ezarpen orokorrak gaindituko dituzte; lehenetsia utziz gero, konfigurazio orokorra heredatuko da</string>
     <string name="str_apply_add_on_configurations_ta">Aplikatu gailura egokitutako optimizazio gehigarriak; jokoan errendimendu jaitsiera gertatzen bada, saiatu dagokion optimizazioa desgaitzen</string>
-    <string name="str_archhaven_devs">ArchHaven garapen taldea</string>
+    <string name="str_archhaven_devs">ArchHaven garapen taldea | forked by VzXen</string>
     <string name="str_author">Egilea</string>
     <string name="str_auto_mode">Modu automatikoa</string>
     <string name="str_available_nodes">Nodo erabilgarriak (%1$d)</string>
@@ -427,7 +427,7 @@
     <string name="gov_settingsdesc">Konfiguratu gobernadorea eta programatzaileak</string>
     <string name="gov_settingsdesc2">Konfiguratu gailuaren CPU, GPU gobernadorearen eta I/O programatzaileen balioak, balio bakoitza AZenith profil bakoitzari aplikatuko zaio</string>
     <string name="presets">Aurrezarpenak</string>
-    <string name="str_bypass_need_setup">Standby kargatze-bidea ez da oraindik konfiguratu. Mesedez, osatu lehenik konfigurazioa Bateragarritasun Egiaztapenaren bidez.</string>
+    <string name="str_bypass_need_setup">Bypass kargatze-bidea ez da oraindik konfiguratu. Mesedez, osatu lehenik konfigurazioa Bateragarritasun Egiaztapenaren bidez.</string>
     <string name="reboot_required_content">Aukera hau aplikatzeko berrabiarazi behar da. Jarraitu?</string>
     <string name="disable_auto_mode_desc">Profilak automatikoki aldatzeari uzten dio joko bat hautematen denean. Ondoren, zuk zeuk ezarriko duzu profila Hasierako orrialdeko Uneko profilaren lauzatik.</string>
     <string name="no_apps_found">Ez dago bilaketa honekin bat datorren aplikaziorik</string>

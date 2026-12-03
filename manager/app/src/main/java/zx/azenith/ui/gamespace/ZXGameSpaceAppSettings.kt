@@ -167,7 +167,6 @@ import zx.azenith.ui.component.zxDropDownAnchor
 import zx.azenith.ui.subscreens.getAppDetails
 import zx.azenith.ui.subscreens.isGameCategory
 import zx.azenith.ui.util.AppConfig
-import zx.azenith.ui.util.DebugUtils
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.clearGameSpaceHomeWallpaper
 import zx.azenith.ui.util.getGameWallpaperBlur
@@ -299,14 +298,10 @@ internal fun ZXGameSpaceAppSettingsOverlay(
         val config = viewModel.fullConfig[pkg]
         var localMasterOn by remember(pkg, config != null) { mutableStateOf(config != null) }
 
-        var isFullModeEnabled by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            isFullModeEnabled = DebugUtils.isFullModeEnabled()
-        }
         var bypassSupported by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             bypassSupported = withContext(Dispatchers.IO) {
-                val path = ConfigUtils.load().standbyPath
+                val path = ConfigUtils.load().bypassPath
                 path != "UNSUPPORTED" && path != "NEED_SETUP"
             }
         }
@@ -963,7 +958,6 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                         focusKey = "appsettings:game_preload"
                                                     )
                                                 }
-                                                if (isFullModeEnabled) {
                                                     add {
                                                         ExpressiveDropdownItem(
                                                             icon = Icons.Rounded.SwapVerticalCircle,
@@ -980,7 +974,6 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                             focusKey = "appsettings:app_priority"
                                                         )
                                                     }
-                                                }
                                                 add {
                                                     ExpressiveDropdownItem(
                                                         icon = Icons.Rounded.DoNotDisturbOn,
@@ -1151,9 +1144,7 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                     boolMenu(bypassMenu, "bypass_charging", displayConfig.bypass_charging)
                                 }
                                 boolMenu(preloadMenu, "game_preload", displayConfig.game_preload)
-                                if (isFullModeEnabled) {
                                     boolMenu(priorityMenu, "app_priority", displayConfig.app_priority)
-                                }
                                 boolMenu(dndMenu, "dnd_on_gaming", displayConfig.dnd_on_gaming)
 
                                 ZXDropDownMenu(

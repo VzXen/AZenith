@@ -80,7 +80,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import zx.azenith.R
 import zx.azenith.ui.component.*
-import zx.azenith.ui.util.DebugUtils
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.RebootManager
 import zx.azenith.ui.util.getChipsetVendor
@@ -125,7 +124,6 @@ fun PreferenceTweakScreen(navController: NavController) {
     val colorScheme = MaterialTheme.colorScheme
     val coroutineScope = rememberCoroutineScope()
 
-    var isFullModeEnabled by remember { mutableStateOf(false) }
     var socType by remember { mutableStateOf<String?>(null) }
     var schedTunes by remember { mutableStateOf<Boolean?>(null) }
     var sflstate by remember { mutableStateOf<Boolean?>(null) }
@@ -138,7 +136,6 @@ fun PreferenceTweakScreen(navController: NavController) {
 
     // Load all properties asynchronously - skeleton shows immediately while loading
     LaunchedEffect(Unit) {
-        isFullModeEnabled = DebugUtils.isFullModeEnabled()
         val (loadedVendor, cfg) = withContext(Dispatchers.IO) {
             getChipsetVendor(context) to ConfigUtils.load()
         }
@@ -306,7 +303,6 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                     )
                                 }
                             }
-                            if (isFullModeEnabled) {
                                 add {
                                     JumpRow(activeId = jumpPulse, entryId = "prefs.jit") {
                                         ExpressiveSwitchItem(
@@ -324,8 +320,6 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                             )
                                     }
                                 }
-                            }
-                            if (isFullModeEnabled) {
                                 add {
                                     JumpRow(activeId = jumpPulse, entryId = "prefs.trace") {
                                         ExpressiveSwitchItem(
@@ -360,7 +354,6 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                             )
                                     }
                                 }
-                            }
 
                             add {
                                 Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {

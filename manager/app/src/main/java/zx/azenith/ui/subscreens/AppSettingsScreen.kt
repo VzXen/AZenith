@@ -95,7 +95,6 @@ import zx.azenith.ui.component.ExpressiveSwitchItem
 import zx.azenith.ui.util.getSupportedRefreshRates
 import zx.azenith.ui.util.getSupportedDownscaleFactors
 import zx.azenith.ui.util.getSupportedFpsTargets
-import zx.azenith.ui.util.DebugUtils
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.component.ExpressiveSliderItem
 import zx.azenith.ui.viewmodel.AppSettingsViewModel
@@ -120,14 +119,10 @@ fun AppSettingsScreen(
     }
 
     val config = viewModel.fullConfig[packageName]
-    var isFullModeEnabled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        isFullModeEnabled = DebugUtils.isFullModeEnabled()
-    }
     var bypassSupported by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         bypassSupported = withContext(Dispatchers.IO) {
-            val path = ConfigUtils.load().standbyPath
+            val path = ConfigUtils.load().bypassPath
             path != "UNSUPPORTED" && path != "NEED_SETUP"
         }
     }
@@ -337,7 +332,6 @@ fun AppSettingsScreen(
                                     }
                                 )
                             }
-                            if (isFullModeEnabled) {
                                 add {
                                     ExpressiveDropdownItem(
                                         icon = Icons.Rounded.SwapVerticalCircle,
@@ -351,7 +345,6 @@ fun AppSettingsScreen(
                                         }
                                     )
                                 }
-                            }
                             add {
                                 ExpressiveDropdownItem(
                                     icon = Icons.Rounded.DoNotDisturbOn,

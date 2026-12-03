@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">ກ່ຽວກັບ AZenith</string>
+    <string name="about_azenith">ກ່ຽວກັບ Stellarium</string>
     <string name="about_source_code">ເບິ່ງລະຫັດຕົ້ນສະບັບທີ່ %1$s&lt;br/&gt;ເຂົ້າຮ່ວມຊ່ອງ %2$s ຂອງພວກເຮົາ</string>
     <string name="accent_color">ສີເນື້ອຫາຫຼັກ</string>
     <string name="all_checks_finished">ກວດສອບທັງໝົດແລ້ວ</string>
     <string name="all_set">ທຸກຢ່າງພ້ອມແລ້ວ, ທ່ານສາມາດໃຊ້ AZenith ໄດ້ແລ້ວ</string>
     <string name="allow_verbose_log">ໃຫ້ daemon ສົ່ງອອກລາຍລະອຽດ</string>
     <string name="android_version">ເວີຊັ່ນ Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ຊື່ແອັບ</string>
     <string name="app_priority">ຄວາມສຳຄັນຂອງແອັບ</string>
     <string name="app_priority_control">ຄວບຄຸມຄວາມສຳຄັນຂອງແອັບ</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">ການຕັ້ງຄ່າແອັບ</string>
     <string name="appearance">ຮູບລັກ</string>
     <string name="applist_title">ລາຍຊື່ແອັບ</string>
-    <string name="azenith_version">ເວີຊັ່ນ AZenith</string>
+    <string name="azenith_version">ເວີຊັ່ນ Stellarium</string>
     <string name="balanced_io_scheduler">I/O Scheduler ດຸ່ນດ່ຽງ</string>
     <string name="balanced_io_scheduler_desc">Scheduler ທີ່ໃຊ້ໃນໂປຣໄຟລ໌ດຸ່ນດ່ຽງ</string>
     <string name="balanced_mali_gov">Mali GPU Governor ດຸ່ນດ່ຽງ</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ຂໍ້ມູນແອັບ</string>
     <string name="str_app_specific_settings_will_ove">ການຕັ້ງຄ່າສະເພາະຂອງແອັບຈະມີກວມການຕັ້ງຄ່າທົ່ວໄປ, ສ່ວນການປະຖິ້ມຄ່າເລີ່ມຕົ້ນຈະສືບທອດການຕັ້ງຄ່າທົ່ວໄປ</string>
     <string name="str_apply_add_on_configurations_ta">ນຳໃຊ້ການປັບປຸງເພີ້ມເຕີມທີ່ປັບໃຫ້ເໝາະກັບອຸປະກອນ; ຖ້າເກມມີປະສິດທິພາບຕ່ຳລົງ, ສາມາດລອງປິດລາຍການນັ້ນ</string>
-    <string name="str_archhaven_devs">ທີມພັດທະນາ ArchHaven</string>
+    <string name="str_archhaven_devs">ທີມພັດທະນາ ArchHaven | forked by VzXen</string>
     <string name="str_author">ຜູ້ສ້າງ</string>
     <string name="str_auto_mode">ໂໝດອັດຕະໂນມັດ</string>
     <string name="str_available_nodes">ໂນດເປົ້າໝາຍທີ່ໃຊ້ງານໄດ້ (%1$d)</string>

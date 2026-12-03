@@ -203,7 +203,6 @@ object SearchIndex {
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
             keywordsRes = listOf(R.string.str_tweak_configuration_settings),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.app_priority",
@@ -212,7 +211,6 @@ object SearchIndex {
             icon = Icons.Rounded.SwapVerticalCircle,
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.dnd",
@@ -229,7 +227,6 @@ object SearchIndex {
             icon = Icons.Outlined.ContentCut,
             group = SearchGroup.Tweaks,
             target = SearchTarget.Pager("tweaks"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "tweaks.governors",
@@ -536,12 +533,21 @@ object SearchIndex {
             requires = listOf(SearchRequirement.MaliGpu)
         ),
 
-        // --- Standby Charge -----------------------------------------------
+        // --- Bypass charging ----------------------------------------------
         SearchEntry(
             id = "bypass.enable",
             titleRes = R.string.enable_bypass_charge,
             summaryRes = R.string.enable_bypass_charge_desc,
             icon = Icons.Filled.Cable,
+            group = SearchGroup.Bypass,
+            target = SearchTarget.Route("bypasschg"),
+            requires = listOf(SearchRequirement.BypassSupported)
+        ),
+        SearchEntry(
+            id = "bypass.threshold",
+            titleRes = R.string.charging_threshold,
+            summaryRes = R.string.charging_threshold_desc,
+            icon = Icons.Rounded.BatteryChargingFull,
             group = SearchGroup.Bypass,
             target = SearchTarget.Route("bypasschg"),
             requires = listOf(SearchRequirement.BypassSupported)
@@ -613,7 +619,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.trace",
@@ -622,7 +627,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.logd",
@@ -631,7 +635,6 @@ object SearchIndex {
             icon = Icons.Rounded.Tune,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced"),
-            requires = listOf(SearchRequirement.FullMode)
         ),
         SearchEntry(
             id = "prefs.gpu_mali",

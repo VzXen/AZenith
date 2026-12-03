@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith haqida</string>
+    <string name="about_azenith">Stellarium haqida</string>
     <string name="about_source_code">Manba kodini %1$s da ko‘ring&lt;br/&gt;Bizning %2$s kanaliga qo‘shiling</string>
     <string name="accent_color">Mavzu rangi</string>
     <string name="all_checks_finished">Barcha tekshiruvlar yakunlandi</string>
     <string name="all_set">Hammasi tayyor, endi AZenith dan foydalanishingiz mumkin</string>
     <string name="allow_verbose_log">Daemon jarayoni batafsil jurnalni chiqarish</string>
     <string name="android_version">Android versiyasi</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Ilova nomi</string>
     <string name="app_priority">Ilova ustuvorligi</string>
     <string name="app_priority_control">Ilova ustuvorligini boshqarish</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Ilova sozlamalari</string>
     <string name="appearance">Tashqi ko‘rinish</string>
     <string name="applist_title">Ilovalar ro‘yxati</string>
-    <string name="azenith_version">AZenith versiyasi</string>
+    <string name="azenith_version">Stellarium versiyasi</string>
     <string name="balanced_io_scheduler">Balanslangan I/O rejalashtiruvchisi</string>
     <string name="balanced_io_scheduler_desc">Balanslangan konfiguratsiyada ishlatiladigan rejalashtiruvchi</string>
     <string name="balanced_mali_gov">Balanslangan Mali GPU boshqaruvchisi</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Ilova ma’lumoti</string>
     <string name="str_app_specific_settings_will_ove">Ilovaga xos sozlamalar global sozlamalarni bekor qiladi; standart holatida global konfiguratsiya meros qilib olinadi</string>
     <string name="str_apply_add_on_configurations_ta">Qurilmaga mos qo‘shimcha optimallashtirish konfiguratsiyalarini qo‘llash; agar o‘yinda ishlash pasayishi kuzatilsa, tegishli optimallashtirishni o‘chirib ko‘ring</string>
-    <string name="str_archhaven_devs">ArchHaven ishlab chiqarish jamoasi</string>
+    <string name="str_archhaven_devs">ArchHaven ishlab chiqarish jamoasi | forked by VzXen</string>
     <string name="str_author">Muallif</string>
     <string name="str_auto_mode">Avtomatik rejim</string>
     <string name="str_available_nodes">Mavjud maqsadli tugunlar (%1$d)</string>

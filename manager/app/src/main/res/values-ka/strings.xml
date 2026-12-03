@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith-ის შესახებ</string>
+    <string name="about_azenith">Stellarium-ის შესახებ</string>
     <string name="about_source_code">წყარო კოდის ნახვა %1$s-ზე&lt;br/&gt;შემოგვიერთდით ჩვენს %2$s არხზე</string>
     <string name="accent_color">აქცენტის ფერი</string>
     <string name="all_checks_finished">ყველა შემოწმება დასრულებულია</string>
     <string name="all_set">ყველაფერი მზად არის, ახლა შეგიძლიათ გამოიყენოთ AZenith</string>
     <string name="allow_verbose_log">დემონის დეტალური ჟურნალი</string>
     <string name="android_version">Android ვერსია</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">აპლიკაციის სახელი</string>
     <string name="app_priority">აპლიკაციის პრიორიტეტი</string>
     <string name="app_priority_control">აპლიკაციის პრიორიტეტის კონტროლი</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">აპლიკაციის პარამეტრები</string>
     <string name="appearance">გარეგნობა</string>
     <string name="applist_title">აპლიკაციების სია</string>
-    <string name="azenith_version">AZenith ვერსია</string>
+    <string name="azenith_version">Stellarium ვერსია</string>
     <string name="balanced_io_scheduler">დაბალანსებული I/O განრიგი</string>
     <string name="balanced_io_scheduler_desc">განრიგი, რომელსაც იყენებს დაბალანსებული კონფიგურაცია</string>
     <string name="balanced_mali_gov">დაბალანსებული Mali GPU მართველი</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">აპლიკაციის ინფორმაცია</string>
     <string name="str_app_specific_settings_will_ove">აპლიკაციის სპეციფიკური პარამეტრები გადაფარავს გლობალურ პარამეტრებს; ნაგულისხმევის შენარჩუნებით მემკვიდრეობით გადაეცემა გლობალური კონფიგურაცია</string>
     <string name="str_apply_add_on_configurations_ta">დამატებითი ოპტიმიზაციის კონფიგურაციის გამოყენება მოწყობილობის ადაპტაციისთვის; თუ თამაშში შესრულების დაქვეითება შეინიშნება, სცადეთ შესაბამისი ოპტიმიზაციის გამორთვა</string>
-    <string name="str_archhaven_devs">ArchHaven დეველოპერების გუნდი</string>
+    <string name="str_archhaven_devs">ArchHaven დეველოპერების გუნდი | forked by VzXen</string>
     <string name="str_author">ავტორი</string>
     <string name="str_auto_mode">ავტომატური რეჟიმი</string>
     <string name="str_available_nodes">ხელმისაწვდომი სამიზნე კვანძები (%1$d)</string>

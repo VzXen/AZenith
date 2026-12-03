@@ -294,21 +294,10 @@ impl Default for ProfileState {
     }
 }
 
-/// Standby charging state
-#[derive(Debug, Clone)]
+/// Bypass charging state
+#[derive(Debug, Clone, Default)]
 pub struct BypassState {
     pub bypass_applied: bool,
-    /// Session target battery percentage locked at the start of a charging game session (-1 when inactive).
-    pub target_level: i32,
-}
-
-impl Default for BypassState {
-    fn default() -> Self {
-        Self {
-            bypass_applied: false,
-            target_level: -1,
-        }
-    }
 }
 
 /// Game-related state (detected game, PIDs)
@@ -427,7 +416,7 @@ impl DaemonContext {
     }
 
     pub fn config_bypasspath_str(&self) -> &str {
-        &self.config.standby_path
+        &self.config.bypass_path
     }
 
     pub fn saved_renderer_str(&self) -> &str {

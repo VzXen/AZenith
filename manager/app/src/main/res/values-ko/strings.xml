@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith 정보</string>
+    <string name="about_azenith">Stellarium 정보</string>
     <string name="about_source_code">%1$s에서 소스 코드 보기&lt;br/&gt;%2$s 채널 참여</string>
     <string name="accent_color">테마 색상</string>
     <string name="all_checks_finished">모든 검사 완료</string>
     <string name="all_set">모든 준비 완료. 이제 AZenith를 사용할 수 있습니다</string>
     <string name="allow_verbose_log">데몬 상세 로그 출력</string>
     <string name="android_version">Android 버전</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">앱 이름</string>
     <string name="app_priority">앱 우선순위</string>
     <string name="app_priority_control">앱 우선순위 제어</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">앱 설정</string>
     <string name="appearance">외관</string>
     <string name="applist_title">앱 목록</string>
-    <string name="azenith_version">AZenith 버전</string>
+    <string name="azenith_version">Stellarium 버전</string>
     <string name="balanced_io_scheduler">균형 I/O 스케줄러</string>
     <string name="balanced_io_scheduler_desc">균형 프로필에서 사용하는 스케줄러</string>
     <string name="balanced_mali_gov">균형 Mali GPU 거버너</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">앱 정보</string>
     <string name="str_app_specific_settings_will_ove">앱별 설정이 전역 설정을 덮어씁니다. 기본값을 유지하면 전역 구성을 상속합니다</string>
     <string name="str_apply_add_on_configurations_ta">기기에 맞는 추가 최적화 구성을 적용합니다. 게임 성능이 저하되면 해당 최적화 항목을 비활성화해 보세요.</string>
-    <string name="str_archhaven_devs">ArchHaven 개발팀</string>
+    <string name="str_archhaven_devs">ArchHaven 개발팀 | forked by VzXen</string>
     <string name="str_author">저자</string>
     <string name="str_auto_mode">자동 모드</string>
     <string name="str_available_nodes">사용 가능한 대상 노드 (%1$d)</string>

@@ -230,7 +230,7 @@ pub fn apply_per_app_overrides(ctx: &mut DaemonContext) {
 
     if IS_TRUE!(ctx.opts_game_preload()) || is_preload_active {
         let app_name = ctx.game.active_app_name.as_deref().unwrap_or(ctx.game.gamestart.as_deref().unwrap_or("unknown"));
-        notify("AZenith Preload", &format!("Preloading initiated for: {app_name}"), true, 10000, None);
+        notify("Stellarium Preload", &format!("Preloading initiated for: {app_name}"), true, 10000, None);
 
         let package = ctx.game.gamestart.as_deref().unwrap_or("");
         let mut p_args = PreloadArgs::default();
@@ -385,7 +385,7 @@ pub fn apply_balanced_profile(ctx: &mut DaemonContext) {
     log_info!("profile", "profile applied name=balanced elapsed={:.4}s", elapsed);
 
     if !ctx.is_initialize_complete {
-        notify("Daemon Info", "AZenith is running successfully", false, 60000, None);
+        notify("Daemon Info", "Stellarium is running successfully", false, 60000, None);
         ctx.is_initialize_complete = true;
     }
 

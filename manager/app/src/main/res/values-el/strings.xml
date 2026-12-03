@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Σχετικά με το AZenith</string>
+    <string name="about_azenith">Σχετικά με το Stellarium</string>
     <string name="about_source_code">Δείτε τον πηγαίο κώδικα στο %1$s&lt;br/&gt;Εγγραφείτε στο κανάλι μας %2$s</string>
     <string name="accent_color">Χρώμα έμφασης</string>
     <string name="all_checks_finished">Όλοι οι έλεγχοι ολοκληρώθηκαν</string>
     <string name="all_set">Όλα έτοιμα, μπορείτε τώρα να χρησιμοποιήσετε το AZenith</string>
     <string name="allow_verbose_log">Αναλυτική καταγραφή δαίμονα</string>
     <string name="android_version">Έκδοση Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Όνομα εφαρμογής</string>
     <string name="app_priority">Προτεραιότητα εφαρμογής</string>
     <string name="app_priority_control">Έλεγχος προτεραιότητας εφαρμογής</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Ρυθμίσεις εφαρμογής</string>
     <string name="appearance">Εμφάνιση</string>
     <string name="applist_title">Λίστα εφαρμογών</string>
-    <string name="azenith_version">Έκδοση AZenith</string>
+    <string name="azenith_version">Έκδοση Stellarium</string>
     <string name="balanced_io_scheduler">Ισορροπημένος χρονοπρογραμματιστής I/O</string>
     <string name="balanced_io_scheduler_desc">Χρονοπρογραμματιστής που χρησιμοποιείται στο ισορροπημένο προφίλ</string>
     <string name="balanced_mali_gov">Ισορροπημένος ρυθμιστής Mali GPU</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Πληροφορίες εφαρμογής</string>
     <string name="str_app_specific_settings_will_ove">Οι ρυθμίσεις ανά εφαρμογή παρακάμπτουν τις καθολικές. Κρατώντας την προεπιλογή κληρονομείτε τις καθολικές ρυθμίσεις.</string>
     <string name="str_apply_add_on_configurations_ta">Εφαρμογή πρόσθετων βελτιστοποιήσεων για τη συσκευή. Αν η απόδοση του παιχνιδιού μειωθεί, δοκιμάστε να απενεργοποιήσετε την αντίστοιχη βελτιστοποίηση.</string>
-    <string name="str_archhaven_devs">Ομάδα ανάπτυξης ArchHaven</string>
+    <string name="str_archhaven_devs">Ομάδα ανάπτυξης ArchHaven | forked by VzXen</string>
     <string name="str_author">Συγγραφέας</string>
     <string name="str_auto_mode">Αυτόματη λειτουργία</string>
     <string name="str_available_nodes">Διαθέσιμοι κόμβοι στόχοι (%1$d)</string>

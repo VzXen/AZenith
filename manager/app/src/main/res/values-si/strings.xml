@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith ගැන</string>
+    <string name="about_azenith">Stellarium ගැන</string>
     <string name="about_source_code">%1$s හි මූලාශ්‍ර කේතය බලන්න&lt;br/&gt;අපගේ %2$s නාලිකාවට සම්බන්ධ වන්න</string>
     <string name="accent_color">තේමා වර්ණය</string>
     <string name="all_checks_finished">සියලුම පරීක්ෂණ අවසන්</string>
     <string name="all_set">සියල්ල සූදානම්, දැන් ඔබට AZenith භාවිතා කළ හැක</string>
     <string name="allow_verbose_log">ඩීමන් ක්‍රියාවලිය සවිස්තර ලොග් පෙන්වන්න</string>
     <string name="android_version">Android අනුවාදය</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">යෙදුම් නම</string>
     <string name="app_priority">යෙදුම් ප්‍රමුඛතාවය</string>
     <string name="app_priority_control">යෙදුම් ප්‍රමුඛතා පාලනය</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">යෙදුම් සැකසුම්</string>
     <string name="appearance">පෙනුම</string>
     <string name="applist_title">යෙදුම් ලැයිස්තුව</string>
-    <string name="azenith_version">AZenith අනුවාදය</string>
+    <string name="azenith_version">Stellarium අනුවාදය</string>
     <string name="balanced_io_scheduler">සමතුලිත I/O උපලේඛකය</string>
     <string name="balanced_io_scheduler_desc">සමතුලිත වින්‍යාසයේ භාවිතා කරන උපලේඛකය</string>
     <string name="balanced_mali_gov">සමතුලිත Mali GPU නියාමකය</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">යෙදුම් තොරතුරු</string>
     <string name="str_app_specific_settings_will_ove">යෙදුම්-විශේෂිත සැකසුම් ගෝලීය සැකසුම් අභිබවා යයි, පෙරනිමිය තබා ගැනීමෙන් ගෝලීය වින්‍යාසය උරුම වේ</string>
     <string name="str_apply_add_on_configurations_ta">උපාංගයට ගැලපෙන අතිරේක ප්‍රශස්තිකරණ වින්‍යාස යොදන්න; ක්‍රීඩාවේ කාර්ය සාධනය අඩු වුවහොත්, අදාළ ප්‍රශස්තිකරණ අයිතම අක්‍රිය කිරීමට උත්සාහ කරන්න</string>
-    <string name="str_archhaven_devs">ArchHaven සංවර්ධක කණ්ඩායම</string>
+    <string name="str_archhaven_devs">ArchHaven සංවර්ධක කණ්ඩායම | forked by VzXen</string>
     <string name="str_author">කතෘ</string>
     <string name="str_auto_mode">ස්වයංක්‍රීය ප්‍රකාරය</string>
     <string name="str_available_nodes">පවතින ඉලක්ක නෝඩ (%1$d)</string>

@@ -1097,7 +1097,7 @@ fn write_check_report(lines: &[String], result: &str) -> String {
 }
 
 pub fn check_bypass_compatibility() -> i32 {
-    println!("\u{1b}[36m[Standby Charge Compatibility Check]\u{1b}[0m Initializing...");
+    println!("\u{1b}[36m[Bypass Charge Compatibility Check]\u{1b}[0m Initializing...");
 
     replay_pending_restore();
 
@@ -1270,7 +1270,7 @@ pub fn check_bypass_compatibility() -> i32 {
         return 0;
     }
 
-    println!("\n\u{1b}[1;31m[-]\u{1b}[0m Final Result: No compatible standby charge node found.");
+    println!("\n\u{1b}[1;31m[-]\u{1b}[0m Final Result: No compatible bypass node found.");
     println!("\u{1b}[33m[INFO]\u{1b}[0m Summary: {} Scanned, {} Tested, {} Skipped.\u{1b}[0m", total_nodes, available_count, skipped_count);
 
     // A scan is a diagnostic, not a decision: leave the stored configuration
@@ -1285,7 +1285,7 @@ pub fn check_bypass_compatibility() -> i32 {
         );
     }
 
-    let current_path = archconfig::load().standby_path;
+    let current_path = archconfig::load().bypass_path;
     if current_path.is_empty() || current_path == "UNSUPPORTED" {
         println!("\u{1b}[33m[INFO]\u{1b}[0m Configuration left unchanged (no bypass path configured).");
     } else {
@@ -1322,7 +1322,7 @@ pub fn test_bypass_node_by_name(name: &str) -> i32 {
 }
 
 fn test_single_node(node: &BypassNode) -> i32 {
-    println!("\n\u{1b}[36m[Standby Charge Test - Single Node]\u{1b}[0m Initializing...");
+    println!("\n\u{1b}[36m[Bypass Charge Test - Single Node]\u{1b}[0m Initializing...");
 
     std::thread::sleep(std::time::Duration::from_secs(2));
 
@@ -1383,7 +1383,7 @@ fn test_single_node(node: &BypassNode) -> i32 {
 // print_bypass_path_list
 // ---------------------------------------------------------------------------
 pub fn print_bypass_path_list() {
-    println!("\n\u{1b}[36m[AZenith Available Standby Charge Path List]\u{1b}[0m");
+    println!("\n\u{1b}[36m[AZenith Available Bypass Path List]\u{1b}[0m");
     println!("---------------------------------------------------------------------------------------");
     println!(" {:<30} | {:<10} | {}", "NODE NAME", "STATUS", "SYSFS/PROC PATH");
     println!("---------------------------------------------------------------------------------------");
@@ -1512,20 +1512,15 @@ pub fn handle_background_apps_event_at(ctx: &mut DaemonContext, path: &str) {
 // ---------------------------------------------------------------------------
 // handle_dynamic_bypass
 // ---------------------------------------------------------------------------
-/// Hardcoded minimum battery level below which Standby Charge never pauses charging.
-pub const STANDBY_CHARGE_FLOOR_PCT: i32 = 20;
-/// Hysteresis window (in battery percentage points) below the locked session target
-/// before charging resumes.
-pub const STANDBY_CHARGE_HYSTERESIS_PCT: i32 = 2;
-
 pub fn handle_dynamic_bypass(ctx: &mut DaemonContext) {
     let bypass_before = ctx.bypass.bypass_applied;
-    let target_before = ctx.bypass.target_level;
 
     if ctx.config_bypasspath_str() != "UNSUPPORTED" && !ctx.config_bypasspath_str().is_empty() {
         let bypass_active_session = ctx.profile.cur_mode == ProfileMode::PerformanceProfile
             || (ctx.game.gamestart.is_some() && IS_TRUE!(ctx.opts_bypass_charging()));
         if bypass_active_session {
+            let threshold = ctx.config.bypass_chg_threshold;
+            let threshold_enabled = ctx.config.bypass_chg_threshold_enabled;
             let current_battery = ctx.current_system_cache.battery_level;
             let is_device_charging = ctx.current_system_cache.is_charging != 0;
 
@@ -1534,75 +1529,49 @@ pub fn handle_dynamic_bypass(ctx: &mut DaemonContext) {
             } else if IS_TRUE!(ctx.opts_bypass_charging()) {
                 true
             } else {
-                ctx.config.standby_chg
+                ctx.config.bypass_chg
             };
 
-            if current_battery >= 0 && bypass_charging_allowed && is_device_charging {
-                if ctx.bypass.target_level < 0 {
-                    ctx.bypass.target_level = current_battery.max(STANDBY_CHARGE_FLOOR_PCT);
-                    log_info!(
-                        "bypass",
-                        "standby charge target locked battery={} target={} floor={}",
-                        current_battery,
-                        ctx.bypass.target_level,
-                        STANDBY_CHARGE_FLOOR_PCT
-                    );
-                }
-                let target = ctx.bypass.target_level.max(STANDBY_CHARGE_FLOOR_PCT);
+            // With the threshold toggle off, bypass engages as soon as the
+            // charger is connected instead of waiting for the battery level.
+            let threshold_reached = !threshold_enabled || current_battery >= threshold;
 
-                if current_battery < STANDBY_CHARGE_FLOOR_PCT {
-                    // Never pause charging below the hardcoded 20% safety floor.
-                    if ctx.bypass.bypass_applied {
-                        log_info!(
-                            "bypass",
-                            "standby charge resumed (below {}% floor) battery={} target={}",
-                            STANDBY_CHARGE_FLOOR_PCT,
-                            current_battery,
-                            target
-                        );
-                        disable_bypass(ctx);
-                        ctx.bypass.bypass_applied = false;
+            if current_battery >= 0 && bypass_charging_allowed && is_device_charging {
+                if threshold_reached {
+                    if read_current_ma() > 50 {
+                        if !ctx.bypass.bypass_applied && enable_bypass(ctx) == 0 {
+                            log_info!(
+                                "bypass",
+                                "bypass enabled battery={} threshold={} threshold_enabled={}",
+                                current_battery,
+                                threshold,
+                                threshold_enabled
+                            );
+                            ctx.bypass.bypass_applied = true;
+                        }
                     }
-                } else if !ctx.bypass.bypass_applied {
-                    if current_battery >= target && read_current_ma() > 50 && enable_bypass(ctx) == 0 {
-                        log_info!(
-                            "bypass",
-                            "standby charge paused charging battery={} target={}",
-                            current_battery,
-                            target
-                        );
-                        ctx.bypass.bypass_applied = true;
-                    }
-                } else if current_battery <= target - STANDBY_CHARGE_HYSTERESIS_PCT {
+                } else if ctx.bypass.bypass_applied {
                     log_info!(
                         "bypass",
-                        "standby charge resumed charging battery={} target={} resume_at={}",
+                        "bypass disabled battery={} threshold={} threshold_enabled={}",
                         current_battery,
-                        target,
-                        target - STANDBY_CHARGE_HYSTERESIS_PCT
+                        threshold,
+                        threshold_enabled
                     );
                     disable_bypass(ctx);
                     ctx.bypass.bypass_applied = false;
                 }
-            } else {
-                if ctx.bypass.bypass_applied {
-                    disable_bypass(ctx);
-                    ctx.bypass.bypass_applied = false;
-                }
-                ctx.bypass.target_level = -1;
-            }
-        } else {
-            if ctx.bypass.bypass_applied {
+            } else if ctx.bypass.bypass_applied {
                 disable_bypass(ctx);
                 ctx.bypass.bypass_applied = false;
             }
-            ctx.bypass.target_level = -1;
+        } else if ctx.bypass.bypass_applied {
+            disable_bypass(ctx);
+            ctx.bypass.bypass_applied = false;
         }
     }
 
-    if (bypass_before != ctx.bypass.bypass_applied || target_before != ctx.bypass.target_level)
-        && ctx.profile.cur_mode == ProfileMode::PerformanceProfile
-    {
+    if bypass_before != ctx.bypass.bypass_applied && ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
         crate::config::state::save_daemon_state(ctx);
     }
 }

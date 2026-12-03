@@ -130,7 +130,8 @@ class TweakViewModel : ViewModel() {
         "scheme_config",
         "disable_thermal",
         "use_fpsgo",
-        "standby_chg",
+        "bypass_chg_threshold",
+        "bypass_chg_threshold_enabled",
         "preload_budget",
         "custom_default_cpu_gov",
         "custom_powersave_cpu_gov",
@@ -571,6 +572,26 @@ class TweakViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             ConfigUtils.setBool("fstrim", checked)
         }
+    }
+
+    /**
+     * Runs a filesystem trim immediately, regardless of the persisted toggle.
+     * Returns true when the CLI reported success.
+     */
+    suspend fun trimFilesystemNow(): Boolean = withContext(Dispatchers.IO) {
+        Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings FSTrimNow")
+            .exec()
+            .isSuccess
+    }
+
+    /**
+     * Force-stops hidden background apps immediately, regardless of the
+     * persisted toggle. Returns true when the CLI reported success.
+     */
+    suspend fun clearBackgroundAppsNow(): Boolean = withContext(Dispatchers.IO) {
+        Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings ClearBg")
+            .exec()
+            .isSuccess
     }
 
     fun updateThermalCore(checked: Boolean) {

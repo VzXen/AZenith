@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">על AZenith</string>
+    <string name="about_azenith">על Stellarium</string>
     <string name="about_source_code">צפה בקוד המקור ב-%1$s&lt;br/&gt;הצטרף לערוץ %2$s שלנו</string>
     <string name="accent_color">צבע מבטא</string>
     <string name="all_checks_finished">כל הבדיקות הסתיימו</string>
     <string name="all_set">הכל מוכן, כעת אתה יכול להשתמש ב-AZenith</string>
     <string name="allow_verbose_log">רשומות מפורטות של תהליך הרקע</string>
     <string name="android_version">גרסת Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">שם האפליקציה</string>
     <string name="app_priority">עדיפות אפליקציה</string>
     <string name="app_priority_control">בקרת עדיפות אפליקציה</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">הגדרות אפליקציה</string>
     <string name="appearance">מראה</string>
     <string name="applist_title">רשימת אפליקציות</string>
-    <string name="azenith_version">גרסת AZenith</string>
+    <string name="azenith_version">גרסת Stellarium</string>
     <string name="balanced_io_scheduler">מתזמן קלט/פלט מאוזן</string>
     <string name="balanced_io_scheduler_desc">מתזמן המשמש בתצורה המאוזנת</string>
     <string name="balanced_mali_gov">מווסת GPU Mali מאוזן</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">מידע אפליקציה</string>
     <string name="str_app_specific_settings_will_ove">הגדרות ייעודיות לאפליקציה ידרסו הגדרות גלובליות; השארת ברירת מחדל תוריש הגדרות גלובליות</string>
     <string name="str_apply_add_on_configurations_ta">החל תצורות אופטימיזציה נוספות המותאמות למכשיר; אם המשחק חווה ירידה בביצועים, נסה לכבות את האופטימיזציה המתאימה</string>
-    <string name="str_archhaven_devs">צוות הפיתוח ArchHaven</string>
+    <string name="str_archhaven_devs">צוות הפיתוח ArchHaven | forked by VzXen</string>
     <string name="str_author">מחבר</string>
     <string name="str_auto_mode">מצב אוטומטי</string>
     <string name="str_available_nodes">צמתים זמינים (%1$d)</string>

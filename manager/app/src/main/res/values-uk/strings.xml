@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Про AZenith</string>
+    <string name="about_azenith">Про Stellarium</string>
     <string name="about_source_code">Перегляньте вихідний код на %1$s&lt;br/&gt;Приєднуйтесь до нашого каналу %2$s</string>
     <string name="accent_color">Акцентний колір</string>
     <string name="all_checks_finished">Усі перевірки завершено</string>
     <string name="all_set">Усе готово, тепер ви можете використовувати AZenith</string>
     <string name="allow_verbose_log">Докладні логи демона</string>
     <string name="android_version">Версія Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Назва застосунку</string>
     <string name="app_priority">Пріоритет застосунку</string>
     <string name="app_priority_control">Контроль пріоритету застосунку</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Налаштування застосунку</string>
     <string name="appearance">Зовнішній вигляд</string>
     <string name="applist_title">Список застосунків</string>
-    <string name="azenith_version">Версія AZenith</string>
+    <string name="azenith_version">Версія Stellarium</string>
     <string name="balanced_io_scheduler">Збалансований I/O планувальник</string>
     <string name="balanced_io_scheduler_desc">Планувальник для збалансованої схеми</string>
     <string name="balanced_mali_gov">Збалансований GPU-регулятор Mali</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Інформація про застосунок</string>
     <string name="str_app_specific_settings_will_ove">Налаштування для конкретного застосунку перекривають глобальні; залишення типових значень використовує глобальну конфігурацію</string>
     <string name="str_apply_add_on_configurations_ta">Застосування додаткових оптимізацій, адаптованих до пристрою; якщо продуктивність гри знижується, спробуйте вимкнути відповідні оптимізації</string>
-    <string name="str_archhaven_devs">Команда розробників ArchHaven</string>
+    <string name="str_archhaven_devs">Команда розробників ArchHaven | forked by VzXen</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматичний режим</string>
     <string name="str_available_nodes">Доступні цільові вузли (%1$d)</string>

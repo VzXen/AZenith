@@ -50,6 +50,8 @@ fn main() {
             "setthermalcore" => if args.len() > 2 { utility::setthermalcore(&args[2]) },
             "checkmalipath" => utility::check_mali_path(),
             "FSTrim" => utility::fstrim(),
+            "FSTrimNow" => utility::fstrim_now(),
+            "ClearBg" => utils::apps::clear_background_apps(),
             "enableDND" => utility::enable_dnd(),
             "disableDND" => utility::disable_dnd(),
             "setrefreshrates" => if args.len() > 2 { utility::setrefreshrates(&args[2]) },

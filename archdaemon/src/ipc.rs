@@ -558,14 +558,18 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
         log_info!("inotify", "config.json freq_offset updated value={}", new_cfg.freq_offset);
     }
 
-    if old_cfg.standby_path != new_cfg.standby_path
-        || old_cfg.standby_chg != new_cfg.standby_chg
+    if old_cfg.bypass_path != new_cfg.bypass_path
+        || old_cfg.bypass_chg != new_cfg.bypass_chg
+        || old_cfg.bypass_chg_threshold != new_cfg.bypass_chg_threshold
+        || old_cfg.bypass_chg_threshold_enabled != new_cfg.bypass_chg_threshold_enabled
     {
         log_info!(
             "inotify",
-            "config.json standby charge updated chg={} path={}",
-            new_cfg.standby_chg,
-            new_cfg.standby_path
+            "config.json bypass updated chg={} path={} threshold={} threshold_enabled={}",
+            new_cfg.bypass_chg,
+            new_cfg.bypass_path,
+            new_cfg.bypass_chg_threshold,
+            new_cfg.bypass_chg_threshold_enabled
         );
         crate::bypass::handle_dynamic_bypass(ctx);
     }

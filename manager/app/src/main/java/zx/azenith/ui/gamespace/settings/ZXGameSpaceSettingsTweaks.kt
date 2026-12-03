@@ -84,7 +84,6 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Power
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.SettingsSuggest
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapVerticalCircle
 import androidx.compose.material.icons.rounded.Thermostat
@@ -103,6 +102,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -178,7 +178,6 @@ import zx.azenith.ui.component.zxDropDownAnchor
 import zx.azenith.ui.subscreens.ColorPreset
 import zx.azenith.ui.subscreens.ColorSliderItem
 import zx.azenith.ui.util.AudioUtil
-import zx.azenith.ui.util.DebugUtils
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.RebootManager
 import zx.azenith.ui.util.RootUtils
@@ -462,19 +461,12 @@ private fun TweaksMainSubPane(
     val refreshRateDropDown = rememberZXDropDownState()
     val rendererDropDown = rememberZXDropDownState()
 
-    var isFullModeEnabled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        isFullModeEnabled = withContext(Dispatchers.IO) {
-            DebugUtils.isFullModeEnabled()
-        }
-    }
-
     val socVendor = remember { getChipsetVendor(context) }
     val isMediaTek = socVendor == "mediatek"
 
     val bypassEnabled by produceState(false) {
         value = withContext(Dispatchers.IO) {
-            ConfigUtils.load().standbyChg
+            ConfigUtils.load().bypassChg
         }
     }
 
@@ -804,7 +796,6 @@ private fun TweaksMainSubPane(
                     onCheckedChange = { tweakViewModel.updateDndMode(it) }
                 )
             }
-            if (isFullModeEnabled) {
                 cards.add {
                     SettingsSwitchCard(
                         icon = Icons.Rounded.ContentCut,
@@ -823,7 +814,6 @@ private fun TweaksMainSubPane(
                         onCheckedChange = { tweakViewModel.updateMemoryKiller(it) }
                     )
                 }
-            }
             cards.add {
                 SettingsSwitchCard(
                     icon = Icons.Rounded.ThermostatAuto,
@@ -833,7 +823,6 @@ private fun TweaksMainSubPane(
                     onCheckedChange = { tweakViewModel.updateThermalCore(it) }
                 )
             }
-            if (isFullModeEnabled) {
                 cards.add {
                     SettingsSwitchCard(
                         icon = Icons.Rounded.SwapVerticalCircle,
@@ -843,7 +832,6 @@ private fun TweaksMainSubPane(
                         onCheckedChange = { tweakViewModel.updateAppPriority(it) }
                     )
                 }
-            }
 
             AdaptiveSettingsGrid(
                 items = cards,
@@ -998,6 +986,8 @@ private fun BypassChargingSubPane(
 
     var bypassPath by remember { mutableStateOf("") }
     var bypassState by remember { mutableStateOf(false) }
+    var thresholdValue by remember { mutableFloatStateOf(20f) }
+    var thresholdEnabled by remember { mutableStateOf(true) }
 
     var availableNodes by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var isLoadingNodes by remember { mutableStateOf(true) }
@@ -1038,8 +1028,10 @@ private fun BypassChargingSubPane(
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val cfg = ConfigUtils.load()
-            bypassPath = cfg.standbyPath
-            bypassState = cfg.standbyChg
+            bypassPath = cfg.bypassPath
+            bypassState = cfg.bypassChg
+            thresholdValue = cfg.bypassChgThreshold.toFloat().coerceIn(20f, 50f)
+            thresholdEnabled = cfg.bypassChgThresholdEnabled
         }
         refreshNodes()
     }
@@ -1142,7 +1134,7 @@ private fun BypassChargingSubPane(
         ) {
             TweaksSubTabHeader(
                 title = stringResource(R.string.bcharging),
-                subtitle = stringResource(R.string.str_pause_battery_charging_when_pl),
+                subtitle = "Power device directly from adapter without battery degradation",
                 onBackClick = onBackClick
             )
 
@@ -1269,7 +1261,7 @@ private fun BypassChargingSubPane(
             }
 
             // Controls Section
-            TweaksSectionHeader("Standby Charge Controls")
+            TweaksSectionHeader("Bypass Charging Controls")
 
             Column(
                 modifier = Modifier
@@ -1291,7 +1283,7 @@ private fun BypassChargingSubPane(
                     onPositioned = if (isConfigured) onFirstPositioned else null,
                     onCheckedChange = { isChecked ->
                         bypassState = isChecked
-                        ConfigUtils.setBool("standby_chg", isChecked)
+                        ConfigUtils.setBool("bypass_chg", isChecked)
                     },
                     shape = masterSwitchShape
                 )
@@ -1301,40 +1293,21 @@ private fun BypassChargingSubPane(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
-                    Surface(
-                        shape = blockBottomShape,
-                        color = scheme.surfaceContainerHigh.copy(alpha = 0.85f),
-                        contentColor = scheme.onSurface,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(blockBottomShape)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = scheme.primaryContainer,
-                                modifier = Modifier.size(38.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Shield,
-                                        contentDescription = null,
-                                        tint = scheme.onPrimaryContainer,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                            Text(
-                                text = stringResource(R.string.standby_charge_floor_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    BypassThresholdSliderCard(
+                        threshold = thresholdValue,
+                        enabled = isConfigured,
+                        thresholdEnabled = thresholdEnabled,
+                        onThresholdEnabledChange = { isEnabled ->
+                            thresholdEnabled = isEnabled
+                            ConfigUtils.setBool("bypass_chg_threshold_enabled", isEnabled)
+                        },
+                        onThresholdChange = { thresholdValue = it },
+                        onThresholdChangeFinished = { finalVal ->
+                            val roundVal = finalVal.roundToInt()
+                            ConfigUtils.setInt("bypass_chg_threshold", roundVal)
+                        },
+                        shape = blockBottomShape
+                    )
                 }
             }
 
@@ -1350,7 +1323,7 @@ private fun BypassChargingSubPane(
                 val nodePathDesc = availableNodes.find { it.first == bypassPath }?.second
                 SettingsActionCard(
                     icon = Icons.Rounded.Cable,
-                    title = "Hardware Standby Node",
+                    title = "Hardware Bypass Node",
                     summary = when {
                         isNeedSetup -> "Tap to bind from ${availableNodes.size} detected nodes or scan below"
                         isUnsupported -> "No supported charging switch nodes detected"
@@ -1481,7 +1454,7 @@ private fun BypassChargingSubPane(
             selectedOption = availableNodes.firstOrNull { it.first == bypassPath },
             onOptionSelected = { (nodeName, _) ->
                 bypassPath = nodeName
-                ConfigUtils.set("standby_path", nodeName)
+                ConfigUtils.set("bypass_path", nodeName)
             },
             optionLabel = { it.first },
             optionSupporting = { it.second },
@@ -1511,7 +1484,7 @@ private fun BypassChargingSubPane(
             }
             val applyNodeAction = {
                 bypassPath = node
-                ConfigUtils.set("standby_path", node)
+                ConfigUtils.set("bypass_path", node)
                 foundWorkingNode = null
             }
             CompositionLocalProvider(LocalGamepadFocusEnabled provides true) {
@@ -1557,7 +1530,7 @@ private fun BypassChargingSubPane(
                             )
                         }
                         Text(
-                            text = "Automated diagnostics confirmed cutoff control using node [$node]. Apply this node as the active hardware standby charge target?",
+                            text = "Automated diagnostics confirmed cutoff control using node [$node]. Apply this node as the active hardware bypass target?",
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant
                         )
@@ -1847,7 +1820,6 @@ private fun PreferencedTweaksSubPane(
     val isMediaTek = socVendor == "mediatek"
     val isSnapdragon = socVendor == "qualcomm"
 
-    var isFullModeEnabled by remember { mutableStateOf(false) }
     var schedTunes by remember { mutableStateOf(false) }
     var waltTunes by remember { mutableStateOf(false) }
     var sflState by remember { mutableStateOf(false) }
@@ -1859,7 +1831,6 @@ private fun PreferencedTweaksSubPane(
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            isFullModeEnabled = DebugUtils.isFullModeEnabled()
             val cfg = ConfigUtils.load()
             schedTunes = cfg.schedtunes
             waltTunes = cfg.walttunes
@@ -1941,7 +1912,6 @@ private fun PreferencedTweaksSubPane(
         )
     }
 
-    if (isFullModeEnabled) {
         cards.add { shape ->
             SettingsSwitchCard(
                 icon = Icons.Rounded.Bolt,
@@ -1986,7 +1956,6 @@ private fun PreferencedTweaksSubPane(
                 shape = shape
             )
         }
-    }
 
     cards.add { shape ->
         SettingsSwitchCard(
@@ -2537,6 +2506,123 @@ private fun FreqOffsetSliderCard(
                     .then(if (onSliderPositioned != null) Modifier.onGloballyPositioned { onSliderPositioned() } else Modifier)
                     .then(if (sliderFocusRequester != null) Modifier.focusRequester(sliderFocusRequester) else Modifier)
             )
+        }
+    }
+}
+
+@Composable
+private fun BypassThresholdSliderCard(
+    threshold: Float,
+    onThresholdChange: (Float) -> Unit,
+    onThresholdChangeFinished: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(20.dp),
+    enabled: Boolean = true,
+    thresholdEnabled: Boolean = true,
+    onThresholdEnabledChange: (Boolean) -> Unit = {}
+) {
+    val scheme = MaterialTheme.colorScheme
+    var sliderValue by remember(threshold) { mutableFloatStateOf(threshold.coerceIn(20f, 50f)) }
+
+    Surface(
+        shape = shape,
+        color = scheme.surfaceContainerHigh.copy(alpha = if (enabled) 0.85f else 0.55f),
+        contentColor = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.6f),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (enabled) scheme.primaryContainer else scheme.surfaceContainerHighest,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.BatteryChargingFull,
+                                contentDescription = null,
+                                tint = if (enabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.charging_threshold),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = scheme.onSurface
+                        )
+                        Text(
+                            text = if (thresholdEnabled) {
+                                stringResource(R.string.charging_threshold_desc)
+                            } else {
+                                stringResource(R.string.bypass_threshold_enabled_desc)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant.copy(alpha = 0.82f)
+                        )
+                    }
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (enabled) scheme.primaryContainer else scheme.surfaceContainerHighest
+                    ) {
+                        Text(
+                            text = "${sliderValue.roundToInt()}%",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = if (enabled) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+
+                    Switch(
+                        checked = thresholdEnabled,
+                        onCheckedChange = onThresholdEnabledChange,
+                        enabled = enabled
+                    )
+                }
+            }
+
+            ZenithSlider(
+                value = sliderValue,
+                enabled = enabled && thresholdEnabled,
+                onValueChange = {
+                    val step = 5f
+                    val snapped = (it / step).roundToInt() * step
+                    val finalVal = snapped.coerceIn(20f, 50f)
+                    sliderValue = finalVal
+                    onThresholdChange(finalVal)
+                },
+                onValueChangeFinished = { onThresholdChangeFinished(sliderValue) },
+                valueRange = 20f..50f,
+                steps = 5
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("20%", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant.copy(alpha = 0.6f))
+                Text("50%", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant.copy(alpha = 0.6f))
+            }
         }
     }
 }

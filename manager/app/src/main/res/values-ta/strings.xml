@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith பற்றி</string>
+    <string name="about_azenith">Stellarium பற்றி</string>
     <string name="about_source_code">%1$s இல் மூல குறியீட்டைப் பார்க்கவும்&lt;br/&gt;எங்கள் %2$s சேனலில் சேருங்கள்</string>
     <string name="accent_color">தீம் வண்ணம்</string>
     <string name="all_checks_finished">அனைத்து சோதனைகளும் முடிந்தன</string>
     <string name="all_set">எல்லாம் தயார், நீங்கள் இப்போது AZenith ஐப் பயன்படுத்தலாம்</string>
     <string name="allow_verbose_log">டீமான் விரிவான பதிவை வெளியிட அனுமதி</string>
     <string name="android_version">Android பதிப்பு</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">பயன்பாட்டின் பெயர்</string>
     <string name="app_priority">பயன்பாட்டின் முன்னுரிமை</string>
     <string name="app_priority_control">பயன்பாட்டு முன்னுரிமை கட்டுப்பாடு</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">பயன்பாட்டு அமைப்புகள்</string>
     <string name="appearance">தோற்றம்</string>
     <string name="applist_title">பயன்பாட்டு பட்டியல்</string>
-    <string name="azenith_version">AZenith பதிப்பு</string>
+    <string name="azenith_version">Stellarium பதிப்பு</string>
     <string name="balanced_io_scheduler">சமச்சீர் I/O திட்டமிடல்</string>
     <string name="balanced_io_scheduler_desc">சமச்சீர் சுயவிவரத்தால் பயன்படுத்தப்படும் திட்டமிடல்</string>
     <string name="balanced_mali_gov">சமச்சீர் Mali GPU கவர்னர்</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">பயன்பாட்டுத் தகவல்</string>
     <string name="str_app_specific_settings_will_ove">பயன்பாட்டு-குறிப்பிட்ட அமைப்புகள் உலகளாவிய அமைப்புகளை மேலெழுதும், இயல்புநிலையை வைத்திருந்தால் உலகளாவிய கட்டமைப்பைப் பெறும்</string>
     <string name="str_apply_add_on_configurations_ta">சாதனத்திற்கான கூடுதல் உகந்த கட்டமைப்புகளைப் பயன்படுத்தவும்; விளையாட்டில் செயல்திறன் குறைந்தால், தொடர்புடைய உகந்த பொருளை முடக்க முயற்சிக்கவும்</string>
-    <string name="str_archhaven_devs">ArchHaven மேம்பாட்டுக் குழு</string>
+    <string name="str_archhaven_devs">ArchHaven மேம்பாட்டுக் குழு | forked by VzXen</string>
     <string name="str_author">ஆசிரியர்</string>
     <string name="str_auto_mode">தானியங்கி முறை</string>
     <string name="str_available_nodes">கிடைக்கக்கூடிய இலக்கு முனைகள் (%1$d)</string>

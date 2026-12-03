@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Tietoja AZenithista</string>
+    <string name="about_azenith">Tietoja Stellariumista</string>
     <string name="about_source_code">Näytä lähdekoodi %1$s&lt;br/&gt;Liity kanavallemme %2$s</string>
     <string name="accent_color">Korostusväri</string>
     <string name="all_checks_finished">Kaikki tarkistukset suoritettu</string>
     <string name="all_set">Kaikki on valmis, voit nyt käyttää AZenithia</string>
     <string name="allow_verbose_log">Taustaprosessin yksityiskohtainen lokitus</string>
     <string name="android_version">Android-versio</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Sovelluksen nimi</string>
     <string name="app_priority">Sovelluksen prioriteetti</string>
     <string name="app_priority_control">Sovelluksen prioriteetin hallinta</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Sovellusasetukset</string>
     <string name="appearance">Ulkoasu</string>
     <string name="applist_title">Sovelluslista</string>
-    <string name="azenith_version">AZenith-versio</string>
+    <string name="azenith_version">Stellarium-versio</string>
     <string name="balanced_io_scheduler">Tasapainotettu I/O-aikatauluttaja</string>
     <string name="balanced_io_scheduler_desc">Tasapainotetussa profiilissa käytettävä aikatauluttaja</string>
     <string name="balanced_mali_gov">Tasapainotettu Mali GPU -säädin</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Sovellustiedot</string>
     <string name="str_app_specific_settings_will_ove">Sovelluskohtaiset asetukset ohittavat yleiset asetukset; jos pidät oletusarvot, ne periytyvät yleisestä määrityksestä</string>
     <string name="str_apply_add_on_configurations_ta">Käytä laitteen mukautettuja lisäoptimointiasetuksia; jos pelin suorituskyky heikkenee, yritä poistaa vastaava optimointi käytöstä</string>
-    <string name="str_archhaven_devs">ArchHaven-kehittäjätiimi</string>
+    <string name="str_archhaven_devs">ArchHaven-kehittäjätiimi | forked by VzXen</string>
     <string name="str_author">Tekijä</string>
     <string name="str_auto_mode">Automaattitila</string>
     <string name="str_available_nodes">Käytettävissä olevat kohdesolmut (%1$d)</string>

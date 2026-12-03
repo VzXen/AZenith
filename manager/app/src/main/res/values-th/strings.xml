@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">เกี่ยวกับ AZenith</string>
+    <string name="about_azenith">เกี่ยวกับ Stellarium</string>
     <string name="about_source_code">ดูซอร์สโค้ดที่ %1$s&lt;br/&gt;เข้าร่วมช่อง %2$s ของเรา</string>
     <string name="accent_color">สีเน้น</string>
     <string name="all_checks_finished">ตรวจสอบทั้งหมดเสร็จสิ้น</string>
     <string name="all_set">ทุกอย่างพร้อมแล้ว คุณสามารถใช้ AZenith ได้แล้ว</string>
     <string name="allow_verbose_log">ให้เดมอนแสดงบันทึกโดยละเอียด</string>
     <string name="android_version">เวอร์ชัน Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ชื่อแอป</string>
     <string name="app_priority">ลำดับความสำคัญของแอป</string>
     <string name="app_priority_control">ควบคุมลำดับความสำคัญของแอป</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">การตั้งค่าแอป</string>
     <string name="appearance">ลักษณะที่ปรากฏ</string>
     <string name="applist_title">รายการแอป</string>
-    <string name="azenith_version">เวอร์ชัน AZenith</string>
+    <string name="azenith_version">เวอร์ชัน Stellarium</string>
     <string name="balanced_io_scheduler">ตัวจัดลำดับ I/O แบบสมดุล</string>
     <string name="balanced_io_scheduler_desc">ตัวจัดลำดับที่ใช้ในโปรไฟล์สมดุล</string>
     <string name="balanced_mali_gov">ตัวควบคุม GPU Mali แบบสมดุล</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ข้อมูลแอป</string>
     <string name="str_app_specific_settings_will_ove">การตั้งค่าเฉพาะแอปจะแทนที่การตั้งค่าทั่วโลก หากปล่อยเป็นค่าเริ่มต้นจะใช้การกำหนดค่าส่วนกลาง</string>
     <string name="str_apply_add_on_configurations_ta">ใช้การกำหนดค่าเพิ่มเติมที่เหมาะสมกับอุปกรณ์ หากเกมมีประสิทธิภาพลดลง ลองปิดรายการปรับแต่งที่เกี่ยวข้อง</string>
-    <string name="str_archhaven_devs">ทีมพัฒนา ArchHaven</string>
+    <string name="str_archhaven_devs">ทีมพัฒนา ArchHaven | forked by VzXen</string>
     <string name="str_author">ผู้เขียน</string>
     <string name="str_auto_mode">โหมดอัตโนมัติ</string>
     <string name="str_available_nodes">โหนดเป้าหมายที่ใช้ได้ (%1$d)</string>

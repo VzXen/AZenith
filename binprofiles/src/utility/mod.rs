@@ -141,20 +141,26 @@ pub fn setthermalcore(state: &str) {
 
 pub fn fstrim() {
     if cfg().fstrim {
-        log_debug("fstrim", "trying native framework");
+        fstrim_now();
+    }
+}
 
-        let mut status = systemv("vdc fstrim dotrim");
+/// Trim unused blocks immediately, ignoring the persisted toggle. Used by the
+/// manager's "Trim now" action.
+pub fn fstrim_now() {
+    log_debug("fstrim", "trying native framework");
 
-        if status != 0 {
-            log_debug("fstrim", "native failed, retrying via sm");
-            status = systemv("sm fstrim");
-        }
+    let mut status = systemv("vdc fstrim dotrim");
 
-        if status == 0 {
-            log_info("fstrim", "trimmed unused blocks");
-        } else {
-            log_error("fstrim", &format!("all trim commands failed status={}", status));
-        }
+    if status != 0 {
+        log_debug("fstrim", "native failed, retrying via sm");
+        status = systemv("sm fstrim");
+    }
+
+    if status == 0 {
+        log_info("fstrim", "trimmed unused blocks");
+    } else {
+        log_error("fstrim", &format!("all trim commands failed status={}", status));
     }
 }
 

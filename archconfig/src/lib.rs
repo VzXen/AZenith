@@ -96,11 +96,17 @@ pub struct AZenithConfig {
     pub use_fpsgo: bool,
     pub fpsged: bool,
 
-    // Standby Charge
-    #[serde(alias = "bypass_chg")]
-    pub standby_chg: bool,
-    #[serde(alias = "bypass_path")]
-    pub standby_path: String,
+    // Bypass Charging
+    // Keep the short-lived Standby Charge names readable so a config.json
+    // written by a Standby Charge build keeps its toggle and node path.
+    #[serde(alias = "standby_chg")]
+    pub bypass_chg: bool,
+    #[serde(alias = "standby_path")]
+    pub bypass_path: String,
+    pub bypass_chg_threshold: i32,
+    /// When false, bypass engages as soon as the charger is connected instead
+    /// of waiting for the battery to reach `bypass_chg_threshold`.
+    pub bypass_chg_threshold_enabled: bool,
 }
 
 impl Default for AZenithConfig {
@@ -168,9 +174,11 @@ impl Default for AZenithConfig {
             use_fpsgo: false,
             fpsged: false,
 
-            // Standby Charge
-            standby_chg: false,
-            standby_path: "NEED_SETUP".to_string(),
+            // Bypass Charging
+            bypass_chg: false,
+            bypass_path: "NEED_SETUP".to_string(),
+            bypass_chg_threshold: 20,
+            bypass_chg_threshold_enabled: true,
         }
     }
 }
@@ -233,8 +241,10 @@ impl AZenithConfig {
             "disable_thermal" => Ok(self.disable_thermal.to_string()),
             "use_fpsgo" => Ok(self.use_fpsgo.to_string()),
             "fpsged" => Ok(self.fpsged.to_string()),
-            "standby_chg" | "bypass_chg" => Ok(self.standby_chg.to_string()),
-            "standby_path" | "bypass_path" => Ok(self.standby_path.clone()),
+            "bypass_chg" => Ok(self.bypass_chg.to_string()),
+            "bypass_path" => Ok(self.bypass_path.clone()),
+            "bypass_chg_threshold" => Ok(self.bypass_chg_threshold.to_string()),
+            "bypass_chg_threshold_enabled" => Ok(self.bypass_chg_threshold_enabled.to_string()),
             _ => Err(format!("unknown config key: {key}")),
         }
     }
@@ -304,8 +314,17 @@ impl AZenithConfig {
             "disable_thermal" => self.disable_thermal = parse_b(key, val)?,
             "use_fpsgo" => self.use_fpsgo = parse_b(key, val)?,
             "fpsged" => self.fpsged = parse_b(key, val)?,
-            "standby_chg" | "bypass_chg" => self.standby_chg = parse_b(key, val)?,
-            "standby_path" | "bypass_path" => self.standby_path = val.to_string(),
+            "bypass_chg" => self.bypass_chg = parse_b(key, val)?,
+            "bypass_path" => self.bypass_path = val.to_string(),
+            "bypass_chg_threshold" => {
+                self.bypass_chg_threshold = val
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid i32 for bypass_chg_threshold: {val}"))?;
+            }
+            "bypass_chg_threshold_enabled" => {
+                self.bypass_chg_threshold_enabled = parse_b(key, val)?;
+            }
             _ => return Err(format!("unknown config key: {key}")),
         }
         Ok(())
@@ -560,14 +579,28 @@ impl AZenithConfig {
             }
             "persist.sys.azenithconf.bypasschg" => {
                 if let Some(b) = parse_bool_flexible(val) {
-                    self.standby_chg = b;
+                    self.bypass_chg = b;
                     return true;
                 }
                 false
             }
             "persist.sys.azenithconf.bypasspath" => {
-                self.standby_path = val.to_string();
+                self.bypass_path = val.to_string();
                 true
+            }
+            "persist.sys.azenithconf.bypasschgthreshold" => {
+                if let Ok(v) = val.parse::<i32>() {
+                    self.bypass_chg_threshold = v;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.bypasschgthresholdenabled" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.bypass_chg_threshold_enabled = b;
+                    return true;
+                }
+                false
             }
             _ => false,
         }
@@ -821,8 +854,9 @@ mod tests {
         let idx_renderer = json.find("\"renderer\"").unwrap();
         let idx_preload = json.find("\"app_preload\"").unwrap();
         let idx_sched = json.find("\"schedtunes\"").unwrap();
-        let idx_standby = json.find("\"standby_chg\"").unwrap();
-        let idx_path = json.find("\"standby_path\"").unwrap();
+        let idx_bypass = json.find("\"bypass_chg\"").unwrap();
+        let idx_thresh = json.find("\"bypass_chg_threshold\"").unwrap();
+        let idx_thresh_enabled = json.find("\"bypass_chg_threshold_enabled\"").unwrap();
 
         assert!(idx_version < idx_soc);
         assert!(idx_soc < idx_auto);
@@ -833,8 +867,9 @@ mod tests {
         assert!(idx_def_mali < idx_renderer);
         assert!(idx_renderer < idx_preload);
         assert!(idx_preload < idx_sched);
-        assert!(idx_sched < idx_standby);
-        assert!(idx_standby < idx_path);
+        assert!(idx_sched < idx_bypass);
+        assert!(idx_bypass < idx_thresh);
+        assert!(idx_thresh < idx_thresh_enabled);
     }
 
     #[test]
@@ -851,13 +886,13 @@ mod tests {
         let updated = update_at(&cfg_path, &lock_path, Some(&mirror_path), |c| {
             c.soc_type = Some(2);
             c.freq_offset = "80".to_string();
-            c.standby_chg = true;
+            c.bypass_chg_threshold = 35;
         })
         .unwrap();
 
         assert_eq!(updated.soc_type, Some(2));
         assert_eq!(updated.freq_offset, "80");
-        assert!(updated.standby_chg);
+        assert_eq!(updated.bypass_chg_threshold, 35);
 
         let loaded = try_load_from(&cfg_path).unwrap();
         assert_eq!(loaded, updated);
@@ -866,5 +901,53 @@ mod tests {
         assert_eq!(mirrored, updated);
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn standby_charge_keys_load_as_bypass_charge() {
+        let json = r#"{
+            "standby_chg": true,
+            "standby_path": "/sys/class/power_supply/battery/input_suspend"
+        }"#;
+
+        let cfg: AZenithConfig = serde_json::from_str(json).unwrap();
+        assert!(cfg.bypass_chg);
+        assert_eq!(cfg.bypass_path, "/sys/class/power_supply/battery/input_suspend");
+        assert_eq!(cfg.bypass_chg_threshold, 20);
+        assert!(cfg.bypass_chg_threshold_enabled);
+    }
+
+    #[test]
+    fn bypass_threshold_enabled_round_trips_and_maps_props() {
+        // Missing key in an older config.json must fall back to the old
+        // behaviour (threshold in use).
+        let legacy: AZenithConfig = serde_json::from_str(r#"{"bypass_chg_threshold": 30}"#).unwrap();
+        assert!(legacy.bypass_chg_threshold_enabled);
+
+        let mut cfg = AZenithConfig::default();
+        assert!(cfg.bypass_chg_threshold_enabled);
+
+        cfg.set_key("bypass_chg_threshold_enabled", "false").unwrap();
+        assert!(!cfg.bypass_chg_threshold_enabled);
+        assert_eq!(
+            cfg.get_key("bypass_chg_threshold_enabled").unwrap(),
+            "false"
+        );
+
+        let json = serde_json::to_string(&cfg).unwrap();
+        let parsed: AZenithConfig = serde_json::from_str(&json).unwrap();
+        assert!(!parsed.bypass_chg_threshold_enabled);
+
+        let mut prop_cfg = AZenithConfig::default();
+        assert!(prop_cfg.apply_legacy_prop(
+            "persist.sys.azenithconf.bypasschgthresholdenabled",
+            "0"
+        ));
+        assert!(!prop_cfg.bypass_chg_threshold_enabled);
+        assert!(prop_cfg.apply_legacy_prop(
+            "persist.sys.azenithconf.bypasschgthresholdenabled",
+            "1"
+        ));
+        assert!(prop_cfg.bypass_chg_threshold_enabled);
     }
 }

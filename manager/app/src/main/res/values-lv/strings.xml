@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Par AZenith</string>
+    <string name="about_azenith">Par Stellarium</string>
     <string name="about_source_code">Skatīt kodu %1$s&lt;br/&gt;Pievienojieties mūsu %2$s kanālam</string>
     <string name="accent_color">Akcenta krāsa</string>
     <string name="all_checks_finished">Visas pārbaudes pabeigtas</string>
     <string name="all_set">Viss ir gatavs, tagad varat lietot AZenith</string>
     <string name="allow_verbose_log">Detaļēta dēmona izvade</string>
     <string name="android_version">Android versija</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Lietotnes nosaukums</string>
     <string name="app_priority">Lietotnes prioritāte</string>
     <string name="app_priority_control">Lietotnes prioritātes kontrole</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Lietotnes iestatījumi</string>
     <string name="appearance">Izskats</string>
     <string name="applist_title">Lietotņu saraksts</string>
-    <string name="azenith_version">AZenith versija</string>
+    <string name="azenith_version">Stellarium versija</string>
     <string name="balanced_io_scheduler">Līdzsvarots I/O plānotājs</string>
     <string name="balanced_io_scheduler_desc">Līdzsvarotajā profilā izmantotais plānotājs</string>
     <string name="balanced_mali_gov">Līdzsvarots Mali GPU pārvaldnieks</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Lietotnes informācija</string>
     <string name="str_app_specific_settings_will_ove">Lietotnei specifiskie iestatījumi pārraksta globālos iestatījumus; atstājot noklusējumu, tiek izmantota globālā konfigurācija</string>
     <string name="str_apply_add_on_configurations_ta">Lietot ierīcei pielāgotas papildu optimizācijas konfigurācijas. Ja spēles veiktspēja pasliktinās, mēģiniet atspējot atbilstošo optimizāciju.</string>
-    <string name="str_archhaven_devs">ArchHaven izstrādātāju komanda</string>
+    <string name="str_archhaven_devs">ArchHaven izstrādātāju komanda | forked by VzXen</string>
     <string name="str_author">Autors</string>
     <string name="str_auto_mode">Automātiskais režīms</string>
     <string name="str_available_nodes">Pieejamie mērķa mezgli (%1$d)</string>

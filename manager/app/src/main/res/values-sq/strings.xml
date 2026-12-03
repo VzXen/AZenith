@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Rreth AZenith</string>
+    <string name="about_azenith">Rreth Stellarium</string>
     <string name="about_source_code">Shikoni kodin burim në %1$s&lt;br/&gt;Bashkohuni në kanalin tonë %2$s</string>
     <string name="accent_color">Ngjyra kryesore</string>
     <string name="all_checks_finished">Të gjitha kontrollet përfunduan</string>
     <string name="all_set">Gjithçka gati, tani mund të përdorni AZenith</string>
     <string name="allow_verbose_log">Lejo regjistrim të detajuar të daemonit</string>
     <string name="android_version">Versioni Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Emri i aplikacionit</string>
     <string name="app_priority">Prioriteti i aplikacionit</string>
     <string name="app_priority_control">Kontrolli i prioritetit të aplikacionit</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Cilësimet e aplikacionit</string>
     <string name="appearance">Pamja</string>
     <string name="applist_title">Lista e aplikacioneve</string>
-    <string name="azenith_version">Versioni AZenith</string>
+    <string name="azenith_version">Versioni Stellarium</string>
     <string name="balanced_io_scheduler">Planifikues I/O i balancuar</string>
     <string name="balanced_io_scheduler_desc">Planifikuesi i përdorur në planin e balancuar</string>
     <string name="balanced_mali_gov">Rregullator GPU Mali i balancuar</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informacion për aplikacionin</string>
     <string name="str_app_specific_settings_will_ove">Cilësimet specifike për aplikacionin do të mbishkruajnë cilësimet globale; lënia e default-it trashëgon konfigurimin global</string>
     <string name="str_apply_add_on_configurations_ta">Aplikoni konfigurime shtesë të optimizuara për pajisjen; nëse loja ka performancë të ulët, provoni të çaktivizoni optimizimet përkatëse</string>
-    <string name="str_archhaven_devs">Ekipi i zhvillimit ArchHaven</string>
+    <string name="str_archhaven_devs">Ekipi i zhvillimit ArchHaven | forked by VzXen</string>
     <string name="str_author">Autori</string>
     <string name="str_auto_mode">Modaliteti automatik</string>
     <string name="str_available_nodes">Nyje të disponueshme (%1$d)</string>

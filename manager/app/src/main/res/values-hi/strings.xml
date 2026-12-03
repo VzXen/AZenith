@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith के बारे में</string>
+    <string name="about_azenith">Stellarium के बारे में</string>
     <string name="about_source_code">%1$s पर स्रोत कोड देखें&lt;br/&gt;हमारे %2$s चैनल से जुड़ें</string>
     <string name="accent_color">थीम रंग</string>
     <string name="all_checks_finished">सभी जाँच पूर्ण</string>
     <string name="all_set">सब तैयार है, अब आप AZenith का उपयोग कर सकते हैं</string>
     <string name="allow_verbose_log">डीमन प्रक्रिया विस्तृत लॉग आउटपुट करे</string>
     <string name="android_version">Android संस्करण</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">ऐप का नाम</string>
     <string name="app_priority">ऐप प्राथमिकता</string>
     <string name="app_priority_control">ऐप प्राथमिकता नियंत्रण</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">ऐप सेटिंग्स</string>
     <string name="appearance">दिखावट</string>
     <string name="applist_title">ऐप सूची</string>
-    <string name="azenith_version">AZenith संस्करण</string>
+    <string name="azenith_version">Stellarium संस्करण</string>
     <string name="balanced_io_scheduler">संतुलित I/O शेड्यूलर</string>
     <string name="balanced_io_scheduler_desc">संतुलित कॉन्फ़िगरेशन योजना द्वारा उपयोग किया गया शेड्यूलर</string>
     <string name="balanced_mali_gov">संतुलित Mali GPU गवर्नर</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ऐप जानकारी</string>
     <string name="str_app_specific_settings_will_ove">ऐप-विशिष्ट सेटिंग्स वैश्विक सेटिंग्स को ओवरराइड करेंगी; डिफ़ॉल्ट रखने पर वैश्विक कॉन्फ़िगरेशन विरासत में मिलेगी</string>
     <string name="str_apply_add_on_configurations_ta">उपकरण के लिए अनुकूलित अतिरिक्त ऑप्टिमाइज़ेशन कॉन्फ़िगरेशन लागू करें; यदि गेम में प्रदर्शन गिरावट आती है, तो संबंधित ऑप्टिमाइज़ेशन आइटम बंद करने का प्रयास करें</string>
-    <string name="str_archhaven_devs">ArchHaven डेवलपमेंट टीम</string>
+    <string name="str_archhaven_devs">ArchHaven डेवलपमेंट टीम | forked by VzXen</string>
     <string name="str_author">लेखक</string>
     <string name="str_auto_mode">स्वचालित मोड</string>
     <string name="str_available_nodes">उपलब्ध लक्ष्य नोड (%1$d)</string>

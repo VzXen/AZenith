@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">AZenith туралы</string>
+    <string name="about_azenith">Stellarium туралы</string>
     <string name="about_source_code">%1$s бастапқы кодты қарау&lt;br/&gt;%2$s арнамызға қосылыңыз</string>
     <string name="accent_color">Негізгі түс</string>
     <string name="all_checks_finished">Барлық тексерулер аяқталды</string>
     <string name="all_set">Барлығы дайын, енді AZenith қолдануға болады</string>
     <string name="allow_verbose_log">Фондық процесс егжей-тегжейлі журнал шығарсын</string>
     <string name="android_version">Android нұсқасы</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Қолданба атауы</string>
     <string name="app_priority">Қолданба басымдығы</string>
     <string name="app_priority_control">Қолданба басымдығын басқару</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Қолданба параметрлері</string>
     <string name="appearance">Сыртқы түрі</string>
     <string name="applist_title">Қолданбалар тізімі</string>
-    <string name="azenith_version">AZenith нұсқасы</string>
+    <string name="azenith_version">Stellarium нұсқасы</string>
     <string name="balanced_io_scheduler">Теңдестірілген I/O жоспарлаушысы</string>
     <string name="balanced_io_scheduler_desc">Теңдестірілген конфигурация схемасында қолданылатын жоспарлаушы</string>
     <string name="balanced_mali_gov">Теңдестірілген Mali GPU реттегіші</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Қолданба ақпараты</string>
     <string name="str_app_specific_settings_will_ove">Қолданбаға арналған параметрлер жалпы параметрлерді жабады, әдепкі күйде қалдыру жалпы конфигурацияны мұра етеді</string>
     <string name="str_apply_add_on_configurations_ta">Құрылғыға бейімделген қосымша оңтайландыру конфигурацияларын қолдану; егер ойын өнімділігі нашарласа, сәйкес оңтайландыруды өшіріп көріңіз</string>
-    <string name="str_archhaven_devs">ArchHaven әзірлеу тобы</string>
+    <string name="str_archhaven_devs">ArchHaven әзірлеу тобы | forked by VzXen</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматты режим</string>
     <string name="str_available_nodes">Қолжетімді мақсатты түйіндер (%1$d)</string>

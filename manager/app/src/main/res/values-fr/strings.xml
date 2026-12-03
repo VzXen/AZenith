@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">À propos d\'AZenith</string>
+    <string name="about_azenith">À propos d\'Stellarium</string>
     <string name="about_source_code">Voir le code source sur %1$s&lt;br/&gt;Rejoignez notre chaîne %2$s</string>
     <string name="accent_color">Couleur d\'accent</string>
     <string name="all_checks_finished">Toutes les vérifications terminées</string>
     <string name="all_set">Tout est prêt, vous pouvez maintenant utiliser AZenith</string>
     <string name="allow_verbose_log">Journaux détaillés du démon</string>
     <string name="android_version">Version Android</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Nom de l\'application</string>
     <string name="app_priority">Priorité de l\'application</string>
     <string name="app_priority_control">Contrôle de priorité de l\'application</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Paramètres de l\'application</string>
     <string name="appearance">Apparence</string>
     <string name="applist_title">Liste des applications</string>
-    <string name="azenith_version">Version d\'AZenith</string>
+    <string name="azenith_version">Version d\'Stellarium</string>
     <string name="balanced_io_scheduler">Planificateur I/O équilibré</string>
     <string name="balanced_io_scheduler_desc">Planificateur utilisé par le profil équilibré</string>
     <string name="balanced_mali_gov">Gouverneur Mali GPU équilibré</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informations sur l\'application</string>
     <string name="str_app_specific_settings_will_ove">Les paramètres spécifiques à l\'application remplaceront les paramètres globaux ; laissez par défaut pour hériter de la configuration globale.</string>
     <string name="str_apply_add_on_configurations_ta">Appliquez des configurations d\'optimisation supplémentaires adaptées à l\'appareil ; si les performances du jeu diminuent, essayez de désactiver les optimisations correspondantes.</string>
-    <string name="str_archhaven_devs">Équipe de développement ArchHaven</string>
+    <string name="str_archhaven_devs">Équipe de développement ArchHaven | forked by VzXen</string>
     <string name="str_author">Auteur</string>
     <string name="str_auto_mode">Mode automatique</string>
     <string name="str_available_nodes">Nœuds cibles disponibles (%1$d)</string>

@@ -211,7 +211,7 @@ pub fn update_module_description(pid: i32) {
         .collect();
 
     let new_desc = format!(
-        "description=[\u{2705}AZenith is Alive with PID : {}] One, Two, Three! AZenith has arrived!\n",
+        "description=[\u{2705}Stellarium is Alive with PID : {}] One, Two, Three! Stellarium has arrived!\n",
         pid
     );
 

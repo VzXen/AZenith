@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_azenith">Oor AZenith</string>
+    <string name="about_azenith">Oor Stellarium</string>
     <string name="about_source_code">Bekyk die bronkode op %1$s&lt;br/&gt;Sluit aan by ons %2$s kanaal</string>
     <string name="accent_color">Aksentkleur</string>
     <string name="all_checks_finished">Alle kontroles voltooi</string>
     <string name="all_set">Alles is gereed, jy kan nou AZenith gebruik</string>
     <string name="allow_verbose_log">Laat gedetailleerde logboeke vir agtergrondproses toe</string>
     <string name="android_version">Android weergawe</string>
-    <string name="app_name">AZenith</string>
+    <string name="app_name">Stellarium</string>
     <string name="app_name_settings">Program naam</string>
     <string name="app_priority">Program prioriteit</string>
     <string name="app_priority_control">Program prioriteit beheer</string>
@@ -16,7 +16,7 @@
     <string name="app_settings_title">Program instellings</string>
     <string name="appearance">Voorkoms</string>
     <string name="applist_title">Program lys</string>
-    <string name="azenith_version">AZenith weergawe</string>
+    <string name="azenith_version">Stellarium weergawe</string>
     <string name="balanced_io_scheduler">Gebalanseerde I/O skeduleerder</string>
     <string name="balanced_io_scheduler_desc">Skeduleerder wat deur die gebalanseerde profiel gebruik word</string>
     <string name="balanced_mali_gov">Gebalanseerde Mali GPU reguleerder</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Program inligting</string>
     <string name="str_app_specific_settings_will_ove">Programspesifieke instellings sal globale instellings oorheers; hou standaard om globale konfigurasie te erf</string>
     <string name="str_apply_add_on_configurations_ta">Pas bykomende optimaliserings aan wat by toestel pas; indien speletjie prestasie daal, probeer om ooreenstemmende optimalisering te deaktiveer</string>
-    <string name="str_archhaven_devs">ArchHaven ontwikkelingspan</string>
+    <string name="str_archhaven_devs">ArchHaven ontwikkelingspan | forked by VzXen</string>
     <string name="str_author">Skrywer</string>
     <string name="str_auto_mode">Outomatiese modus</string>
     <string name="str_available_nodes">Beskikbare teiken nodusse (%1$d)</string>
