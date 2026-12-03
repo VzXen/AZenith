@@ -797,7 +797,7 @@ pub fn prefsettings() -> bool {
         apply_surfaceflinger();
     }
 
-    if c.disable_thermal {
+    if c.disable_thermal && !c.external_thermal {
         apply_disable_thermal();
     }
 

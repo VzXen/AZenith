@@ -172,6 +172,8 @@ pub fn reload_gamelist_cache_at(ctx: &mut crate::core::DaemonContext, path: &str
         set!(resolution_downscale, "resolution_downscale");
         set!(resolution_fps, "resolution_fps");
         set!(bypass_charging, "bypass_charging");
+        set!(gpu_cap, "gpu_cap");
+        set!(fpsgo, "fpsgo");
         new_cache.push(entry);
     }
 

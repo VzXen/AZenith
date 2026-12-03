@@ -1,7 +1,7 @@
 //! CPU frequency reads/writes (plain sysfs and the MediaTek PPM path).
 
 use crate::utils::logging::log_debug;
-use crate::utils::props::{get_curprofile, get_limiter, get_litemode};
+use crate::utils::props::{cfg, get_curprofile, get_limiter, get_litemode};
 use crate::utils::sysfs::{chmod, hide_val, hide_write_multi, unhide_val, write_lock, write_unlock};
 use std::fs;
 use std::path::Path;
@@ -240,10 +240,69 @@ pub fn setgamefreqppm() {
         }
     }
 
-    hide_write_multi(&max_cmds, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
-    hide_write_multi(&min_cmds, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
-    hide_write_multi(&max_cmds, "/proc/ppm/policy/userlimit_max_cpu_freq");
-    hide_write_multi(&min_cmds, "/proc/ppm/policy/userlimit_min_cpu_freq");
+    // PPM is disabled by external thermal controllers (LickingT writes
+    // `/proc/ppm/enabled`). Keep writing the cpufreq ceiling, but do not fight
+    // over the PPM limit nodes in that mode.
+    if !cfg().external_thermal {
+        hide_write_multi(&max_cmds, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
+        hide_write_multi(&min_cmds, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
+        hide_write_multi(&max_cmds, "/proc/ppm/policy/userlimit_max_cpu_freq");
+        hide_write_multi(&min_cmds, "/proc/ppm/policy/userlimit_min_cpu_freq");
+    }
+}
+
+/// Highest advertised frequency at or below `limit`.
+fn which_maxfreq_at_most(path: &str, limit: u64) -> Option<u64> {
+    read_freqs(path)
+        .into_iter()
+        .filter(|freq| *freq <= limit)
+        .max()
+        .or_else(|| which_minfreq(path))
+}
+
+/// Cap every CPU cluster at `pct`% of its maximum and pin it there.
+///
+/// Used by Sustained Gaming so a long UE4 session does not sit at the
+/// absolute boost clock the whole time. Runs after [`setgamefreqppm`], which
+/// has already removed the PPM thermal/user policies.
+pub fn apply_sustained_cpu_cap(pct: u64) {
+    let pct = pct.clamp(50, 100);
+    unshield_cpu_freq_nodes();
+
+    let mut max_cmds = Vec::new();
+    let mut min_cmds = Vec::new();
+    let mut cluster = 0;
+
+    if let Ok(paths) = glob::glob("/sys/devices/system/cpu/cpufreq/policy*") {
+        for path in paths.flatten() {
+            let Some(p_str) = path.to_str() else { continue };
+            let cpu_maxfreq: u64 = fs::read_to_string(format!("{}/cpuinfo_max_freq", p_str))
+                .unwrap_or_default()
+                .trim()
+                .parse()
+                .unwrap_or(0);
+            if cpu_maxfreq == 0 {
+                continue;
+            }
+            let avail_file = format!("{}/scaling_available_frequencies", p_str);
+            let target = which_maxfreq_at_most(&avail_file, cpu_maxfreq * pct / 100)
+                .unwrap_or(cpu_maxfreq);
+
+            write_lock(&target.to_string(), &format!("{}/scaling_max_freq", p_str));
+            write_lock(&target.to_string(), &format!("{}/scaling_min_freq", p_str));
+            max_cmds.push(format!("{} {}", cluster, target));
+            min_cmds.push(format!("{} {}", cluster, target));
+            cluster += 1;
+        }
+    }
+
+    if !cfg().external_thermal {
+        hide_write_multi(&max_cmds, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
+        hide_write_multi(&min_cmds, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
+        hide_write_multi(&max_cmds, "/proc/ppm/policy/userlimit_max_cpu_freq");
+        hide_write_multi(&min_cmds, "/proc/ppm/policy/userlimit_min_cpu_freq");
+    }
+    log_debug("cpu", &format!("sustained gaming cap={pct}% clusters={cluster}"));
 }
 
 pub fn setgamefreq() {

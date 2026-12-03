@@ -675,6 +675,40 @@ object SearchIndex {
             target = SearchTarget.Route("preferenced")
         ),
         SearchEntry(
+            id = "prefs.sustained_gaming",
+            titleRes = R.string.sustained_gaming,
+            summaryRes = R.string.sustained_gaming_desc,
+            icon = Icons.Rounded.Thermostat,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.str_unavailable_mediatek),
+            requires = listOf(SearchRequirement.MediaTek)
+        ),
+        SearchEntry(
+            id = "prefs.gaming_memory",
+            titleRes = R.string.gaming_memory,
+            summaryRes = R.string.gaming_memory_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.gaming_io",
+            titleRes = R.string.gaming_io,
+            summaryRes = R.string.gaming_io_desc,
+            icon = Icons.Rounded.Storage,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.external_thermal",
+            titleRes = R.string.external_thermal,
+            summaryRes = R.string.external_thermal_desc,
+            icon = Icons.Rounded.Thermostat,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
             id = "prefs.thermals",
             titleRes = R.string.disable_thermals,
             summaryRes = R.string.disable_thermals_desc,

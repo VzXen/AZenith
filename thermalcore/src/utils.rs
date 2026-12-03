@@ -52,6 +52,24 @@ pub fn get_wall_time() -> u64 {
         .unwrap_or(0)
 }
 
+/// True when another module (LickingT, vendor thermal daemon, ...) owns the
+/// thermal policy. ThermalCore may still read temperatures, but must not write
+/// any cooling device, so the two controllers cannot fight each other.
+pub fn external_thermal_enabled() -> bool {
+    let path = "/data/adb/.config/AZenith/config.json";
+    let Ok(raw) = fs::read_to_string(path) else {
+        return false;
+    };
+    let Some(idx) = raw.find("\"external_thermal\"") else {
+        return false;
+    };
+    let rest = &raw[idx + "\"external_thermal\"".len()..];
+    let Some(colon) = rest.find(':') else {
+        return false;
+    };
+    rest[colon + 1..].trim_start().starts_with("true")
+}
+
 pub fn get_data_path() -> PathBuf {
     let path_str = get_system_property(PROP_BIGDATA_PATH, "");
 

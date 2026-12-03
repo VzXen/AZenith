@@ -68,12 +68,16 @@ data class AZenithConfig(
     val sfl: Boolean = false,
     @SerialName("mali_sched") val maliSched: Boolean = false,
     @SerialName("gpu_cap") val gpuCap: String = "Disabled",
+    @SerialName("external_thermal") val externalThermal: Boolean = false,
+    @SerialName("sustained_gaming") val sustainedGaming: Boolean = false,
 
     // Features
     @SerialName("app_preload") val appPreload: Boolean = false,
     @SerialName("preload_budget") val preloadBudget: String = "500M",
     @SerialName("clear_bg") val clearBg: Boolean = false,
     val ksm: Boolean = false,
+    @SerialName("gaming_memory") val gamingMemory: Boolean = false,
+    @SerialName("gaming_io") val gamingIo: Boolean = false,
     @SerialName("app_priority") val appPriority: Boolean = true,
     val dnd: Boolean = false,
     val fstrim: Boolean = false,
@@ -262,10 +266,14 @@ object ConfigUtils {
             "sfl", "persist.sys.azenithconf.SFL" -> "sfl"
             "mali_sched", "persist.sys.azenithconf.malisched" -> "mali_sched"
             "gpu_cap", "persist.sys.azenithconf.gpucap" -> "gpu_cap"
+            "external_thermal", "persist.sys.azenithconf.externalthermal" -> "external_thermal"
+            "sustained_gaming", "persist.sys.azenithconf.sustainedgaming" -> "sustained_gaming"
             "app_preload", "persist.sys.azenithconf.APreload" -> "app_preload"
             "preload_budget", "persist.sys.azenithconf.preloadbudget" -> "preload_budget"
             "clear_bg", "persist.sys.azenithconf.clearbg" -> "clear_bg"
             "ksm", "persist.sys.azenithconf.ksm" -> "ksm"
+            "gaming_memory", "persist.sys.azenithconf.gamingmemory" -> "gaming_memory"
+            "gaming_io", "persist.sys.azenithconf.gamingio" -> "gaming_io"
             "app_priority", "persist.sys.azenithconf.iosched" -> "app_priority"
             "dnd", "persist.sys.azenithconf.dnd" -> "dnd"
             "fstrim", "persist.sys.azenithconf.fstrim" -> "fstrim"
@@ -316,10 +324,14 @@ object ConfigUtils {
             "sfl" -> cfg.sfl.toString()
             "mali_sched" -> cfg.maliSched.toString()
             "gpu_cap" -> cfg.gpuCap
+            "external_thermal" -> cfg.externalThermal.toString()
+            "sustained_gaming" -> cfg.sustainedGaming.toString()
             "app_preload" -> cfg.appPreload.toString()
             "preload_budget" -> cfg.preloadBudget
             "clear_bg" -> cfg.clearBg.toString()
             "ksm" -> cfg.ksm.toString()
+            "gaming_memory" -> cfg.gamingMemory.toString()
+            "gaming_io" -> cfg.gamingIo.toString()
             "app_priority" -> cfg.appPriority.toString()
             "dnd" -> cfg.dnd.toString()
             "fstrim" -> cfg.fstrim.toString()
@@ -371,10 +383,14 @@ object ConfigUtils {
             "sfl" -> cfg.copy(sfl = parseFlexibleBool(valStr))
             "mali_sched" -> cfg.copy(maliSched = parseFlexibleBool(valStr))
             "gpu_cap" -> cfg.copy(gpuCap = valStr)
+            "external_thermal" -> cfg.copy(externalThermal = parseFlexibleBool(valStr))
+            "sustained_gaming" -> cfg.copy(sustainedGaming = parseFlexibleBool(valStr))
             "app_preload" -> cfg.copy(appPreload = parseFlexibleBool(valStr))
             "preload_budget" -> cfg.copy(preloadBudget = valStr)
             "clear_bg" -> cfg.copy(clearBg = parseFlexibleBool(valStr))
             "ksm" -> cfg.copy(ksm = parseFlexibleBool(valStr))
+            "gaming_memory" -> cfg.copy(gamingMemory = parseFlexibleBool(valStr))
+            "gaming_io" -> cfg.copy(gamingIo = parseFlexibleBool(valStr))
             "app_priority" -> cfg.copy(appPriority = parseFlexibleBool(valStr))
             "dnd" -> cfg.copy(dnd = parseFlexibleBool(valStr))
             "fstrim" -> cfg.copy(fstrim = parseFlexibleBool(valStr))

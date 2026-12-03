@@ -128,6 +128,27 @@ pub fn is_manual_mode(ctx: &DaemonContext) -> bool {
 }
 
 // ---------------------------------------------------------------------------
+// apply_per_app_hardware
+// ---------------------------------------------------------------------------
+/// Applies per-game hardware overrides that must run *after* the global
+/// profile (GPU ceiling and FPSGO). The profiler reads its own config for the
+/// global values, so `default` means "re-apply the global ceiling".
+pub fn apply_per_app_hardware(ctx: &DaemonContext) {
+    if !IS_DEFAULT!(ctx.opts_gpu_cap()) {
+        let _ = systemv(&format!(
+            "sys.azenith-profilesettings SetGpuCap {}",
+            ctx.opts_gpu_cap()
+        ));
+    }
+    if !IS_DEFAULT!(ctx.opts_fpsgo()) {
+        let _ = systemv(&format!(
+            "sys.azenith-profilesettings SetFpsgo {}",
+            ctx.opts_fpsgo()
+        ));
+    }
+}
+
+// ---------------------------------------------------------------------------
 // show_sidepanel (mirrors C profiles.c)
 // ---------------------------------------------------------------------------
 /// Broadcasts a dedicated intent so ZenithReceiver can show the sidepanel
@@ -244,6 +265,12 @@ pub fn apply_per_app_overrides(ctx: &mut DaemonContext) {
             GamePreload(pkg_for_thread.to_str().unwrap_or(""));
         });
     }
+
+    // In manual mode no profile is applied, so per-game GPU/FPSGO overrides
+    // must be written here. Auto mode applies them after run_profiler(1).
+    if is_manual_mode(ctx) {
+        apply_per_app_hardware(ctx);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -273,6 +300,10 @@ pub fn restore_per_app_overrides(ctx: &mut DaemonContext) {
 
     restore_saved_renderer(ctx);
 
+    // Clear per-game GPU/FPSGO overrides back to the global values.
+    let _ = systemv("sys.azenith-profilesettings SetGpuCap default");
+    let _ = systemv("sys.azenith-profilesettings SetFpsgo default");
+
     if had_refresh || had_dnd || had_renderer {
         fileops::remove_file_best_effort(DAEMON_STATE_FILE);
     }
@@ -300,6 +331,9 @@ pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
     run_profiler(1, ctx);
     let elapsed = start.elapsed().as_secs_f64();
     log_info!("profile", "profile applied name=performance elapsed={:.4}s", elapsed);
+
+    // Per-game GPU ceiling / FPSGO override must win over the global profile.
+    apply_per_app_hardware(ctx);
 
     save_daemon_state(ctx);
 }
@@ -417,6 +451,8 @@ pub fn load_game_config_for_pkg(pkg: &str, options: &mut GameConfig) -> bool {
     GameConfig::set_field(&mut options.resolution_downscale, "default");
     GameConfig::set_field(&mut options.resolution_fps, "default");
     GameConfig::set_field(&mut options.bypass_charging, "default");
+    GameConfig::set_field(&mut options.gpu_cap, "default");
+    GameConfig::set_field(&mut options.fpsgo, "default");
     false
 }
 
@@ -565,6 +601,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
     let mut resolution_downscale = String::new();
     let mut resolution_fps = String::new();
     let mut bypass_charging = String::new();
+    let mut gpu_cap = String::new();
+    let mut fpsgo = String::new();
 
     for entry in cache_vec.iter() {
         let entry_pkg = entry.field_as_str(&entry.package);
@@ -579,6 +617,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
             resolution_downscale = entry.field_as_str(&entry.resolution_downscale).to_string();
             resolution_fps = entry.field_as_str(&entry.resolution_fps).to_string();
             bypass_charging = entry.field_as_str(&entry.bypass_charging).to_string();
+            gpu_cap = entry.field_as_str(&entry.gpu_cap).to_string();
+            fpsgo = entry.field_as_str(&entry.fpsgo).to_string();
             break;
         }
     }
@@ -593,6 +633,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
         GameConfig::set_field(&mut options.resolution_downscale, &resolution_downscale);
         GameConfig::set_field(&mut options.resolution_fps, &resolution_fps);
         GameConfig::set_field(&mut options.bypass_charging, &bypass_charging);
+        GameConfig::set_field(&mut options.gpu_cap, &gpu_cap);
+        GameConfig::set_field(&mut options.fpsgo, &fpsgo);
     }
 
     if !match_found {

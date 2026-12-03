@@ -1,3 +1,14 @@
+## Stellarium 5.6.5
+### • Changelog
+- Added External Thermal Controller mode: when another module (for example LickingT) owns thermal policy, Stellarium still reads temperatures but never writes thermal zones, EARA, battery-OC, PPM policy, `cpufreq_power_mode`, or GPU power limits
+- Added Sustained Gaming: caps CPU at 90% and GPU at 80% for long UE4 sessions instead of pinning maximum. The static/per-game GPU cap stays the ceiling, and Sustained Gaming can only lower it
+- Added Game Memory Preset: zram-friendly swappiness, a 32 MB free-page reserve, and KSM paused while the game runs; the original values and KSM state are restored when the game exits
+- Added Game I/O Preset: 128 KB read-ahead and queue depth 128 while gaming, restored to the active profile's values afterwards
+- Added per-game GPU cap and per-game FPSGO overrides in both the normal and GameSpace app settings. `Default` follows the global value, and only one component writes each node
+- Added a one-tap Heavy UE4 preset: about 720p, a 45 fps target, 80% GPU cap, FPSGO on, DND and bypass charging
+- Every new sysfs write is opt-in, guarded by node existence, and reversible. ThermalCore also stops writing cooling devices while External Thermal Controller mode is active
+
+
 ## Stellarium 5.6.4
 ### • Changelog
 - Added a MediaTek GPU power cap for the Performance profile (90/80/70/60/50% of the top OPP), using the real `gpufreqv2` OPP index so the Mali-G57 on Helio G99 stays cooler and draws less power

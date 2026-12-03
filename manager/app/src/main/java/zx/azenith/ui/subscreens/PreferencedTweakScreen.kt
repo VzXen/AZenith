@@ -94,13 +94,17 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.gpu_cap" to 2,
     "prefs.gpu_mali" to 2,
     "prefs.ged_aniso" to 2,
+    "prefs.sustained_gaming" to 2,
     "prefs.jit" to 2,
     "prefs.ksm" to 2,
+    "prefs.gaming_memory" to 2,
+    "prefs.gaming_io" to 2,
     "prefs.logd" to 2,
     "prefs.sched_tunes" to 2,
     "prefs.section" to 1,
     "prefs.sfl" to 2,
     "prefs.thermals" to 2,
+    "prefs.external_thermal" to 2,
     "prefs.trace" to 2,
     "prefs.walt_tunes" to 2,)
 
@@ -137,8 +141,12 @@ fun PreferenceTweakScreen(navController: NavController) {
     var jitstate by remember { mutableStateOf<Boolean?>(null) }
     var malischedstate by remember { mutableStateOf<Boolean?>(null) }
     var gpuCap by remember { mutableStateOf<String?>(null) }
+    var externalThermal by remember { mutableStateOf<Boolean?>(null) }
+    var sustainedGaming by remember { mutableStateOf<Boolean?>(null) }
     var gedAnisoState by remember { mutableStateOf<Boolean?>(null) }
     var ksmState by remember { mutableStateOf<Boolean?>(null) }
+    var gamingMemory by remember { mutableStateOf<Boolean?>(null) }
+    var gamingIo by remember { mutableStateOf<Boolean?>(null) }
     var waltTunes by remember { mutableStateOf<Boolean?>(null) }
     var DTraces by remember { mutableStateOf<Boolean?>(null) }
     var dlogcat by remember { mutableStateOf<Boolean?>(null) }
@@ -155,8 +163,12 @@ fun PreferenceTweakScreen(navController: NavController) {
         jitstate = cfg.justintime
         malischedstate = cfg.maliSched
         gpuCap = cfg.gpuCap
+        externalThermal = cfg.externalThermal
+        sustainedGaming = cfg.sustainedGaming
         gedAnisoState = cfg.gedAniso
         ksmState = cfg.ksm
+        gamingMemory = cfg.gamingMemory
+        gamingIo = cfg.gamingIo
         waltTunes = cfg.walttunes
         DTraces = cfg.disableTrace
         dlogcat = cfg.killLogd
@@ -414,6 +426,25 @@ fun PreferenceTweakScreen(navController: NavController) {
                             }
                             add {
                                 Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
+                                    JumpRow(activeId = jumpPulse, entryId = "prefs.sustained_gaming") {
+                                        ExpressiveSwitchItem(
+                                            icon = Icons.Rounded.Thermostat,
+                                            title = stringResource(R.string.sustained_gaming),
+                                            summary = if (isMediaTek) stringResource(R.string.sustained_gaming_desc) else stringResource(R.string.str_unavailable_mediatek),
+                                            checked = sustainedGaming == true,
+                                            enabled = isMediaTek,
+                                            onCheckedChange = { isChecked ->
+                                                sustainedGaming = isChecked
+                                                ConfigUtils.setBool("sustained_gaming", isChecked)
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetSustainedGaming ${if (isChecked) "1" else "0"}").submit()
+                                            },
+                                            focusKey = "prefs.sustained_gaming"
+                                        )
+                                    }
+                                }
+                            }
+                            add {
+                                Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
                                     JumpRow(activeId = jumpPulse, entryId = "prefs.ged_aniso") {
                                         ExpressiveSwitchItem(
                                             icon = Icons.Rounded.Image,
@@ -448,6 +479,38 @@ fun PreferenceTweakScreen(navController: NavController) {
                                 }
                             }
                             add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.gaming_memory") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Memory,
+                                        title = stringResource(R.string.gaming_memory),
+                                        summary = stringResource(R.string.gaming_memory_desc),
+                                        checked = gamingMemory == true,
+                                        onCheckedChange = { isChecked ->
+                                            gamingMemory = isChecked
+                                            ConfigUtils.setBool("gaming_memory", isChecked)
+                                            Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetGamingMemory ${if (isChecked) "1" else "0"}").submit()
+                                        },
+                                        focusKey = "prefs.gaming_memory"
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.gaming_io") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Storage,
+                                        title = stringResource(R.string.gaming_io),
+                                        summary = stringResource(R.string.gaming_io_desc),
+                                        checked = gamingIo == true,
+                                        onCheckedChange = { isChecked ->
+                                            gamingIo = isChecked
+                                            ConfigUtils.setBool("gaming_io", isChecked)
+                                            Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetGamingIo ${if (isChecked) "1" else "0"}").submit()
+                                        },
+                                        focusKey = "prefs.gaming_io"
+                                    )
+                                }
+                            }
+                            add {
                                 JumpRow(activeId = jumpPulse, entryId = "prefs.thermals") {
                                     ExpressiveSwitchItem(
                                         icon = Icons.Rounded.Thermostat,
@@ -461,6 +524,21 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                 RebootManager.checkAgainstBaseline("pref_DThermal", isChecked)
                                             }
                                         }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.external_thermal") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Thermostat,
+                                        title = stringResource(R.string.external_thermal),
+                                        summary = stringResource(R.string.external_thermal_desc),
+                                        checked = externalThermal == true,
+                                        onCheckedChange = { isChecked ->
+                                            externalThermal = isChecked
+                                            ConfigUtils.setBool("external_thermal", isChecked)
+                                        },
+                                        focusKey = "prefs.external_thermal"
                                     )
                                 }
                             }

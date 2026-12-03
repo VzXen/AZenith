@@ -79,6 +79,13 @@ pub struct AZenithConfig {
     /// MediaTek GPU clock ceiling for the Performance profile: "Disabled"
     /// or a percentage string such as "80".
     pub gpu_cap: String,
+    /// Another module (for example LickingT) owns the thermal nodes. When
+    /// true, Stellarium never writes thermal-zone, EARA, battery-OC or GPU
+    /// power-limit nodes; it only reads temperatures.
+    pub external_thermal: bool,
+    /// Cap CPU/GPU clocks for a sustainable game session instead of pinning
+    /// every core and the GPU at their maximum.
+    pub sustained_gaming: bool,
 
     // Features
     pub app_preload: bool,
@@ -86,6 +93,10 @@ pub struct AZenithConfig {
     pub clear_bg: bool,
     /// Kernel Samepage Merging (memory page deduplication).
     pub ksm: bool,
+    /// Game memory preset: zram-friendly swappiness and a free-page reserve.
+    pub gaming_memory: bool,
+    /// Game I/O preset: larger read-ahead and queue depth for asset streaming.
+    pub gaming_io: bool,
     pub app_priority: bool,
     pub dnd: bool,
     pub fstrim: bool,
@@ -162,12 +173,16 @@ impl Default for AZenithConfig {
             sfl: false,
             mali_sched: false,
             gpu_cap: "Disabled".to_string(),
+            external_thermal: false,
+            sustained_gaming: false,
 
             // Features
             app_preload: false,
             preload_budget: "500M".to_string(),
             clear_bg: false,
             ksm: false,
+            gaming_memory: false,
+            gaming_io: false,
             app_priority: true,
             dnd: false,
             fstrim: false,
@@ -237,10 +252,14 @@ impl AZenithConfig {
             "sfl" => Ok(self.sfl.to_string()),
             "mali_sched" => Ok(self.mali_sched.to_string()),
             "gpu_cap" => Ok(self.gpu_cap.clone()),
+            "external_thermal" => Ok(self.external_thermal.to_string()),
+            "sustained_gaming" => Ok(self.sustained_gaming.to_string()),
             "app_preload" => Ok(self.app_preload.to_string()),
             "preload_budget" => Ok(self.preload_budget.clone()),
             "clear_bg" => Ok(self.clear_bg.to_string()),
             "ksm" => Ok(self.ksm.to_string()),
+            "gaming_memory" => Ok(self.gaming_memory.to_string()),
+            "gaming_io" => Ok(self.gaming_io.to_string()),
             "app_priority" => Ok(self.app_priority.to_string()),
             "dnd" => Ok(self.dnd.to_string()),
             "fstrim" => Ok(self.fstrim.to_string()),
@@ -313,10 +332,14 @@ impl AZenithConfig {
             "sfl" => self.sfl = parse_b(key, val)?,
             "mali_sched" => self.mali_sched = parse_b(key, val)?,
             "gpu_cap" => self.gpu_cap = val.to_string(),
+            "external_thermal" => self.external_thermal = parse_b(key, val)?,
+            "sustained_gaming" => self.sustained_gaming = parse_b(key, val)?,
             "app_preload" => self.app_preload = parse_b(key, val)?,
             "preload_budget" => self.preload_budget = val.to_string(),
             "clear_bg" => self.clear_bg = parse_b(key, val)?,
             "ksm" => self.ksm = parse_b(key, val)?,
+            "gaming_memory" => self.gaming_memory = parse_b(key, val)?,
+            "gaming_io" => self.gaming_io = parse_b(key, val)?,
             "app_priority" => self.app_priority = parse_b(key, val)?,
             "dnd" => self.dnd = parse_b(key, val)?,
             "fstrim" => self.fstrim = parse_b(key, val)?,
@@ -495,6 +518,20 @@ impl AZenithConfig {
                 self.gpu_cap = val.to_string();
                 true
             }
+            "persist.sys.azenithconf.externalthermal" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.external_thermal = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.sustainedgaming" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.sustained_gaming = b;
+                    return true;
+                }
+                false
+            }
             "persist.sys.azenithconf.APreload" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.app_preload = b;
@@ -516,6 +553,20 @@ impl AZenithConfig {
             "persist.sys.azenithconf.ksm" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.ksm = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.gamingmemory" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.gaming_memory = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.gamingio" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.gaming_io = b;
                     return true;
                 }
                 false
@@ -995,28 +1046,52 @@ mod tests {
         cfg.set_key("gpu_cap", "80").unwrap();
         cfg.set_key("ksm", "true").unwrap();
         cfg.set_key("ged_aniso", "1").unwrap();
+        cfg.set_key("external_thermal", "true").unwrap();
+        cfg.set_key("sustained_gaming", "1").unwrap();
+        cfg.set_key("gaming_memory", "on").unwrap();
+        cfg.set_key("gaming_io", "yes").unwrap();
         assert_eq!(cfg.get_key("gpu_cap").unwrap(), "80");
         assert_eq!(cfg.get_key("ksm").unwrap(), "true");
         assert_eq!(cfg.get_key("ged_aniso").unwrap(), "true");
+        assert_eq!(cfg.get_key("external_thermal").unwrap(), "true");
+        assert_eq!(cfg.get_key("sustained_gaming").unwrap(), "true");
+        assert_eq!(cfg.get_key("gaming_memory").unwrap(), "true");
+        assert_eq!(cfg.get_key("gaming_io").unwrap(), "true");
 
         let json = serde_json::to_string(&cfg).unwrap();
         let parsed: AZenithConfig = serde_json::from_str(&json).unwrap();
         assert_eq!(parsed.gpu_cap, "80");
         assert!(parsed.ksm);
         assert!(parsed.ged_aniso);
+        assert!(parsed.external_thermal);
+        assert!(parsed.sustained_gaming);
+        assert!(parsed.gaming_memory);
+        assert!(parsed.gaming_io);
 
         let mut prop_cfg = AZenithConfig::default();
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gpucap", "70"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.ksm", "1"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gedaniso", "on"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.externalthermal", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.sustainedgaming", "on"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gamingmemory", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gamingio", "1"));
         assert_eq!(prop_cfg.gpu_cap, "70");
         assert!(prop_cfg.ksm);
         assert!(prop_cfg.ged_aniso);
+        assert!(prop_cfg.external_thermal);
+        assert!(prop_cfg.sustained_gaming);
+        assert!(prop_cfg.gaming_memory);
+        assert!(prop_cfg.gaming_io);
 
         // Older configs that predate these keys keep safe defaults.
         let legacy: AZenithConfig = serde_json::from_str(r#"{"fpsged": true}"#).unwrap();
         assert_eq!(legacy.gpu_cap, "Disabled");
         assert!(!legacy.ksm);
         assert!(!legacy.ged_aniso);
+        assert!(!legacy.external_thermal);
+        assert!(!legacy.sustained_gaming);
+        assert!(!legacy.gaming_memory);
+        assert!(!legacy.gaming_io);
     }
 }

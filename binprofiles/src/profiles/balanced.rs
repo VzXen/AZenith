@@ -80,6 +80,9 @@ pub fn balanced_profile() {
     // 8. Chipset-specific tweaks
     apply_chipset(ChipsetProfile::Balanced);
 
+    // Restore the default VM memory policy when a game session ends.
+    crate::utility::set_gaming_memory("0");
+
     // 9. Done
     log_info("profiles", "balanced profile applied");
 }

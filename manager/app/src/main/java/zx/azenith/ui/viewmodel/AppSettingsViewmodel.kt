@@ -114,8 +114,32 @@ class AppSettingsViewModel : ViewModel() {
             )
             "resolution_fps" -> currentAppConfig.copy(resolution_fps = value)
             "bypass_charging" -> currentAppConfig.copy(bypass_charging = value)
+            "gpu_cap" -> currentAppConfig.copy(gpu_cap = value)
+            "fpsgo" -> currentAppConfig.copy(fpsgo = value)
             else -> currentAppConfig
         }
+        val newMap = fullConfig.toMutableMap()
+        newMap[packageName] = updated
+        saveAndRefresh(newMap)
+    }
+
+    /**
+     * One-tap heavy UE4 preset: 720p-class resolution, 45 fps target, 80% GPU
+     * ceiling, FPSGO on, DND and bypass charging. The user can still tweak any
+     * individual row afterwards; this only writes a starting configuration.
+     */
+    fun applyHeavyUe4Preset(packageName: String, downscale: String, fps: String) {
+        val current = fullConfig[packageName] ?: AppConfig()
+        val updated = current.copy(
+            perf_lite_mode = "false",
+            app_priority = "true",
+            dnd_on_gaming = "true",
+            bypass_charging = "true",
+            resolution_downscale = downscale,
+            resolution_fps = fps,
+            gpu_cap = "80",
+            fpsgo = "true"
+        )
         val newMap = fullConfig.toMutableMap()
         newMap[packageName] = updated
         saveAndRefresh(newMap)

@@ -87,6 +87,17 @@ pub fn performance_profile() {
         apply_chipset(ChipsetProfile::Performance);
     }
 
+    // 8.5 Optional game memory/IO presets. These run after the shared block
+    // I/O tweak so the preset can raise read-ahead without editing the const.
+    if cfg().gaming_memory {
+        crate::utility::set_gaming_memory("1");
+    } else {
+        crate::utility::set_gaming_memory("0");
+    }
+    if cfg().gaming_io {
+        crate::utility::set_gaming_io("1");
+    }
+
     // 9. Drop caches last, once every other node has been written
     apply_drop_caches(TWEAKS.drop_caches);
 

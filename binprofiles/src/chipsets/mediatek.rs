@@ -67,6 +67,11 @@ fn apply_dram_freq(pin_max: bool) {
 
 /// `1` = limits enforced (balanced/eco), `0` = limits lifted (performance).
 fn apply_ppm_policy_status(limit: &str) {
+    // An external thermal controller (e.g. LickingT) owns PPM policy state.
+    // Writing it here would fight that module, so leave it untouched.
+    if cfg().external_thermal {
+        return;
+    }
     unhide_val("/proc/ppm/policy_status");
     if !Path::new("/proc/ppm/policy_status").exists() {
         return;
@@ -207,7 +212,20 @@ fn gpu_cap_percent() -> Option<u64> {
         .trim_end_matches('%')
         .parse::<u64>()
         .ok()?;
-    (50..=100).contains(&pct).then_some(pct)
+    effective_gpu_cap((50..=100).contains(&pct).then_some(pct))
+}
+
+/// Apply the sustained-gaming floor on top of a requested ceiling.
+///
+/// The static/per-game cap is a ceiling; sustained gaming may only lower it.
+/// 80% GPU is enough to keep Mali-G57 MC2 from cooking itself over long UE4
+/// sessions while still leaving headroom for frame-time spikes.
+fn effective_gpu_cap(base: Option<u64>) -> Option<u64> {
+    if cfg().sustained_gaming {
+        Some(base.unwrap_or(100).min(80))
+    } else {
+        base
+    }
 }
 
 /// Highest OPP at or below `pct`% of the top frequency, using the real OPP
@@ -265,12 +283,39 @@ fn apply_gpu_opp_limit(max_freq: Option<u64>, fix_index: &str, cap_pct: Option<u
 
 /// `1` = ignore limits (performance), `0` = respect limits (balanced/eco).
 fn apply_gpu_power_limited(value: &str) {
+    // LickingT and similar modules own this node while external thermal control
+    // is enabled. Two writers here is exactly what causes thermal oscillation.
+    if cfg().external_thermal {
+        return;
+    }
     if !Path::new("/proc/gpufreq/gpufreq_power_limited").exists() {
         return;
     }
 
     for knob in GPU_POWER_LIMITED_KNOBS {
         write_lock(&format!("{} {}", knob, value), "/proc/gpufreq/gpufreq_power_limited");
+    }
+}
+
+/// Thermal-zone / EARA / battery-OC writes are skipped entirely when another
+/// module owns thermal policy. This is the single-writer guard for 5.6.5.
+fn write_thermal(value: &str, path: &str) {
+    if !cfg().external_thermal {
+        write_lock(value, path);
+    }
+}
+
+fn write_thermal_unlock(value: &str, path: &str) {
+    if !cfg().external_thermal {
+        write_unlock(value, path);
+    }
+}
+
+/// `cpufreq_power_mode` is written by external thermal modules (LickingT sets it
+/// to 0 in game mode). Keep the single-writer rule here too.
+fn write_power_mode(value: &str) {
+    if !cfg().external_thermal {
+        write_lock(value, "/proc/cpufreq/cpufreq_power_mode");
     }
 }
 
@@ -315,20 +360,20 @@ pub fn mediatek_balance() {
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
-    write_lock("1", "/proc/cpufreq/cpufreq_power_mode");
+    write_power_mode("1");
     apply_gpu_opp_limit(Some(0), "-1", None);
     write_lock("1", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("0");
     
-    write_lock("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
-    write_lock("1", "/sys/kernel/eara_thermal/enable");
+    write_thermal("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
+    write_thermal("1", "/sys/kernel/eara_thermal/enable");
     write_unlock("1", "/sys/kernel/fpsgo/fbt/thrm_enable");
     write_unlock("65", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
     write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
     write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu");
     for path in glob::glob("/sys/class/thermal/thermal_zone*/mode").into_iter().flatten().flatten() {
         if let Some(p_str) = path.to_str() {
-            write_unlock("enabled", p_str);
+            write_thermal_unlock("enabled", p_str);
         }
     }
     write_lock("1", "/sys/module/mtk_core_ctl/parameters/policy_enable");
@@ -362,13 +407,13 @@ pub fn mediatek_performance() {
     write_lock("0", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("1", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("1", "/proc/cpufreq/cpufreq_cci_mode");
-    write_lock("3", "/proc/cpufreq/cpufreq_power_mode");
+    write_power_mode("3");
     apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
     
-    write_lock("stop 1", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
-    write_lock("0", "/sys/kernel/eara_thermal/enable");
+    write_thermal("stop 1", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
+    write_thermal("0", "/sys/kernel/eara_thermal/enable");
     write_lock("0", "/sys/kernel/fpsgo/fbt/thrm_enable");
     write_lock("300000", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
     write_lock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
@@ -379,7 +424,7 @@ pub fn mediatek_performance() {
     write_lock("0", "/sys/kernel/ged/hal/fastdvfs_mode");
     for path in glob::glob("/sys/class/thermal/thermal_zone*/mode").into_iter().flatten().flatten() {
         if let Some(p_str) = path.to_str() {
-            write_unlock("disabled", p_str);
+            write_thermal_unlock("disabled", p_str);
         }
     }
     write_lock("1", "/proc/perfmgr/syslimiter/syslimiter_force_disable");
@@ -397,9 +442,13 @@ pub fn mediatek_performance() {
 
     // Re-apply and lock PPM hard_userlimit + cpufreq scaling_min/max after
     // PPM_POLICY_THERMAL/FORCE_LIMIT/USER_LIMIT are disabled so all clusters
-    // stay pinned at cpuinfo_max_freq.
+    // stay pinned at cpuinfo_max_freq. Sustained gaming then lowers the
+    // ceiling to ~90% instead of pinning every core at the absolute max.
     setgamefreqppm();
     setgov("performance");
+    if cfg().sustained_gaming {
+        apply_sustained_cpu_cap(90);
+    }
 }
 
 pub fn mediatek_powersave() {
@@ -408,20 +457,20 @@ pub fn mediatek_powersave() {
     write_lock("1", "/sys/module/sspm_v3/holders/ged/parameters/is_GED_KPI_enabled");
     write_lock("0", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("0", "/proc/cpufreq/cpufreq_cci_mode");
-    write_lock("1", "/proc/cpufreq/cpufreq_power_mode");
+    write_power_mode("1");
     apply_gpu_opp_limit(Some(0), "-1", None);
     write_lock("1", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("0");
     
-    write_lock("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
-    write_lock("1", "/sys/kernel/eara_thermal/enable");
+    write_thermal("stop 0", "/proc/mtk_batoc_throttling/battery_oc_protect_stop");
+    write_thermal("1", "/sys/kernel/eara_thermal/enable");
     write_unlock("1", "/sys/kernel/fpsgo/fbt/thrm_enable");
     write_unlock("65", "/sys/kernel/fpsgo/fbt/thrm_temp_th");
     write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu");
     write_unlock("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu");
     for path in glob::glob("/sys/class/thermal/thermal_zone*/mode").into_iter().flatten().flatten() {
         if let Some(p_str) = path.to_str() {
-            write_unlock("enabled", p_str);
+            write_thermal_unlock("enabled", p_str);
         }
     }
     write_lock("1", "/sys/module/mtk_core_ctl/parameters/policy_enable");
@@ -447,13 +496,35 @@ pub fn mediatek_apply_gpu_cap(value: &str) {
     if get_curprofile() != "1" {
         return;
     }
-    let cap = value
-        .trim()
+    let raw = value.trim();
+    if raw.eq_ignore_ascii_case("default") {
+        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+        return;
+    }
+    let cap = raw
         .trim_end_matches('%')
         .parse::<u64>()
         .ok()
         .filter(|pct| (50..=100).contains(pct));
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", cap);
+    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", effective_gpu_cap(cap));
+}
+
+/// Apply the Sustained Gaming toggle immediately when the Performance profile
+/// is active. In other profiles the change takes effect on the next game.
+pub fn mediatek_apply_sustained(value: &str) {
+    if get_curprofile() != "1" {
+        return;
+    }
+    let enable = matches!(
+        value.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    );
+    if enable {
+        crate::utils::freq::apply_sustained_cpu_cap(90);
+    } else {
+        setgamefreqppm();
+    }
+    mediatek_apply_gpu_cap("default");
 }
 
 #[cfg(test)]

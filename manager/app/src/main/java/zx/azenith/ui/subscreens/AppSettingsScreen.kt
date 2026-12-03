@@ -450,6 +450,80 @@ fun AppSettingsScreen(
                                 }
                             }
                         )
+
+                        SectionHeader(stringResource(R.string.section_gpu_gaming))
+                        ExpressiveList(
+                            modifier = Modifier.padding(horizontal = panePadding),
+                            content = buildList {
+                                add {
+                                    val presetDownscale = rawDownscaleSteps
+                                        .filter { it != "default" && it.toFloatOrNull() != null }
+                                        .minByOrNull { kotlin.math.abs(it.toFloat() - 0.65f) }
+                                        ?: "default"
+                                    val presetFps = when {
+                                        rawFpsSteps.contains("45") -> "45"
+                                        rawFpsSteps.contains("30") -> "30"
+                                        else -> rawFpsSteps.firstOrNull() ?: "30"
+                                    }
+                                    ExpressiveListItem(
+                                        onClick = {
+                                            packageName?.let { pkg ->
+                                                viewModel.applyHeavyUe4Preset(pkg, presetDownscale, presetFps)
+                                                Toast.makeText(
+                                                    context,
+                                                    context.getString(R.string.heavy_ue4_preset_applied),
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        },
+                                        headlineContent = { Text(stringResource(R.string.heavy_ue4_preset)) },
+                                        supportingContent = { Text(stringResource(R.string.heavy_ue4_preset_desc)) },
+                                        leadingContent = { LeadingIcon(icon = Icons.Rounded.RocketLaunch) },
+                                        focusKey = "appsettings:heavy_ue4_preset"
+                                    )
+                                }
+                                add {
+                                    val appGpuCapValues = listOf("default", "100", "90", "80", "70", "60", "50")
+                                    val appGpuCapLabels = listOf(
+                                        stringResource(R.string.default_label),
+                                        "100%", "90%", "80%", "70%", "60%", "50%"
+                                    )
+                                    ExpressiveDropdownItem(
+                                        icon = Icons.Rounded.Memory,
+                                        title = stringResource(R.string.app_gpu_cap),
+                                        summary = stringResource(R.string.app_gpu_cap_desc),
+                                        items = appGpuCapLabels,
+                                        selectedIndex = appGpuCapValues
+                                            .indexOf(displayConfig.gpu_cap)
+                                            .coerceAtLeast(0),
+                                        onItemSelected = { index ->
+                                            packageName?.let { pkg ->
+                                                viewModel.updateSetting(
+                                                    pkg,
+                                                    "gpu_cap",
+                                                    appGpuCapValues.getOrElse(index) { "default" }
+                                                )
+                                            }
+                                        },
+                                        focusKey = "appsettings:gpu_cap"
+                                    )
+                                }
+                                add {
+                                    ExpressiveDropdownItem(
+                                        icon = Icons.Rounded.Speed,
+                                        title = stringResource(R.string.app_fpsgo),
+                                        summary = stringResource(R.string.app_fpsgo_desc),
+                                        items = booleanModes,
+                                        selectedIndex = getBoolIndex(displayConfig.fpsgo),
+                                        onItemSelected = { index ->
+                                            val value = listOf("default", "true", "false")[index]
+                                            packageName?.let { viewModel.updateSetting(it, "fpsgo", value) }
+                                        },
+                                        focusKey = "appsettings:fpsgo"
+                                    )
+                                }
+                            }
+                        )
                     }
                 }
             }

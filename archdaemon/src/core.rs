@@ -156,6 +156,8 @@ pub struct GameConfig {
     pub resolution_downscale: [u8; 8],
     pub resolution_fps: [u8; 8],
     pub bypass_charging: [u8; 16],
+    pub gpu_cap: [u8; 8],
+    pub fpsgo: [u8; 16],
 }
 
 impl Default for GameConfig {
@@ -171,6 +173,8 @@ impl Default for GameConfig {
             resolution_downscale: [0; 8],
             resolution_fps: [0; 8],
             bypass_charging: [0; 16],
+            gpu_cap: [0; 8],
+            fpsgo: [0; 16],
         }
     }
 }
@@ -465,6 +469,12 @@ impl DaemonContext {
     }
     pub fn opts_bypass_charging(&self) -> &str {
         self.opts.field_as_str(&self.opts.bypass_charging)
+    }
+    pub fn opts_gpu_cap(&self) -> &str {
+        self.opts.field_as_str(&self.opts.gpu_cap)
+    }
+    pub fn opts_fpsgo(&self) -> &str {
+        self.opts.field_as_str(&self.opts.fpsgo)
     }
 
     pub fn set_opts_field(&mut self, field: &mut [u8], value: &str) {

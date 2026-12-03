@@ -15,7 +15,7 @@
 //! Utility commands merged from `binutils` (`sys.azenith-utilityconf`).
 
 use crate::utils::logging::{log_debug, log_error, log_info, log_warn};
-use crate::utils::{MY_PATH, cfg, chmod, resetprop, setprop, systemv, write_unlock};
+use crate::utils::{MY_PATH, cfg, chmod, get_curprofile, resetprop, setprop, systemv, write_unlock};
 use glob::glob;
 use std::fs;
 use std::path::Path;
@@ -321,4 +321,124 @@ pub fn set_ged_aniso(mode: &str) {
     let value = if enable { "1" } else { "0" };
     write_unlock(&format!("-1 anisotropic_disable {value}"), node);
     log_info("ged_aniso", if enable { "enabled" } else { "disabled" });
+}
+
+/// Per-game / global FPSGO override.
+///
+/// `default` restores the value implied by `use_fpsgo`, `on` lets FPSGO run in
+/// its free/auto mode, `off` forces it off. The numeric values match the
+/// profile code: `2` = free (FPSGO active), `0` = disabled. The node is only
+/// present on MediaTek kernels that ship FPSGO.
+pub fn set_fpsgo(mode: &str) {
+    let node = "/sys/kernel/fpsgo/common/force_onoff";
+    if !Path::new(node).exists() {
+        log_debug("fpsgo", "FPSGO force_onoff node is not available");
+        return;
+    }
+
+    let value = match mode.trim().to_ascii_lowercase().as_str() {
+        "1" | "true" | "yes" | "on" => "2",
+        "0" | "false" | "no" | "off" => "0",
+        _ => {
+            if cfg().use_fpsgo {
+                "2"
+            } else {
+                "0"
+            }
+        }
+    };
+    write_unlock(value, node);
+    log_info("fpsgo", &format!("force_onoff={value}"));
+}
+
+const GAMING_MEMORY_STATE: &str = "/data/adb/.config/AZenith/gaming_memory.state";
+
+/// Game memory preset: zram-friendly swappiness, a free-page reserve, and KSM
+/// paused for the duration of the game. Original values are saved once and
+/// restored when the preset is disabled.
+pub fn set_gaming_memory(mode: &str) {
+    let swappiness = "/proc/sys/vm/swappiness";
+    let extra_free = "/proc/sys/vm/extra_free_kbytes";
+    let enable = matches!(mode.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on");
+
+    if enable {
+        // Only actuate while the Performance profile is active. Toggling the
+        // switch outside a game persists the setting; the next game applies it.
+        if get_curprofile() != "1" {
+            log_debug("gaming_memory", "preset deferred until the Performance profile is active");
+            return;
+        }
+        if !Path::new(GAMING_MEMORY_STATE).exists() {
+            let sw = fs::read_to_string(swappiness).unwrap_or_default().trim().to_string();
+            let ef = fs::read_to_string(extra_free).unwrap_or_default().trim().to_string();
+            if let Some(parent) = Path::new(GAMING_MEMORY_STATE).parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::write(
+                GAMING_MEMORY_STATE,
+                format!("{}\n{}\n", if sw.is_empty() { "100" } else { &sw }, if ef.is_empty() { "0" } else { &ef }),
+            );
+        }
+
+        // Android runs ZRAM; a higher swappiness lets cold pages leave RAM
+        // instead of forcing the kernel to reclaim game text. Without ZRAM,
+        // keep the stock-ish 60 to avoid thrashing eMMC.
+        let target_swappiness = if Path::new("/sys/block/zram0").exists() { "100" } else { "60" };
+        write_unlock(target_swappiness, swappiness);
+        write_unlock("32768", extra_free);
+
+        // KSM costs CPU while a game is running; pause it and restore later.
+        if Path::new("/sys/kernel/mm/ksm/run").exists() {
+            write_unlock("0", "/sys/kernel/mm/ksm/run");
+        }
+        log_info("gaming_memory", "game memory preset enabled");
+    } else {
+        if let Ok(raw) = fs::read_to_string(GAMING_MEMORY_STATE) {
+            let mut lines = raw.lines();
+            let sw = lines.next().unwrap_or("100").trim();
+            let ef = lines.next().unwrap_or("0").trim();
+            write_unlock(if sw.is_empty() { "100" } else { sw }, swappiness);
+            write_unlock(if ef.is_empty() { "0" } else { ef }, extra_free);
+            let _ = fs::remove_file(GAMING_MEMORY_STATE);
+        }
+        if cfg().ksm {
+            set_ksm("1");
+        }
+        log_info("gaming_memory", "game memory preset disabled");
+    }
+}
+
+/// Game I/O preset: larger read-ahead and queue depth for UFS/eMMC so UE4
+/// texture streaming spends less time waiting on the block layer.
+pub fn set_gaming_io(mode: &str) {
+    let enable = matches!(mode.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on");
+    // Only actuate while the Performance profile is active. Toggling the switch
+    // outside a game persists the setting; the next game applies it.
+    if enable && get_curprofile() != "1" {
+        log_debug("gaming_io", "preset deferred until the Performance profile is active");
+        return;
+    }
+    // Restore the value the active profile would have written instead of a
+    // single hard-coded default, so toggling the preset off outside a game does
+    // not leave the balanced profile with performance read-ahead values.
+    let (read_ahead, nr_requests) = if enable {
+        ("128", "128")
+    } else if get_curprofile() == "1" {
+        ("32", "32")
+    } else {
+        ("128", "64")
+    };
+
+    if let Ok(paths) = glob("/sys/block/*") {
+        for path in paths.flatten() {
+            let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
+            if name == "mmcblk0" || name == "mmcblk1" || name.starts_with("sd") {
+                if let Some(p) = path.to_str() {
+                    write_unlock(read_ahead, &format!("{}/queue/read_ahead_kb", p));
+                    write_unlock(nr_requests, &format!("{}/queue/nr_requests", p));
+                }
+            }
+        }
+    }
+    log_info("gaming_io", if enable { "game I/O preset enabled" } else { "game I/O preset disabled" });
 }

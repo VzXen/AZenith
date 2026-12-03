@@ -13,7 +13,7 @@ use crate::learning::ThermalAI;
 use crate::policy_manager::PolicyManager;
 use crate::prediction::PredictiveModel;
 use crate::thermal_zones::ThermalFusion;
-use crate::utils::{ get_system_property, TemperatureFilter, get_thermal_path, get_data_path };
+use crate::utils::{ get_system_property, TemperatureFilter, get_thermal_path, get_data_path, external_thermal_enabled };
 use crate::cpu::CpuMonitor;
 use crate::context::{ ExternalContext, ScreenState };
 use crate::effectiveness::EffectivenessTracker;
@@ -50,6 +50,8 @@ pub struct ThermalMonitor {
     last_save_time: u64,
 
     current_intensity: f32,
+    /// Tracks the external-thermal mode so we log the transition only once.
+    external_thermal: bool,
 
     external_context: ExternalContext,
     effectiveness_tracker: EffectivenessTracker,
@@ -160,6 +162,7 @@ impl ThermalMonitor {
             events_since_last_save: 0,
             last_save_time: now,
             current_intensity: 0.0,
+            external_thermal: false,
             external_context,
             effectiveness_tracker: EffectivenessTracker::new(),
             policy_manager,
@@ -204,6 +207,23 @@ impl ThermalMonitor {
     }
 
     fn apply_intensity(&mut self, intensity: f32, temp: i32, cpu_load: f32) {
+        if external_thermal_enabled() {
+            if !self.external_thermal {
+                self.external_thermal = true;
+                self.logger.info(
+                    "External thermal controller active - cooling-device writes disabled"
+                );
+            }
+            // Keep tracking the requested intensity for logs/learning, but do
+            // not touch any cooling device.
+            self.current_intensity = intensity;
+            return;
+        }
+        if self.external_thermal {
+            self.external_thermal = false;
+            self.logger.info("External thermal controller released - actuator writes resumed");
+        }
+
         if intensity > 0.1 && self.current_intensity <= 0.1 {
             self.effectiveness_tracker.start_mitigation(intensity, temp, cpu_load);
         } else if intensity <= 0.1 && self.current_intensity > 0.1 {

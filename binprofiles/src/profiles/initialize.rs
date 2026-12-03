@@ -60,11 +60,14 @@ pub fn initialize() {
     init_maligpu_governor();
     init_renderer();
     
-    // Thermal governor
-    if let Ok(paths) = glob::glob("/sys/class/thermal/thermal_zone*") {
-        for path in paths.flatten() {
-            if let Some(p_str) = path.to_str() {
-                write_lock("step_wise", &format!("{}/policy", p_str));
+    // Thermal governor. Skipped when an external module owns thermal policy;
+    // writing `policy` here would race that module at every boot.
+    if !cfg().external_thermal {
+        if let Ok(paths) = glob::glob("/sys/class/thermal/thermal_zone*") {
+            for path in paths.flatten() {
+                if let Some(p_str) = path.to_str() {
+                    write_lock("step_wise", &format!("{}/policy", p_str));
+                }
             }
         }
     }

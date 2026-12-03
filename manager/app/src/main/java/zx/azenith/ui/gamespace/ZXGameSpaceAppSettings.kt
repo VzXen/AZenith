@@ -23,6 +23,7 @@ import android.content.Intent
 import zx.azenith.ui.theme.ColorMode
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -78,6 +79,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -847,7 +849,14 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                 val dndMenu = rememberZXDropDownState()
                                 val refreshMenu = rememberZXDropDownState()
                                 val rendererMenu = rememberZXDropDownState()
+                                val gpuCapMenu = rememberZXDropDownState()
+                                val fpsgoMenu = rememberZXDropDownState()
                                 val boolValues = listOf("default", "true", "false")
+                                val appGpuCapValues = listOf("default", "100", "90", "80", "70", "60", "50")
+                                val appGpuCapLabels = listOf(
+                                    context.getString(R.string.default_label),
+                                    "100%", "90%", "80%", "70%", "60%", "50%"
+                                )
 
                                 val rightScrollState = rememberScrollState()
                                 RegisterGamepadActions(
@@ -1104,6 +1113,79 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                 }
                                             )
                                         }
+
+                                        Text(
+                                            text = stringResource(R.string.section_gpu_gaming).uppercase(),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                letterSpacing = 1.2.sp
+                                            ),
+                                            color = scheme.primary,
+                                            modifier = Modifier.padding(top = 4.dp)
+                                        )
+                                        ExpressiveList(
+                                            content = buildList {
+                                                add {
+                                                    val presetDownscale = rawDownscaleSteps
+                                                        .filter { it != "default" && it.toFloatOrNull() != null }
+                                                        .minByOrNull { kotlin.math.abs(it.toFloat() - 0.65f) }
+                                                        ?: "default"
+                                                    val presetFps = when {
+                                                        rawFpsSteps.contains("45") -> "45"
+                                                        rawFpsSteps.contains("30") -> "30"
+                                                        else -> rawFpsSteps.firstOrNull() ?: "30"
+                                                    }
+                                                    ExpressiveListItem(
+                                                        onClick = {
+                                                            viewModel.applyHeavyUe4Preset(pkg, presetDownscale, presetFps)
+                                                            Toast.makeText(
+                                                                context,
+                                                                context.getString(R.string.heavy_ue4_preset_applied),
+                                                                Toast.LENGTH_SHORT
+                                                            ).show()
+                                                        },
+                                                        headlineContent = { Text(stringResource(R.string.heavy_ue4_preset)) },
+                                                        supportingContent = { Text(stringResource(R.string.heavy_ue4_preset_desc)) },
+                                                        leadingContent = { LeadingIcon(icon = Icons.Rounded.RocketLaunch) },
+                                                        focusKey = "appsettings:heavy_ue4_preset"
+                                                    )
+                                                }
+                                                add {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.Memory,
+                                                        title = stringResource(R.string.app_gpu_cap),
+                                                        summary = stringResource(R.string.app_gpu_cap_desc),
+                                                        items = appGpuCapLabels,
+                                                        selectedIndex = appGpuCapValues
+                                                            .indexOf(displayConfig.gpu_cap)
+                                                            .coerceAtLeast(0),
+                                                        onItemSelected = { index ->
+                                                            val value = appGpuCapValues.getOrElse(index) { "default" }
+                                                            viewModel.updateSetting(pkg, "gpu_cap", value)
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(gpuCapMenu),
+                                                        externalMenuState = gpuCapMenu,
+                                                        focusKey = "appsettings:gpu_cap"
+                                                    )
+                                                }
+                                                add {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.Speed,
+                                                        title = stringResource(R.string.app_fpsgo),
+                                                        summary = stringResource(R.string.app_fpsgo_desc),
+                                                        items = booleanModes,
+                                                        selectedIndex = getBoolIndex(displayConfig.fpsgo),
+                                                        onItemSelected = { index ->
+                                                            val value = listOf("default", "true", "false")[index]
+                                                            viewModel.updateSetting(pkg, "fpsgo", value)
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(fpsgoMenu),
+                                                        externalMenuState = fpsgoMenu,
+                                                        focusKey = "appsettings:fpsgo"
+                                                    )
+                                                }
+                                            }
+                                        )
                                         ExpressiveList(
                                             content = listOf {
                                                 ExpressiveInfoCard(
@@ -1146,6 +1228,26 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                 boolMenu(preloadMenu, "game_preload", displayConfig.game_preload)
                                     boolMenu(priorityMenu, "app_priority", displayConfig.app_priority)
                                 boolMenu(dndMenu, "dnd_on_gaming", displayConfig.dnd_on_gaming)
+                                boolMenu(fpsgoMenu, "fpsgo", displayConfig.fpsgo)
+
+                                ZXDropDownMenu(
+                                    state = gpuCapMenu,
+                                    options = appGpuCapLabels,
+                                    selectedOption = appGpuCapLabels.getOrNull(
+                                        appGpuCapValues.indexOf(displayConfig.gpu_cap).coerceAtLeast(0)
+                                    ),
+                                    onOptionSelected = { label ->
+                                        val index = appGpuCapLabels.indexOf(label)
+                                        if (index >= 0) {
+                                            viewModel.updateSetting(
+                                                pkg,
+                                                "gpu_cap",
+                                                appGpuCapValues.getOrElse(index) { "default" }
+                                            )
+                                        }
+                                    },
+                                    minWidth = 260.dp
+                                )
 
                                 ZXDropDownMenu(
                                     state = refreshMenu,
