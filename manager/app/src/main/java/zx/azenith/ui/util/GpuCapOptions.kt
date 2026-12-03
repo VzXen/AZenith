@@ -46,6 +46,7 @@ object GpuCapOptions {
             .distinct()
             .sortedDescending()
             .take(8)
+            .toList()
             .ifEmpty { FALLBACK }
     }
 }
