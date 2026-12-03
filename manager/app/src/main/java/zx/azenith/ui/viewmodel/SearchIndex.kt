@@ -685,6 +685,26 @@ object SearchIndex {
             requires = listOf(SearchRequirement.MediaTek)
         ),
         SearchEntry(
+            id = "prefs.dynamic_gpu_cap",
+            titleRes = R.string.dynamic_gpu_cap,
+            summaryRes = R.string.dynamic_gpu_cap_desc,
+            icon = Icons.Rounded.Speed,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.str_unavailable_mediatek),
+            requires = listOf(SearchRequirement.MediaTek)
+        ),
+        SearchEntry(
+            id = "prefs.ue4_affinity",
+            titleRes = R.string.ue4_affinity,
+            summaryRes = R.string.ue4_affinity_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.str_unavailable_mediatek),
+            requires = listOf(SearchRequirement.MediaTek)
+        ),
+        SearchEntry(
             id = "prefs.gaming_memory",
             titleRes = R.string.gaming_memory,
             summaryRes = R.string.gaming_memory_desc,

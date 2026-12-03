@@ -32,6 +32,7 @@ use crate::shell::systemv;
 use crate::util::{notify, toast};
 
 use std::ffi::CString;
+use std::fs;
 use std::thread;
 
 // ---------------------------------------------------------------------------
@@ -334,6 +335,9 @@ pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
 
     // Per-game GPU ceiling / FPSGO override must win over the global profile.
     apply_per_app_hardware(ctx);
+
+    // Experimental UE4 thread placement, only after the game is running.
+    apply_ue4_affinity(ctx);
 
     save_daemon_state(ctx);
 }
@@ -643,6 +647,113 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
     }
 
     Some(pkg)
+}
+
+// ---------------------------------------------------------------------------
+// UE4 thread affinity (experimental, off by default)
+// ---------------------------------------------------------------------------
+/// Known Unreal Engine render/game thread names. Only these are moved; worker
+/// and task-graph threads keep the scheduler's own placement.
+const UE4_THREAD_NAMES: [&str; 6] =
+    ["renderthread", "rhithread", "gamethread", "unitymain", "unitygfx", "vulkan"];
+
+/// Build a CPU mask containing only the highest-capacity cluster.
+fn big_core_mask() -> Option<libc::cpu_set_t> {
+    let mut best_capacity = 0u64;
+    let mut capacities: Vec<(usize, u64)> = Vec::new();
+
+    for cpu in 0..32usize {
+        let online_path = format!("/sys/devices/system/cpu/cpu{cpu}/online");
+        if let Ok(online) = fs::read_to_string(&online_path) {
+            if online.trim() == "0" {
+                continue;
+            }
+        }
+        let path = format!("/sys/devices/system/cpu/cpu{cpu}/cpu_capacity");
+        let Ok(raw) = fs::read_to_string(&path) else {
+            continue;
+        };
+        let Ok(capacity) = raw.trim().parse::<u64>() else {
+            continue;
+        };
+        if capacity > best_capacity {
+            best_capacity = capacity;
+        }
+        capacities.push((cpu, capacity));
+    }
+
+    if best_capacity == 0 || capacities.len() < 2 {
+        return None;
+    }
+    // A homogeneous SoC has nothing to pin to.
+    if capacities.iter().all(|(_, capacity)| *capacity == best_capacity) {
+        return None;
+    }
+
+    let mut set = unsafe { std::mem::zeroed::<libc::cpu_set_t>() };
+    let mut count = 0;
+    for (cpu, capacity) in capacities {
+        if capacity == best_capacity && cpu < libc::CPU_SETSIZE as usize {
+            unsafe { libc::CPU_SET(cpu, &mut set) };
+            count += 1;
+        }
+    }
+    (count > 0).then_some(set)
+}
+
+fn pin_ue4_threads(pid: i32, set: &libc::cpu_set_t) -> usize {
+    let Ok(tasks) = fs::read_dir(format!("/proc/{pid}/task")) else {
+        return 0;
+    };
+    let mut pinned = 0;
+
+    for task in tasks.flatten() {
+        let Ok(tid) = task.file_name().to_string_lossy().parse::<i32>() else {
+            continue;
+        };
+        let Ok(comm) = fs::read_to_string(format!("/proc/{pid}/task/{tid}/comm")) else {
+            continue;
+        };
+        let comm = comm.trim().to_ascii_lowercase();
+        if !UE4_THREAD_NAMES.iter().any(|name| comm.contains(name)) {
+            continue;
+        }
+        let rc = unsafe {
+            libc::sched_setaffinity(
+                tid,
+                std::mem::size_of::<libc::cpu_set_t>(),
+                set as *const libc::cpu_set_t,
+            )
+        };
+        if rc == 0 {
+            pinned += 1;
+        }
+    }
+
+    pinned
+}
+
+/// Move UE4 render/game threads to the big cluster. Experimental and opt-in;
+/// existing threads keep the affinity until the game process exits.
+pub fn apply_ue4_affinity(ctx: &DaemonContext) {
+    if !ctx.config.ue4_affinity {
+        return;
+    }
+    let Some(mask) = big_core_mask() else {
+        crate::log_debug!("profile", "ue4 affinity skipped: no heterogeneous CPU cluster found");
+        return;
+    };
+
+    for i in 0..ctx.game.game_pid_count {
+        let pid = ctx.game.game_pids[i as usize];
+        if pid <= 0 {
+            continue;
+        }
+        let pinned = pin_ue4_threads(pid, &mask);
+        if pinned > 0 {
+            crate::log_info!("profile", "ue4 affinity pid={} threads={}", pid, pinned);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

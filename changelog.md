@@ -1,3 +1,13 @@
+## Stellarium 5.6.6
+### • Changelog
+- Added Dynamic GPU Cap for MediaTek `gpufreqv2` kernels: ThermalCore lowers the GPU OPP from the GPU temperature and the OPP table's nominal power budget, while the static or per-game GPU cap stays the hard ceiling
+- The cap lowers immediately when the GPU heats up and only rises after three seconds of headroom, so it does not oscillate around a threshold
+- While Dynamic GPU Cap is on, the profiles only publish the ceiling and ThermalCore is the single writer of `/proc/gpufreqv2/fix_target_opp_index`. Turning it off restores the static cap immediately
+- Dynamic GPU Cap requires ThermalCore and the Performance profile, is off by default, and falls back to the static cap when the `gpufreqv2` table is missing
+- Added an experimental UE4 Thread Affinity toggle (off by default): known render and game threads are pinned to the big CPU cluster when a game starts, while worker threads keep normal scheduling
+- External Thermal Controller mode still works: ThermalCore keeps reading temperatures but continues to own only the GPU OPP, which LickingT does not write
+
+
 ## Stellarium 5.6.5
 ### • Changelog
 - Added External Thermal Controller mode: when another module (for example LickingT) owns thermal policy, Stellarium still reads temperatures but never writes thermal zones, EARA, battery-OC, PPM policy, `cpufreq_power_mode`, or GPU power limits

@@ -52,22 +52,30 @@ pub fn get_wall_time() -> u64 {
         .unwrap_or(0)
 }
 
-/// True when another module (LickingT, vendor thermal daemon, ...) owns the
-/// thermal policy. ThermalCore may still read temperatures, but must not write
-/// any cooling device, so the two controllers cannot fight each other.
-pub fn external_thermal_enabled() -> bool {
+/// Read a boolean key from the shared Stellarium config without pulling in
+/// `archconfig` (ThermalCore is intentionally a standalone crate).
+pub fn config_bool(key: &str) -> bool {
     let path = "/data/adb/.config/AZenith/config.json";
     let Ok(raw) = fs::read_to_string(path) else {
         return false;
     };
-    let Some(idx) = raw.find("\"external_thermal\"") else {
+    let needle = format!("\"{key}\"");
+    let Some(idx) = raw.find(&needle) else {
         return false;
     };
-    let rest = &raw[idx + "\"external_thermal\"".len()..];
+    let rest = &raw[idx + needle.len()..];
     let Some(colon) = rest.find(':') else {
         return false;
     };
-    rest[colon + 1..].trim_start().starts_with("true")
+    let value = rest[colon + 1..].trim_start();
+    value.starts_with("true") || value.starts_with("1")
+}
+
+/// True when another module (LickingT, vendor thermal daemon, ...) owns the
+/// thermal policy. ThermalCore may still read temperatures, but must not write
+/// any cooling device, so the two controllers cannot fight each other.
+pub fn external_thermal_enabled() -> bool {
+    config_bool("external_thermal")
 }
 
 pub fn get_data_path() -> PathBuf {

@@ -86,6 +86,12 @@ pub struct AZenithConfig {
     /// Cap CPU/GPU clocks for a sustainable game session instead of pinning
     /// every core and the GPU at their maximum.
     pub sustained_gaming: bool,
+    /// Let ThermalCore adjust the GPU OPP from GPU temperature and a nominal
+    /// power budget. binprofiles then only publishes the ceiling and
+    /// ThermalCore is the single writer of the fixed OPP index during a game.
+    pub dynamic_gpu_cap: bool,
+    /// Experimental: pin known UE4 render/game threads to the big CPU cluster.
+    pub ue4_affinity: bool,
 
     // Features
     pub app_preload: bool,
@@ -175,6 +181,8 @@ impl Default for AZenithConfig {
             gpu_cap: "Disabled".to_string(),
             external_thermal: false,
             sustained_gaming: false,
+            dynamic_gpu_cap: false,
+            ue4_affinity: false,
 
             // Features
             app_preload: false,
@@ -254,6 +262,8 @@ impl AZenithConfig {
             "gpu_cap" => Ok(self.gpu_cap.clone()),
             "external_thermal" => Ok(self.external_thermal.to_string()),
             "sustained_gaming" => Ok(self.sustained_gaming.to_string()),
+            "dynamic_gpu_cap" => Ok(self.dynamic_gpu_cap.to_string()),
+            "ue4_affinity" => Ok(self.ue4_affinity.to_string()),
             "app_preload" => Ok(self.app_preload.to_string()),
             "preload_budget" => Ok(self.preload_budget.clone()),
             "clear_bg" => Ok(self.clear_bg.to_string()),
@@ -334,6 +344,8 @@ impl AZenithConfig {
             "gpu_cap" => self.gpu_cap = val.to_string(),
             "external_thermal" => self.external_thermal = parse_b(key, val)?,
             "sustained_gaming" => self.sustained_gaming = parse_b(key, val)?,
+            "dynamic_gpu_cap" => self.dynamic_gpu_cap = parse_b(key, val)?,
+            "ue4_affinity" => self.ue4_affinity = parse_b(key, val)?,
             "app_preload" => self.app_preload = parse_b(key, val)?,
             "preload_budget" => self.preload_budget = val.to_string(),
             "clear_bg" => self.clear_bg = parse_b(key, val)?,
@@ -528,6 +540,20 @@ impl AZenithConfig {
             "persist.sys.azenithconf.sustainedgaming" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.sustained_gaming = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.dynamicgpucap" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.dynamic_gpu_cap = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.ue4affinity" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.ue4_affinity = b;
                     return true;
                 }
                 false
@@ -1048,6 +1074,8 @@ mod tests {
         cfg.set_key("ged_aniso", "1").unwrap();
         cfg.set_key("external_thermal", "true").unwrap();
         cfg.set_key("sustained_gaming", "1").unwrap();
+        cfg.set_key("dynamic_gpu_cap", "1").unwrap();
+        cfg.set_key("ue4_affinity", "1").unwrap();
         cfg.set_key("gaming_memory", "on").unwrap();
         cfg.set_key("gaming_io", "yes").unwrap();
         assert_eq!(cfg.get_key("gpu_cap").unwrap(), "80");
@@ -1055,6 +1083,8 @@ mod tests {
         assert_eq!(cfg.get_key("ged_aniso").unwrap(), "true");
         assert_eq!(cfg.get_key("external_thermal").unwrap(), "true");
         assert_eq!(cfg.get_key("sustained_gaming").unwrap(), "true");
+        assert_eq!(cfg.get_key("dynamic_gpu_cap").unwrap(), "true");
+        assert_eq!(cfg.get_key("ue4_affinity").unwrap(), "true");
         assert_eq!(cfg.get_key("gaming_memory").unwrap(), "true");
         assert_eq!(cfg.get_key("gaming_io").unwrap(), "true");
 
@@ -1065,6 +1095,8 @@ mod tests {
         assert!(parsed.ged_aniso);
         assert!(parsed.external_thermal);
         assert!(parsed.sustained_gaming);
+        assert!(parsed.dynamic_gpu_cap);
+        assert!(parsed.ue4_affinity);
         assert!(parsed.gaming_memory);
         assert!(parsed.gaming_io);
 
@@ -1074,6 +1106,8 @@ mod tests {
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gedaniso", "on"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.externalthermal", "1"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.sustainedgaming", "on"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.dynamicgpucap", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.ue4affinity", "1"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gamingmemory", "1"));
         assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.gamingio", "1"));
         assert_eq!(prop_cfg.gpu_cap, "70");
@@ -1081,6 +1115,8 @@ mod tests {
         assert!(prop_cfg.ged_aniso);
         assert!(prop_cfg.external_thermal);
         assert!(prop_cfg.sustained_gaming);
+        assert!(prop_cfg.dynamic_gpu_cap);
+        assert!(prop_cfg.ue4_affinity);
         assert!(prop_cfg.gaming_memory);
         assert!(prop_cfg.gaming_io);
 
@@ -1091,6 +1127,8 @@ mod tests {
         assert!(!legacy.ged_aniso);
         assert!(!legacy.external_thermal);
         assert!(!legacy.sustained_gaming);
+        assert!(!legacy.dynamic_gpu_cap);
+        assert!(!legacy.ue4_affinity);
         assert!(!legacy.gaming_memory);
         assert!(!legacy.gaming_io);
     }

@@ -95,6 +95,8 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.gpu_mali" to 2,
     "prefs.ged_aniso" to 2,
     "prefs.sustained_gaming" to 2,
+    "prefs.dynamic_gpu_cap" to 2,
+    "prefs.ue4_affinity" to 2,
     "prefs.jit" to 2,
     "prefs.ksm" to 2,
     "prefs.gaming_memory" to 2,
@@ -143,6 +145,8 @@ fun PreferenceTweakScreen(navController: NavController) {
     var gpuCap by remember { mutableStateOf<String?>(null) }
     var externalThermal by remember { mutableStateOf<Boolean?>(null) }
     var sustainedGaming by remember { mutableStateOf<Boolean?>(null) }
+    var dynamicGpuCap by remember { mutableStateOf<Boolean?>(null) }
+    var ue4Affinity by remember { mutableStateOf<Boolean?>(null) }
     var gedAnisoState by remember { mutableStateOf<Boolean?>(null) }
     var ksmState by remember { mutableStateOf<Boolean?>(null) }
     var gamingMemory by remember { mutableStateOf<Boolean?>(null) }
@@ -165,6 +169,8 @@ fun PreferenceTweakScreen(navController: NavController) {
         gpuCap = cfg.gpuCap
         externalThermal = cfg.externalThermal
         sustainedGaming = cfg.sustainedGaming
+        dynamicGpuCap = cfg.dynamicGpuCap
+        ue4Affinity = cfg.ue4Affinity
         gedAnisoState = cfg.gedAniso
         ksmState = cfg.ksm
         gamingMemory = cfg.gamingMemory
@@ -439,6 +445,43 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                 Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetSustainedGaming ${if (isChecked) "1" else "0"}").submit()
                                             },
                                             focusKey = "prefs.sustained_gaming"
+                                        )
+                                    }
+                                }
+                            }
+                            add {
+                                Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
+                                    JumpRow(activeId = jumpPulse, entryId = "prefs.dynamic_gpu_cap") {
+                                        ExpressiveSwitchItem(
+                                            icon = Icons.Rounded.Speed,
+                                            title = stringResource(R.string.dynamic_gpu_cap),
+                                            summary = if (isMediaTek) stringResource(R.string.dynamic_gpu_cap_desc) else stringResource(R.string.str_unavailable_mediatek),
+                                            checked = dynamicGpuCap == true,
+                                            enabled = isMediaTek,
+                                            onCheckedChange = { isChecked ->
+                                                dynamicGpuCap = isChecked
+                                                ConfigUtils.setBool("dynamic_gpu_cap", isChecked)
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings SetDynamicGpuCap ${if (isChecked) "1" else "0"}").submit()
+                                            },
+                                            focusKey = "prefs.dynamic_gpu_cap"
+                                        )
+                                    }
+                                }
+                            }
+                            add {
+                                Box(modifier = Modifier.alpha(if (isMediaTek) 1f else 0.4f)) {
+                                    JumpRow(activeId = jumpPulse, entryId = "prefs.ue4_affinity") {
+                                        ExpressiveSwitchItem(
+                                            icon = Icons.Rounded.Memory,
+                                            title = stringResource(R.string.ue4_affinity),
+                                            summary = if (isMediaTek) stringResource(R.string.ue4_affinity_desc) else stringResource(R.string.str_unavailable_mediatek),
+                                            checked = ue4Affinity == true,
+                                            enabled = isMediaTek,
+                                            onCheckedChange = { isChecked ->
+                                                ue4Affinity = isChecked
+                                                ConfigUtils.setBool("ue4_affinity", isChecked)
+                                            },
+                                            focusKey = "prefs.ue4_affinity"
                                         )
                                     }
                                 }

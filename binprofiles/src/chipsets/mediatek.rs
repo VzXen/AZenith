@@ -19,7 +19,15 @@
 
 use crate::utils::*;
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+
+/// Shared coordination file for Dynamic GPU Cap.
+///
+/// While the toggle is on, binprofiles never writes the GPU OPP index during a
+/// game. It only publishes the effective ceiling here and ThermalCore becomes
+/// the single writer of `/proc/gpufreqv2/fix_target_opp_index`.
+pub const GPU_CEILING_PATH: &str = "/data/adb/.config/AZenith/gpu_cap_ceiling";
 
 /// PPM policies that act as frequency limiters and must be disabled in Performance
 /// (adopted from Uperf's `disable_kernel_boost`: keep only `HARD_USER_LIMIT` active).
@@ -408,7 +416,13 @@ pub fn mediatek_performance() {
     write_lock("1", "/sys/devices/platform/boot_dramboost/dramboost/dramboost");
     write_lock("1", "/proc/cpufreq/cpufreq_cci_mode");
     write_power_mode("3");
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+    if dynamic_gpu_owner() {
+        // ThermalCore owns the OPP index while the dynamic toggle is on; only
+        // publish the ceiling it must respect.
+        publish_gpu_ceiling(gpu_cap_percent().unwrap_or(100));
+    } else {
+        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+    }
     write_lock("0", "/sys/devices/system/cpu/eas/enable");
     apply_gpu_power_limited("1");
     
@@ -486,6 +500,37 @@ pub fn mediatek_powersave() {
     apply_mali_power_policy("coarse_demand");
 }
 
+/// True when this kernel has a `gpufreqv2` table that ThermalCore can drive.
+fn gpu_opp_supported() -> bool {
+    Path::new("/proc/gpufreqv2/gpu_working_opp_table").exists()
+}
+
+/// True when ThermalCore should own the GPU OPP index. The ThermalCore toggle
+/// must also be on; otherwise the service is not running and nobody would apply
+/// the ceiling.
+fn dynamic_gpu_owner() -> bool {
+    cfg().dynamic_gpu_cap && cfg().thermalcore && gpu_opp_supported()
+}
+
+/// Publish the effective GPU ceiling (50-100%) for ThermalCore.
+///
+/// The file is optional: a missing or invalid value means "no cap", so a stale
+/// toggle can never keep the GPU pinned low. It lives in the root-only config
+/// directory rather than the app-writable `API` folder.
+fn publish_gpu_ceiling(pct: u64) {
+    let pct = pct.clamp(50, 100);
+    if let Some(parent) = Path::new(GPU_CEILING_PATH).parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    match fs::write(GPU_CEILING_PATH, format!("{pct}\n")) {
+        Ok(()) => {
+            let _ = fs::set_permissions(GPU_CEILING_PATH, fs::Permissions::from_mode(0o644));
+            log_debug("gpu", &format!("published dynamic ceiling={pct}"));
+        }
+        Err(e) => log_warn("gpu", &format!("failed to publish dynamic ceiling: {e}")),
+    }
+}
+
 /// Apply a new GPU cap value immediately.
 ///
 /// The UI passes `"Disabled"` or a percentage such as `"80"`; anything
@@ -498,7 +543,12 @@ pub fn mediatek_apply_gpu_cap(value: &str) {
     }
     let raw = value.trim();
     if raw.eq_ignore_ascii_case("default") {
-        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+        let ceiling = gpu_cap_percent().unwrap_or(100);
+        if dynamic_gpu_owner() {
+            publish_gpu_ceiling(ceiling);
+        } else {
+            apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
+        }
         return;
     }
     let cap = raw
@@ -506,7 +556,51 @@ pub fn mediatek_apply_gpu_cap(value: &str) {
         .parse::<u64>()
         .ok()
         .filter(|pct| (50..=100).contains(pct));
-    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", effective_gpu_cap(cap));
+    let effective = effective_gpu_cap(cap);
+    if dynamic_gpu_owner() {
+        publish_gpu_ceiling(effective.unwrap_or(100));
+    } else {
+        apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", effective);
+    }
+}
+
+/// Apply the Dynamic GPU Cap toggle immediately.
+///
+/// Enabling hands the OPP index to ThermalCore and publishes the current
+/// ceiling. Disabling removes the coordination file and restores the static
+/// cap right away so the GPU cannot stay at a ThermalCore-chosen index.
+pub fn mediatek_apply_dynamic_gpu_cap(value: &str) {
+    let enable = matches!(
+        value.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    );
+    if enable {
+        // The value passed by the UI is authoritative. Do not re-read the
+        // toggle here: the config write and this call are separate async
+        // commands, so the file may still hold the old value.
+        if cfg().thermalcore && gpu_opp_supported() {
+            if get_curprofile() == "1" {
+                publish_gpu_ceiling(gpu_cap_percent().unwrap_or(100));
+            }
+        } else {
+            // No ThermalCore or no gpufreqv2 table: keep the static cap so the
+            // toggle cannot silently disable GPU limiting.
+            restore_static_gpu_cap();
+        }
+        return;
+    }
+    let _ = fs::remove_file(GPU_CEILING_PATH);
+    restore_static_gpu_cap();
+}
+
+/// Re-apply the static GPU cap in the Performance profile, bypassing the
+/// dynamic-owner check. Used when the dynamic toggle is turned off; the config
+/// write and this call race, so the config value must not be trusted here.
+fn restore_static_gpu_cap() {
+    if get_curprofile() != "1" {
+        return;
+    }
+    apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", gpu_cap_percent());
 }
 
 /// Apply the Sustained Gaming toggle immediately when the Performance profile

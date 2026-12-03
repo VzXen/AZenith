@@ -40,7 +40,7 @@ use std::time::Duration;
 
 const AZENITH_PROPERTIES: &str = "persist.sys.azenith";
 
-const VALID_AZENITH_PROPS: [&str; 52] = [
+const VALID_AZENITH_PROPS: [&str; 58] = [
     "persist.sys.azenith.custom_default_balanced_IO",
     "persist.sys.azenith.custom_default_cpu_gov",
     "persist.sys.azenith.custom_default_maligpu_gov",
@@ -74,9 +74,13 @@ const VALID_AZENITH_PROPS: [&str; 52] = [
     "persist.sys.azenithconf.cpulimit",
     "persist.sys.azenithconf.disabletrace",
     "persist.sys.azenithconf.dnd",
+    "persist.sys.azenithconf.dynamicgpucap",
+    "persist.sys.azenithconf.externalthermal",
     "persist.sys.azenithconf.fpsged",
     "persist.sys.azenithconf.freqoffset",
     "persist.sys.azenithconf.fstrim",
+    "persist.sys.azenithconf.gamingio",
+    "persist.sys.azenithconf.gamingmemory",
     "persist.sys.azenithconf.gedaniso",
     "persist.sys.azenithconf.gpucap",
     "persist.sys.azenithconf.iosched",
@@ -89,7 +93,9 @@ const VALID_AZENITH_PROPS: [&str; 52] = [
     "persist.sys.azenithconf.schedtunes",
     "persist.sys.azenithconf.schemeconfig",
     "persist.sys.azenithconf.showtoast",
+    "persist.sys.azenithconf.sustainedgaming",
     "persist.sys.azenithconf.thermalcore",
+    "persist.sys.azenithconf.ue4affinity",
     "persist.sys.azenithconf.usefpsgo",
     "persist.sys.azenithconf.walttunes",
     "persist.sys.azenithdebug.soctype",
@@ -435,7 +441,7 @@ mod tests {
 
     #[test]
     fn valid_list_size_matches_entries() {
-        assert_eq!(VALID_AZENITH_PROPS.len(), 48);
+        assert_eq!(VALID_AZENITH_PROPS.len(), 58);
         assert!(VALID_AZENITH_PROPS.contains(&"persist.sys.azenith.force_sidepanel"));
         assert!(VALID_AZENITH_PROPS.contains(&"persist.sys.azenith.state"));
     }

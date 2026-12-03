@@ -261,6 +261,10 @@
     <string name="ksm_desc">Deduplicate identical memory pages to free RAM on memory-constrained devices, at the cost of a little CPU time.</string>
     <string name="sustained_gaming">Sustained Gaming</string>
     <string name="sustained_gaming_desc">Cap CPU and GPU clocks to a sustainable level instead of pinning maximum. Recommended for long UE4 sessions where heat matters more than the first minute of boost. Applies immediately in the Performance profile, otherwise on the next game. MediaTek only.</string>
+    <string name="dynamic_gpu_cap">Dynamic GPU Cap</string>
+    <string name="dynamic_gpu_cap_desc">Let ThermalCore lower the GPU OPP from GPU temperature and a nominal power budget, while the static or per-game cap stays the ceiling. Requires ThermalCore and the Performance profile. Lowers immediately and raises only after a few seconds of headroom. MediaTek only.</string>
+    <string name="ue4_affinity">UE4 Thread Affinity (Experimental)</string>
+    <string name="ue4_affinity_desc">Pin known UE4 render and game threads to the big CPU cluster when a game starts in the Performance profile. Worker threads keep normal scheduling. Takes effect on the next game launch; off by default. MediaTek only.</string>
     <string name="gaming_memory">Game Memory Preset</string>
     <string name="gaming_memory_desc">Tune zram swappiness, reserve free pages, and pause KSM while the Performance profile is active. Original values and KSM state are restored when the profile ends.</string>
     <string name="gaming_io">Game I/O Preset</string>

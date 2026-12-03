@@ -5,6 +5,7 @@ pub mod cooling;
 pub mod cpu;
 pub mod dvfsrc;
 pub mod effectiveness;
+pub mod gpu;
 pub mod learning;
 pub mod monitor;
 pub mod policy_manager;

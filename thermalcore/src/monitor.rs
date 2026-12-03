@@ -9,6 +9,7 @@ use inotify::{ Inotify, WatchMask };
 use crate::android_ffi::Logger;
 use crate::cooling::CoolingDevice;
 use crate::dvfsrc::DvfsrcActuator;
+use crate::gpu::DynamicGpuCap;
 use crate::learning::ThermalAI;
 use crate::policy_manager::PolicyManager;
 use crate::prediction::PredictiveModel;
@@ -64,6 +65,8 @@ pub struct ThermalMonitor {
 
     dvfsrc_actuator: DvfsrcActuator,
     actuator_mode: ActuatorMode,
+
+    dynamic_gpu_cap: DynamicGpuCap,
 }
 
 impl ThermalMonitor {
@@ -174,6 +177,8 @@ impl ThermalMonitor {
 
             dvfsrc_actuator,
             actuator_mode,
+
+            dynamic_gpu_cap: DynamicGpuCap::new(),
         }
     }
 
@@ -259,6 +264,10 @@ impl ThermalMonitor {
     }
 
     fn handle_temperature_change(&mut self) {
+        // Runs every tick even while an external thermal module owns cooling
+        // devices: GPU OPP ownership is independent of thermal-zone policy.
+        self.dynamic_gpu_cap.tick(&self.logger);
+
         if let Ok(raw_temp) = self.read_temperature() {
             let now = get_monotonic_time();
 
@@ -399,6 +408,7 @@ impl ThermalMonitor {
 
         loop {
             if term_flag.load(Ordering::Relaxed) {
+                self.dynamic_gpu_cap.disable(&self.logger);
                 return Ok(());
             }
 

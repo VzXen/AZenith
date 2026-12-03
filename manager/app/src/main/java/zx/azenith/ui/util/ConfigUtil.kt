@@ -70,6 +70,8 @@ data class AZenithConfig(
     @SerialName("gpu_cap") val gpuCap: String = "Disabled",
     @SerialName("external_thermal") val externalThermal: Boolean = false,
     @SerialName("sustained_gaming") val sustainedGaming: Boolean = false,
+    @SerialName("dynamic_gpu_cap") val dynamicGpuCap: Boolean = false,
+    @SerialName("ue4_affinity") val ue4Affinity: Boolean = false,
 
     // Features
     @SerialName("app_preload") val appPreload: Boolean = false,
@@ -268,6 +270,8 @@ object ConfigUtils {
             "gpu_cap", "persist.sys.azenithconf.gpucap" -> "gpu_cap"
             "external_thermal", "persist.sys.azenithconf.externalthermal" -> "external_thermal"
             "sustained_gaming", "persist.sys.azenithconf.sustainedgaming" -> "sustained_gaming"
+            "dynamic_gpu_cap", "persist.sys.azenithconf.dynamicgpucap" -> "dynamic_gpu_cap"
+            "ue4_affinity", "persist.sys.azenithconf.ue4affinity" -> "ue4_affinity"
             "app_preload", "persist.sys.azenithconf.APreload" -> "app_preload"
             "preload_budget", "persist.sys.azenithconf.preloadbudget" -> "preload_budget"
             "clear_bg", "persist.sys.azenithconf.clearbg" -> "clear_bg"
@@ -326,6 +330,8 @@ object ConfigUtils {
             "gpu_cap" -> cfg.gpuCap
             "external_thermal" -> cfg.externalThermal.toString()
             "sustained_gaming" -> cfg.sustainedGaming.toString()
+            "dynamic_gpu_cap" -> cfg.dynamicGpuCap.toString()
+            "ue4_affinity" -> cfg.ue4Affinity.toString()
             "app_preload" -> cfg.appPreload.toString()
             "preload_budget" -> cfg.preloadBudget
             "clear_bg" -> cfg.clearBg.toString()
@@ -385,6 +391,8 @@ object ConfigUtils {
             "gpu_cap" -> cfg.copy(gpuCap = valStr)
             "external_thermal" -> cfg.copy(externalThermal = parseFlexibleBool(valStr))
             "sustained_gaming" -> cfg.copy(sustainedGaming = parseFlexibleBool(valStr))
+            "dynamic_gpu_cap" -> cfg.copy(dynamicGpuCap = parseFlexibleBool(valStr))
+            "ue4_affinity" -> cfg.copy(ue4Affinity = parseFlexibleBool(valStr))
             "app_preload" -> cfg.copy(appPreload = parseFlexibleBool(valStr))
             "preload_budget" -> cfg.copy(preloadBudget = valStr)
             "clear_bg" -> cfg.copy(clearBg = parseFlexibleBool(valStr))
