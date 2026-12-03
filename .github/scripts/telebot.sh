@@ -21,7 +21,7 @@ escape_html() {
 	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
 
-# Newest "## AZenith ..." section of changelog.md, without its heading.
+# Newest "## ..." section of changelog.md, without its heading.
 changelog=""
 changelog_file="$workspace/changelog.md"
 if [ -f "$changelog_file" ]; then
@@ -31,29 +31,6 @@ if [ -f "$changelog_file" ]; then
 	' "$changelog_file" | sed -e '/^## /d' -e '/^### .*Changelog/d' -e 's/[[:space:]]*$//')
 	# Trim leading/trailing blank lines and collapse runs of blank lines.
 	changelog=$(printf '%s\n' "$changelog" | awk 'NF { blank = 0; print; next } { if (!blank++) print }')
-fi
-
-# Keep the whole caption under Telegram's 1024-character limit.
-budget=600
-trimmed=""
-if [ -n "$changelog" ]; then
-	while IFS= read -r line; do
-		candidate="$trimmed"
-		if [ -n "$candidate" ]; then
-			candidate+=$'\n'
-		fi
-		candidate+="$line"
-		if [ "${#candidate}" -gt "$budget" ]; then
-			if [ -z "$trimmed" ]; then
-				trimmed="${line:0:$((budget - 20))}…"
-			else
-				trimmed+=$'\n… (truncated)'
-			fi
-			break
-		fi
-		trimmed="$candidate"
-	done <<<"$changelog"
-	changelog="$trimmed"
 fi
 
 build_version=""
@@ -71,19 +48,8 @@ if [ -n "$build_version" ]; then
 	title+=" $build_version"
 fi
 
-caption="<b>$(printf '%s' "$title" | escape_html)</b>
+head="<b>$(printf '%s' "$title" | escape_html)</b>
 #ci_${VERSION:-unknown}"
-
-if [ -n "$changelog" ]; then
-	caption+=$'\n\n<b>Changelog</b>\n'
-	caption+=$(printf '%s' "$changelog" | escape_html)
-fi
-
-if [ -n "${COMMIT_MESSAGE:-}" ]; then
-	caption+=$'\n\n<pre>'
-	caption+=$(printf '%s' "$COMMIT_MESSAGE" | escape_html)
-	caption+='</pre>'
-fi
 
 # Link the exact commit first, then the workflow run on the next line.
 commit_sha="${GITHUB_SHA:-}"
@@ -117,10 +83,73 @@ if [ -n "${RUN_URL:-}" ]; then
 	fi
 	links+="<b><a href=\"$RUN_URL\">Workflow run</a></b>"
 fi
+links_section=""
 if [ -n "$links" ]; then
-	caption+=$'\n\n'
-	caption+="$links"
+	links_section=$'\n\n'"$links"
 fi
+
+# Keep the commit body short; the changelog is the important part of the caption.
+commit_section=""
+if [ -n "${COMMIT_MESSAGE:-}" ]; then
+	commit_raw="$COMMIT_MESSAGE"
+	if [ "${#commit_raw}" -gt 120 ]; then
+		commit_raw="${commit_raw:0:117}…"
+	fi
+	commit_section=$'\n\n<pre>'"$(printf '%s' "$commit_raw" | escape_html)"'</pre>'
+fi
+
+# Telegram rejects captions over 1024 characters. Reserve room for every fixed
+# section, then trim the changelog to whatever remains. A margin covers HTML
+# entity expansion.
+caption_limit=1000
+changelog_header=$'\n\n<b>Changelog</b>\n'
+reserved=$(( ${#head} + ${#commit_section} + ${#links_section} + ${#changelog_header} + 24 ))
+changelog_budget=$(( caption_limit - reserved ))
+if [ "$changelog_budget" -lt 140 ]; then
+	# Drop the commit body if it would starve the changelog.
+	commit_section=""
+	reserved=$(( ${#head} + ${#links_section} + ${#changelog_header} + 24 ))
+	changelog_budget=$(( caption_limit - reserved ))
+fi
+
+escaped_changelog=""
+if [ -n "$changelog" ] && [ "$changelog_budget" -gt 80 ]; then
+	while IFS= read -r line; do
+		escaped_line=$(printf '%s' "$line" | escape_html)
+		candidate="$escaped_changelog"
+		if [ -n "$candidate" ]; then
+			candidate+=$'\n'
+		fi
+		candidate+="$escaped_line"
+		if [ "${#candidate}" -gt "$changelog_budget" ]; then
+			# Fill the remaining budget with a partial line instead of
+			# dropping it whole. That keeps as much changelog visible as the
+			# 1024-character caption limit allows.
+			remaining=$(( changelog_budget - ${#escaped_changelog} ))
+			if [ "$remaining" -gt 60 ]; then
+				if [ -z "$escaped_changelog" ]; then
+					escaped_changelog="${escaped_line:0:$((remaining - 1))}…"
+				else
+					escaped_changelog+=$'\n'"${escaped_line:0:$((remaining - 2))}…"
+				fi
+			elif [ -z "$escaped_changelog" ]; then
+				escaped_changelog="${escaped_line:0:$((changelog_budget - 20))}…"
+			else
+				escaped_changelog+=$'\n… (truncated)'
+			fi
+			break
+		fi
+		escaped_changelog="$candidate"
+	done <<<"$changelog"
+fi
+
+caption="$head"
+if [ -n "$escaped_changelog" ]; then
+	caption+="$changelog_header"
+	caption+="$escaped_changelog"
+fi
+caption+="$commit_section"
+caption+="$links_section"
 
 response=$(curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
 	-F document=@"$file" \
