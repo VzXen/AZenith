@@ -15,7 +15,7 @@
 //! Main daemon loop.
 
 use crate::sysprop::set;
-use crate::fileops;use crate::bypass::handle_dynamic_bypass;
+use crate::fileops;use crate::bypass::{handle_auto_cutoff, handle_dynamic_bypass};
 use crate::config::resolution::{
     apply_resolution_target, probe_game_capability, restore_resolution_target,
 };
@@ -77,6 +77,9 @@ pub fn main_daemon() -> c_int {
     // A previous run may have been killed between switching a charge node ON
     // and restoring it. Clear that before anything else touches bypass state.
     crate::bypass::replay_pending_restore();
+    // Auto cut-off leaves the charger disabled while it holds the node; make
+    // sure a fresh daemon starts from a normal charging state.
+    crate::bypass::restore_auto_cutoff();
 
     let mut recorder = crate::recorder::Recorder::new();
     recorder.recover(&ctx);
@@ -294,6 +297,7 @@ pub fn main_daemon() -> c_int {
         ctx.last_freqoffset[n] = 0;
 
         handle_dynamic_bypass(&mut ctx);
+        handle_auto_cutoff(&mut ctx);
 
         // Manual mode (AIenabled == "0" / current_modes == "0"): keep the
         // loop running so games are still detected and gameinfo stays
@@ -340,6 +344,7 @@ pub fn main_daemon() -> c_int {
                     ctx.render.manual_sidepanel_shown = false;
                     ctx.need_profile_checkup = true;
                     handle_dynamic_bypass(&mut ctx);
+                    handle_auto_cutoff(&mut ctx);
                     update_game_info(&ctx);
                 }
             } else if in_prelaunch_grace {
@@ -598,6 +603,8 @@ pub fn main_daemon() -> c_int {
     if inotify_fd >= 0 {
         unsafe { libc::close(inotify_fd) };
     }
+    // Never leave the phone unable to charge after the daemon stops.
+    crate::bypass::restore_auto_cutoff();
     0
 }
 

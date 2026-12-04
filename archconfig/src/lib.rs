@@ -119,6 +119,12 @@ pub struct AZenithConfig {
     pub fpsged: bool,
     /// MediaTek GED GPU tuner: disable anisotropic filtering.
     pub ged_aniso: bool,
+    /// SurfaceFlinger composition/render pipeline tuning. Distinct from
+    /// `sfl`, which owns the phase-offset (latency) properties.
+    pub sf_image: bool,
+    /// Transsion high touch polling rate setting. Applied through
+    /// `settings put system high_touch_polling_rate_enable`.
+    pub touch_rate: bool,
 
     // Bypass Charging
     // Keep the short-lived Standby Charge names readable so a config.json
@@ -131,6 +137,12 @@ pub struct AZenithConfig {
     /// When false, bypass engages as soon as the charger is connected instead
     /// of waiting for the battery to reach `bypass_chg_threshold`.
     pub bypass_chg_threshold_enabled: bool,
+    /// Stop charging once the battery reaches `auto_cutoff_threshold` while
+    /// plugged in outside gaming. Independent from bypass charging.
+    pub auto_cutoff_charging: bool,
+    /// Battery level (%) where auto cut-off stops charging. Charging resumes
+    /// when the level drops below this value.
+    pub auto_cutoff_threshold: i32,
 }
 
 impl Default for AZenithConfig {
@@ -206,12 +218,16 @@ impl Default for AZenithConfig {
             use_fpsgo: false,
             fpsged: false,
             ged_aniso: false,
+            sf_image: false,
+            touch_rate: false,
 
             // Bypass Charging
             bypass_chg: false,
             bypass_path: "NEED_SETUP".to_string(),
             bypass_chg_threshold: 20,
             bypass_chg_threshold_enabled: true,
+            auto_cutoff_charging: false,
+            auto_cutoff_threshold: 80,
         }
     }
 }
@@ -283,10 +299,14 @@ impl AZenithConfig {
             "use_fpsgo" => Ok(self.use_fpsgo.to_string()),
             "fpsged" => Ok(self.fpsged.to_string()),
             "ged_aniso" => Ok(self.ged_aniso.to_string()),
+            "sf_image" => Ok(self.sf_image.to_string()),
+            "touch_rate" => Ok(self.touch_rate.to_string()),
             "bypass_chg" => Ok(self.bypass_chg.to_string()),
             "bypass_path" => Ok(self.bypass_path.clone()),
             "bypass_chg_threshold" => Ok(self.bypass_chg_threshold.to_string()),
             "bypass_chg_threshold_enabled" => Ok(self.bypass_chg_threshold_enabled.to_string()),
+            "auto_cutoff_charging" => Ok(self.auto_cutoff_charging.to_string()),
+            "auto_cutoff_threshold" => Ok(self.auto_cutoff_threshold.to_string()),
             _ => Err(format!("unknown config key: {key}")),
         }
     }
@@ -365,6 +385,8 @@ impl AZenithConfig {
             "use_fpsgo" => self.use_fpsgo = parse_b(key, val)?,
             "fpsged" => self.fpsged = parse_b(key, val)?,
             "ged_aniso" => self.ged_aniso = parse_b(key, val)?,
+            "sf_image" => self.sf_image = parse_b(key, val)?,
+            "touch_rate" => self.touch_rate = parse_b(key, val)?,
             "bypass_chg" => self.bypass_chg = parse_b(key, val)?,
             "bypass_path" => self.bypass_path = val.to_string(),
             "bypass_chg_threshold" => {
@@ -375,6 +397,13 @@ impl AZenithConfig {
             }
             "bypass_chg_threshold_enabled" => {
                 self.bypass_chg_threshold_enabled = parse_b(key, val)?;
+            }
+            "auto_cutoff_charging" => self.auto_cutoff_charging = parse_b(key, val)?,
+            "auto_cutoff_threshold" => {
+                self.auto_cutoff_threshold = val
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid i32 for auto_cutoff_threshold: {val}"))?;
             }
             _ => return Err(format!("unknown config key: {key}")),
         }
@@ -688,6 +717,20 @@ impl AZenithConfig {
                 }
                 false
             }
+            "persist.sys.azenithconf.sfimage" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.sf_image = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.touchrate" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.touch_rate = b;
+                    return true;
+                }
+                false
+            }
             "persist.sys.azenithconf.bypasschg" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.bypass_chg = b;
@@ -709,6 +752,20 @@ impl AZenithConfig {
             "persist.sys.azenithconf.bypasschgthresholdenabled" => {
                 if let Some(b) = parse_bool_flexible(val) {
                     self.bypass_chg_threshold_enabled = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.autocutoff" => {
+                if let Some(b) = parse_bool_flexible(val) {
+                    self.auto_cutoff_charging = b;
+                    return true;
+                }
+                false
+            }
+            "persist.sys.azenithconf.autocutoffthreshold" => {
+                if let Ok(v) = val.parse::<i32>() {
+                    self.auto_cutoff_threshold = v;
                     return true;
                 }
                 false
@@ -1131,5 +1188,48 @@ mod tests {
         assert!(!legacy.ue4_affinity);
         assert!(!legacy.gaming_memory);
         assert!(!legacy.gaming_io);
+    }
+
+    #[test]
+    fn auto_cutoff_and_display_prefs_round_trip() {
+        let mut cfg = AZenithConfig::default();
+        assert!(!cfg.auto_cutoff_charging);
+        assert_eq!(cfg.auto_cutoff_threshold, 80);
+        assert!(!cfg.sf_image);
+        assert!(!cfg.touch_rate);
+
+        cfg.set_key("auto_cutoff_charging", "1").unwrap();
+        cfg.set_key("auto_cutoff_threshold", "95").unwrap();
+        cfg.set_key("sf_image", "true").unwrap();
+        cfg.set_key("touch_rate", "on").unwrap();
+
+        assert_eq!(cfg.get_key("auto_cutoff_charging").unwrap(), "true");
+        assert_eq!(cfg.get_key("auto_cutoff_threshold").unwrap(), "95");
+        assert_eq!(cfg.get_key("sf_image").unwrap(), "true");
+        assert_eq!(cfg.get_key("touch_rate").unwrap(), "true");
+
+        let json = serde_json::to_string(&cfg).unwrap();
+        let parsed: AZenithConfig = serde_json::from_str(&json).unwrap();
+        assert!(parsed.auto_cutoff_charging);
+        assert_eq!(parsed.auto_cutoff_threshold, 95);
+        assert!(parsed.sf_image);
+        assert!(parsed.touch_rate);
+
+        let mut prop_cfg = AZenithConfig::default();
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.autocutoff", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.autocutoffthreshold", "90"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.sfimage", "1"));
+        assert!(prop_cfg.apply_legacy_prop("persist.sys.azenithconf.touchrate", "1"));
+        assert!(prop_cfg.auto_cutoff_charging);
+        assert_eq!(prop_cfg.auto_cutoff_threshold, 90);
+        assert!(prop_cfg.sf_image);
+        assert!(prop_cfg.touch_rate);
+
+        // Older configs keep the feature off and a sensible threshold.
+        let legacy: AZenithConfig = serde_json::from_str(r#"{"bypass_chg": true}"#).unwrap();
+        assert!(!legacy.auto_cutoff_charging);
+        assert_eq!(legacy.auto_cutoff_threshold, 80);
+        assert!(!legacy.sf_image);
+        assert!(!legacy.touch_rate);
     }
 }

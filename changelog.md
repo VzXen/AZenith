@@ -1,3 +1,12 @@
+## Stellarium 5.7.1
+### • Changelog
+- Added Auto Cut-Off Charging to the Bypass Charging screen as a separate feature: pick any level from 50% to 100%, charging stops there and resumes automatically once the battery drops below it
+- Auto Cut-Off only works while charging outside a game and outside the Performance profile; it uses `/proc/mtk_battery_cmd/en_power_path` and releases the node on unplug, toggle-off, daemon stop, module disable and uninstall
+- Added the SurfaceFlinger Image Pipeline toggle: composition and render-presentation tuning that is separate from SF Latency and the color scheme
+- Added the High Touch Polling Rate toggle: flips the ROM's `high_touch_polling_rate_enable` setting live and on boot, and stays hidden-but-safe on ROMs without that row
+- SurfaceFlinger tuning does not raise in-game FPS because games render their own frames; it only lowers present latency and composition overhead
+
+
 ## Stellarium 5.7.0
 ### • Changelog
 - GPU Power Cap and per-game GPU Cap now select an exact clock in MHz instead of a percentage, and the list is read from the real kernel OPP table (Helio G99: 1750, 1700, 1650, 1500, 1400, 1300, 1100, 1003)

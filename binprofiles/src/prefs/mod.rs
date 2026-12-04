@@ -770,6 +770,92 @@ fn apply_logd(kill_logd: bool) {
     }
 }
 
+fn parse_pref_flag(raw: &str) -> Option<bool> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "1" | "true" | "on" | "yes" => Some(true),
+        "0" | "false" | "off" | "no" => Some(false),
+        _ => None,
+    }
+}
+
+/// SurfaceFlinger composition/render pipeline tuning. `apply_surfaceflinger`
+/// owns the phase-offset (latency) keys, so this only touches keys it does not
+/// write. Safe to call on every boot and on toggle.
+pub fn apply_sf_image(override_value: Option<&str>) {
+    let enabled = override_value
+        .and_then(parse_pref_flag)
+        .unwrap_or_else(|| cfg().sf_image);
+    let sf_running = Command::new("getprop")
+        .arg("init.svc.surfaceflinger")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "running")
+        .unwrap_or(false);
+    if !sf_running {
+        if enabled {
+            log_info("SurfaceFlinger is not running, skipping image pipeline");
+        }
+        return;
+    }
+
+    log_info(if enabled {
+        "Applying SurfaceFlinger Image Pipeline"
+    } else {
+        "Restoring SurfaceFlinger Image Pipeline"
+    });
+
+    // Opt-in: unsynchronized buffer latching lowers present latency at the
+    // cost of a small tearing risk in rare cases.
+    let latch = if enabled { "1" } else { "0" };
+    resetprop("debug.sf.latch_unsignaled", latch);
+    resetprop("debug.sf.auto_latch_unsignaled", latch);
+    // Re-assert the stock GPU-composition backpressure and hint manager so a
+    // previous experiment cannot leak into the next boot.
+    resetprop("debug.sf.enable_gl_backpressure", "1");
+    resetprop("debug.hwui.use_hint_manager", "true");
+}
+
+/// Transsion/MediaTek high touch polling rate. The knob is a Settings row, not
+/// a sysfs node, so guard on the row existing and only write on change.
+pub fn apply_touch_rate(override_value: Option<&str>) {
+    let enabled = override_value
+        .and_then(parse_pref_flag)
+        .unwrap_or_else(|| cfg().touch_rate);
+    let current = match Command::new("settings")
+        .args(["get", "system", "high_touch_polling_rate_enable"])
+        .output()
+    {
+        Ok(out) => String::from_utf8_lossy(&out.stdout).trim().to_string(),
+        Err(_) => {
+            if enabled {
+                log_info("High touch polling rate is not available on this device");
+            }
+            return;
+        }
+    };
+
+    // `null` means the ROM never defined the row; leave the device alone.
+    if current.is_empty() || current == "null" {
+        if enabled {
+            log_info("High touch polling rate is not available on this device");
+        }
+        return;
+    }
+
+    let target = if enabled { "1" } else { "0" };
+    if current == target {
+        return;
+    }
+
+    log_info(if enabled {
+        "Applying high touch polling rate"
+    } else {
+        "Restoring high touch polling rate"
+    });
+    let _ = Command::new("settings")
+        .args(["put", "system", "high_touch_polling_rate_enable", target])
+        .status();
+}
+
 pub fn prefsettings() -> bool {
     let c = cfg();
 
@@ -796,6 +882,9 @@ pub fn prefsettings() -> bool {
     if c.sfl {
         apply_surfaceflinger();
     }
+
+    apply_sf_image(None);
+    apply_touch_rate(None);
 
     if c.disable_thermal && !c.external_thermal {
         apply_disable_thermal();

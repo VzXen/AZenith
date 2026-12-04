@@ -43,6 +43,10 @@
     <string name="bypass_threshold_enabled">Use charging threshold</string>
     <string name="bypass_threshold_enabled_desc">When off, bypass starts as soon as the charger is connected</string>
     <string name="bypass_threshold_presets">Quick presets</string>
+    <string name="auto_cutoff_charging">Auto Cut-Off Charging</string>
+    <string name="auto_cutoff_charging_desc">Stop charging at a set level and resume below it. Works outside gaming and Performance mode, independent from bypass charging</string>
+    <string name="auto_cutoff_threshold">Cut-Off Level</string>
+    <string name="auto_cutoff_threshold_desc">Charging stops at this level and resumes when the battery drops below it</string>
     <string name="check_root_access">Check Root Access</string>
     <string name="color_blue">Blue</string>
     <string name="color_blue_desc">Adjust blue channel intensity</string>
@@ -480,6 +484,10 @@
     <string name="settings">Settings</string>
     <string name="sfl_latency">SurfaceFlinger Latency</string>
     <string name="sfl_latency_desc">Optimize SurfaceFlinger parameters to reduce display latency and improve touch response</string>
+    <string name="sf_image">SurfaceFlinger Image Pipeline</string>
+    <string name="sf_image_desc">Tune composition and render presentation for smoother frames. Separate from the color scheme and not a game FPS booster</string>
+    <string name="touch_rate">High Touch Polling Rate</string>
+    <string name="touch_rate_desc">Enable the ROM\'s high touch sampling rate setting for faster touch reporting. Device dependent</string>
     <string name="show_icon">Show App Icon on Home Screen</string>
     <string name="show_toast">Show Toast Notifications</string>
     <string name="status_active">Active</string>

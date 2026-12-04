@@ -535,8 +535,9 @@ pub fn apply_prelaunch_game(ctx: &mut DaemonContext, pkg: &str) {
         ctx.render.manual_sidepanel_shown = true;
     }
 
-    // 3. Apply dynamic bypass charging & update gameinfo.
+    // 3. Apply dynamic bypass charging, auto cut-off & update gameinfo.
     crate::bypass::handle_dynamic_bypass(ctx);
+    crate::bypass::handle_auto_cutoff(ctx);
     update_game_info(ctx);
     ctx.need_profile_checkup = false;
 

@@ -103,23 +103,28 @@ import zx.azenith.ui.util.RootUtils
  * carry no keys of their own.
  *
  * Portrait is one list: info(0) illustration(1) enable(2) threshold(3)
- * compatibility(4).
+ * auto-cutoff switch(4) auto-cutoff threshold(5) compatibility(6).
  */
 private val BYPASS_ROW_ITEMS: Map<String, Int> = mapOf(
-    "bypass.compat" to 4,
+    "bypass.compat" to 6,
     "bypass.enable" to 2,
-    "bypass.threshold" to 3,)
+    "bypass.threshold" to 3,
+    "bypass.autocutoff" to 4,
+    "bypass.autothreshold" to 5,)
 
 /**
  * Landscape splits the screen in two lists, so each has its own index space.
  * Left: illustration(0) -- no searchable rows.
- * Right: info(0) enable(1) threshold(2) compatibility(3).
+ * Right: info(0) enable(1) threshold(2) auto-cutoff switch(3)
+ * auto-cutoff threshold(4) compatibility(5).
  */
 private val BYPASS_LEFT_ITEMS: Map<String, Int> = emptyMap()
 private val BYPASS_RIGHT_ITEMS: Map<String, Int> = mapOf(
     "bypass.enable" to 1,
     "bypass.threshold" to 2,
-    "bypass.compat" to 3
+    "bypass.autocutoff" to 3,
+    "bypass.autothreshold" to 4,
+    "bypass.compat" to 5
 )
 
 @Composable
@@ -156,6 +161,8 @@ fun BypassChargeScreen(navController: NavController) {
     var bypassChgState by remember { mutableStateOf<Boolean?>(null) }
     var thresholdValue by remember { mutableStateOf<Float?>(null) }
     var thresholdEnabled by remember { mutableStateOf<Boolean?>(null) }
+    var autoCutoffEnabled by remember { mutableStateOf<Boolean?>(null) }
+    var autoCutoffThreshold by remember { mutableStateOf<Float?>(null) }
     
     val isUnsupported = bypassPath == "UNSUPPORTED"
     val isNeedSetup = bypassPath == "NEED_SETUP"
@@ -173,6 +180,8 @@ fun BypassChargeScreen(navController: NavController) {
             thresholdValue = cfg.bypassChgThreshold.toFloat().coerceIn(20f, 50f)
             thresholdEnabled = cfg.bypassChgThresholdEnabled
             bypassChgState = cfg.bypassChg
+            autoCutoffEnabled = cfg.autoCutoffCharging
+            autoCutoffThreshold = cfg.autoCutoffThreshold.toFloat().coerceIn(50f, 100f)
         }
     }
 
@@ -209,6 +218,27 @@ fun BypassChargeScreen(navController: NavController) {
         thresholdValue = preset.toFloat()
         writeScope.launch(Dispatchers.IO) {
             ConfigUtils.setInt("bypass_chg_threshold", preset)
+        }
+    }
+    val onToggleAutoCutoff: (Boolean) -> Unit = { isChecked ->
+        autoCutoffEnabled = isChecked
+        writeScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("auto_cutoff_charging", isChecked)
+        }
+    }
+    val onAutoThresholdChange: (Float) -> Unit = { newValue ->
+        autoCutoffThreshold = newValue.roundToInt().toFloat().coerceIn(50f, 100f)
+    }
+    val onAutoThresholdFinished: (Float) -> Unit = { currentVal ->
+        val finalValue = autoCutoffThreshold ?: currentVal
+        writeScope.launch(Dispatchers.IO) {
+            ConfigUtils.setInt("auto_cutoff_threshold", finalValue.toInt())
+        }
+    }
+    val onAutoThresholdPreset: (Int) -> Unit = { preset ->
+        autoCutoffThreshold = preset.toFloat()
+        writeScope.launch(Dispatchers.IO) {
+            ConfigUtils.setInt("auto_cutoff_threshold", preset)
         }
     }
 
@@ -275,11 +305,17 @@ fun BypassChargeScreen(navController: NavController) {
                         bypassChgState = bypassChgState,
                         thresholdValue = thresholdValue,
                         thresholdEnabled = thresholdEnabled,
+                        autoCutoffEnabled = autoCutoffEnabled,
+                        autoCutoffThreshold = autoCutoffThreshold,
                         onToggle = onToggleBypass,
                         onToggleThreshold = onToggleThreshold,
                         onThresholdChange = onThresholdChange,
                         onThresholdFinished = onThresholdFinished,
                         onThresholdPreset = onThresholdPreset,
+                        onToggleAutoCutoff = onToggleAutoCutoff,
+                        onAutoThresholdChange = onAutoThresholdChange,
+                        onAutoThresholdFinished = onAutoThresholdFinished,
+                        onAutoThresholdPreset = onAutoThresholdPreset,
                         onOpenCheck = { navController.navigate("bypasschg_check") }
                     )
                 }
@@ -313,11 +349,17 @@ fun BypassChargeScreen(navController: NavController) {
                     bypassChgState = bypassChgState,
                     thresholdValue = thresholdValue,
                     thresholdEnabled = thresholdEnabled,
+                    autoCutoffEnabled = autoCutoffEnabled,
+                    autoCutoffThreshold = autoCutoffThreshold,
                     onToggle = onToggleBypass,
                     onToggleThreshold = onToggleThreshold,
                     onThresholdChange = onThresholdChange,
                     onThresholdFinished = onThresholdFinished,
                     onThresholdPreset = onThresholdPreset,
+                    onToggleAutoCutoff = onToggleAutoCutoff,
+                    onAutoThresholdChange = onAutoThresholdChange,
+                    onAutoThresholdFinished = onAutoThresholdFinished,
+                    onAutoThresholdPreset = onAutoThresholdPreset,
                     onOpenCheck = { navController.navigate("bypasschg_check") }
                 )
             }
@@ -377,6 +419,12 @@ private fun LazyListScope.bypassOptionItems(
     onThresholdChange: (Float) -> Unit,
     onThresholdFinished: (Float) -> Unit,
     onThresholdPreset: (Int) -> Unit,
+    autoCutoffEnabled: Boolean?,
+    autoCutoffThreshold: Float?,
+    onToggleAutoCutoff: (Boolean) -> Unit,
+    onAutoThresholdChange: (Float) -> Unit,
+    onAutoThresholdFinished: (Float) -> Unit,
+    onAutoThresholdPreset: (Int) -> Unit,
     onOpenCheck: () -> Unit
 ) {
     item {
@@ -575,6 +623,198 @@ private fun LazyListScope.bypassOptionItems(
                                     OutlinedButton(
                                         onClick = { onThresholdPreset(preset) },
                                         enabled = !isUnsupported && thresholdEnabled != false,
+                                        modifier = Modifier.weight(1f),
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            containerColor = if (selected) colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
+                                        )
+                                    ) {
+                                        Text(
+                                            text = "$preset%",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (!isNeedSetup) {
+        item {
+            autoCutoffEnabled?.let { cutoffOn ->
+                ExpressiveList(
+                    content = listOf {
+                        JumpRow(activeId = jumpPulse, entryId = "bypass.autocutoff") {
+                            ExpressiveSwitchItem(
+                                icon = Icons.Filled.BatteryChargingFull,
+                                title = stringResource(R.string.auto_cutoff_charging),
+                                summary = if (isUnsupported) stringResource(R.string.bypass_not_supported)
+                                          else stringResource(R.string.auto_cutoff_charging_desc),
+                                checked = cutoffOn,
+                                enabled = !isUnsupported,
+                                onCheckedChange = onToggleAutoCutoff
+                            )
+                        }
+                    }
+                )
+            } ?: SkeletonSettingsList(rowCount = 1)
+        }
+    }
+
+    if (!isNeedSetup) {
+        autoCutoffThreshold?.let { currentVal ->
+            item {
+                val colorScheme = MaterialTheme.colorScheme
+                val animatedSliderValue by animateFloatAsState(
+                    targetValue = currentVal,
+                    animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow),
+                    label = "AutoCutoffSliderAnimation"
+                )
+
+                val progress = (currentVal - 50f) / 50f
+                val animatedBarProgress by animateFloatAsState(
+                    targetValue = progress,
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 300f),
+                    label = "AutoCutoffBarProgress"
+                )
+
+                val cardAlpha = if (isUnsupported) 0.5f else 1f
+                val controlsEnabled = !isUnsupported && autoCutoffEnabled == true
+
+                JumpRow(activeId = jumpPulse, entryId = "bypass.autothreshold") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer(alpha = cardAlpha),
+                        shape = azShape(26.dp),
+                        color = colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    LeadingIcon(
+                                        icon = Icons.Rounded.BatteryChargingFull,
+                                        contentDescription = null
+                                    )
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    Text(
+                                        text = stringResource(R.string.auto_cutoff_threshold),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colorScheme.onSurface
+                                    )
+                                }
+
+                                Text(
+                                    text = stringResource(R.string.str_currentval_toint, currentVal.toInt()),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (controlsEnabled) colorScheme.primary else colorScheme.outline
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = stringResource(R.string.auto_cutoff_threshold_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.outline
+                            )
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.BottomCenter
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(8.dp)
+                                        .clip(azShape(4.dp))
+                                        .background(colorScheme.surfaceContainerHighest)
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(animatedBarProgress)
+                                        .height(8.dp)
+                                        .align(Alignment.CenterStart)
+                                        .clip(azShape(4.dp))
+                                        .background(
+                                            if (!controlsEnabled) {
+                                                SolidColor(colorScheme.outline)
+                                            } else {
+                                                Brush.horizontalGradient(
+                                                    listOf(colorScheme.primary.copy(alpha = 0.6f), colorScheme.primary)
+                                                )
+                                            }
+                                        )
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            ZenithSlider(
+                                value = animatedSliderValue,
+                                enabled = controlsEnabled,
+                                onValueChange = onAutoThresholdChange,
+                                onValueChangeFinished = { onAutoThresholdFinished(currentVal) },
+                                valueRange = 50f..100f,
+                                steps = 49,
+                                accent = if (controlsEnabled) colorScheme.primary else colorScheme.outline,
+                                modifier = Modifier.fillMaxWidth().height(40.dp)
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "50%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "100%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Text(
+                                text = stringResource(R.string.bypass_threshold_presets),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colorScheme.onSurfaceVariant
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(70, 80, 90, 95).forEach { preset ->
+                                    val selected = currentVal.roundToInt() == preset
+                                    OutlinedButton(
+                                        onClick = { onAutoThresholdPreset(preset) },
+                                        enabled = controlsEnabled,
                                         modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
                                         colors = ButtonDefaults.outlinedButtonColors(

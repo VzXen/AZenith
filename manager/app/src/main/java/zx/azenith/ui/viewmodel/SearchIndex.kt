@@ -553,6 +553,24 @@ object SearchIndex {
             requires = listOf(SearchRequirement.BypassSupported)
         ),
         SearchEntry(
+            id = "bypass.autocutoff",
+            titleRes = R.string.auto_cutoff_charging,
+            summaryRes = R.string.auto_cutoff_charging_desc,
+            icon = Icons.Rounded.BatteryChargingFull,
+            group = SearchGroup.Bypass,
+            target = SearchTarget.Route("bypasschg"),
+            requires = listOf(SearchRequirement.BypassSupported)
+        ),
+        SearchEntry(
+            id = "bypass.autothreshold",
+            titleRes = R.string.auto_cutoff_threshold,
+            summaryRes = R.string.auto_cutoff_threshold_desc,
+            icon = Icons.Rounded.BatteryChargingFull,
+            group = SearchGroup.Bypass,
+            target = SearchTarget.Route("bypasschg"),
+            requires = listOf(SearchRequirement.BypassSupported)
+        ),
+        SearchEntry(
             id = "bypass.compat",
             titleRes = R.string.CompatibilityCheck,
             summaryRes = R.string.CompatibilityCheck_desc,
@@ -609,6 +627,22 @@ object SearchIndex {
             titleRes = R.string.sfl_latency,
             summaryRes = R.string.sfl_latency_desc,
             icon = Icons.Rounded.Tune,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.sf_image",
+            titleRes = R.string.sf_image,
+            summaryRes = R.string.sf_image_desc,
+            icon = Icons.Rounded.Image,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.touch_rate",
+            titleRes = R.string.touch_rate,
+            summaryRes = R.string.touch_rate_desc,
+            icon = Icons.Rounded.TouchApp,
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced")
         ),

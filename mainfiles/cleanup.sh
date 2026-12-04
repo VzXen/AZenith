@@ -18,6 +18,9 @@
 
 cleanup_modules() {
 
+    # Auto Cut-Off Charging may still hold the power path at 0.
+    [ -e /proc/mtk_battery_cmd/en_power_path ] && echo 1 > /proc/mtk_battery_cmd/en_power_path 2>/dev/null
+
     resetprop | awk -F'[][]' '/persist\.sys\.azenith/ {print $2}' | while read -r prop; do
         resetprop -p --delete "$prop"
     done

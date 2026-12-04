@@ -302,6 +302,8 @@ impl Default for ProfileState {
 #[derive(Debug, Clone, Default)]
 pub struct BypassState {
     pub bypass_applied: bool,
+    /// Auto Cut-Off Charging currently holds `en_power_path` at 0.
+    pub auto_cutoff_applied: bool,
 }
 
 /// Game-related state (detected game, PIDs)

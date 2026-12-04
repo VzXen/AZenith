@@ -119,6 +119,29 @@ pub const BYPASS_LIST: [BypassNode; 78] = [
 #[allow(dead_code)]
 pub const BYPASS_LIST_SIZE: usize = BYPASS_LIST.len();
 
+/// Auto Cut-Off Charging writes only this node. It is intentionally separate
+/// from the bypass-charging table so the two features never fight over the
+/// same file; arbitration happens in `handle_auto_cutoff`.
+pub const AUTO_CUTOFF_NODE: &str = "/proc/mtk_battery_cmd/en_power_path";
+
+/// Charger presence must be independent from `battery/status`: once auto
+/// cut-off works the battery reports `Discharging` even while the cable is
+/// still connected, so `status` cannot drive the resume logic.
+fn charger_online() -> bool {
+    const ONLINE_NODES: [&str; 4] = [
+        "/sys/class/power_supply/charger/online",
+        "/sys/class/power_supply/mtk-master-charger/online",
+        "/sys/class/power_supply/usb/online",
+        "/sys/class/power_supply/ac/online",
+    ];
+    for path in ONLINE_NODES {
+        if fileops::exists(path) {
+            return fileops::read_int(path).unwrap_or(0) != 0;
+        }
+    }
+    false
+}
+
 // ---------------------------------------------------------------------------
 // echo_to_file
 // ---------------------------------------------------------------------------
@@ -1573,6 +1596,107 @@ pub fn handle_dynamic_bypass(ctx: &mut DaemonContext) {
 
     if bypass_before != ctx.bypass.bypass_applied && ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
         crate::config::state::save_daemon_state(ctx);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// handle_auto_cutoff
+// ---------------------------------------------------------------------------
+
+/// Auto Cut-Off Charging is a separate feature from bypass charging: it stops
+/// normal charging at a user-selected battery level and resumes it as soon as
+/// the level drops back below that value. It only acts outside gaming and the
+/// Performance profile, and never while bypass charging is applied because the
+/// bypass path may itself be `en_power_path`.
+pub fn handle_auto_cutoff(ctx: &mut DaemonContext) {
+    let node = AUTO_CUTOFF_NODE;
+
+    if !fileops::exists(node) {
+        ctx.bypass.auto_cutoff_applied = false;
+        return;
+    }
+
+    // Feature off: release a cutoff we may have applied, then stop writing.
+    if !ctx.config.auto_cutoff_charging {
+        if ctx.bypass.auto_cutoff_applied {
+            if echo_to_file(node, "1", 0) == 0 {
+                ctx.bypass.auto_cutoff_applied = false;
+                log_info!("bypass", "auto cutoff released reason=feature_off");
+            }
+        }
+        return;
+    }
+
+    // Bypass charging owns the charger while it is applied. If it drives a
+    // different node, restore our power path so bypass can actually feed the
+    // board; if it drives the same node, never write a competing value.
+    if ctx.bypass.bypass_applied {
+        if ctx.bypass.auto_cutoff_applied
+            && ctx.config_bypasspath_str() != AUTO_CUTOFF_NODE
+            && echo_to_file(node, "1", 0) == 0
+        {
+            log_info!("bypass", "auto cutoff released reason=bypass");
+        }
+        ctx.bypass.auto_cutoff_applied = false;
+        return;
+    }
+
+    // Only for normal charging: not in a game and not in Performance mode.
+    let gaming = ctx.game.gamestart.is_some()
+        || ctx.profile.cur_mode == ProfileMode::PerformanceProfile;
+    if gaming {
+        if ctx.bypass.auto_cutoff_applied {
+            if echo_to_file(node, "1", 0) == 0 {
+                ctx.bypass.auto_cutoff_applied = false;
+                log_info!("bypass", "auto cutoff released reason=gaming");
+            }
+        }
+        return;
+    }
+
+    if !charger_online() {
+        if ctx.bypass.auto_cutoff_applied {
+            if echo_to_file(node, "1", 0) == 0 {
+                ctx.bypass.auto_cutoff_applied = false;
+                log_info!("bypass", "auto cutoff released reason=unplugged");
+            }
+        }
+        return;
+    }
+
+    let battery = ctx.current_system_cache.battery_level;
+    if battery < 0 {
+        return;
+    }
+    let threshold = ctx.config.auto_cutoff_threshold.clamp(50, 100);
+
+    if battery >= threshold {
+        if !ctx.bypass.auto_cutoff_applied && echo_to_file(node, "0", 0) == 0 {
+            ctx.bypass.auto_cutoff_applied = true;
+            log_info!(
+                "bypass",
+                "auto cutoff engaged battery={} threshold={}",
+                battery,
+                threshold
+            );
+        }
+    } else if ctx.bypass.auto_cutoff_applied && echo_to_file(node, "1", 0) == 0 {
+        ctx.bypass.auto_cutoff_applied = false;
+        log_info!(
+            "bypass",
+            "auto cutoff resumed battery={} threshold={}",
+            battery,
+            threshold
+        );
+    }
+}
+
+/// Release the auto cut-off node without needing a `DaemonContext`. Used on
+/// daemon start/stop, module disable and uninstall so the device can always
+/// charge normally after Stellarium is gone.
+pub fn restore_auto_cutoff() {
+    if fileops::exists(AUTO_CUTOFF_NODE) {
+        let _ = echo_to_file(AUTO_CUTOFF_NODE, "1", 0);
     }
 }
 

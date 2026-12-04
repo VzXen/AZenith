@@ -95,12 +95,16 @@ data class AZenithConfig(
     @SerialName("use_fpsgo") val useFpsgo: Boolean = false,
     val fpsged: Boolean = false,
     @SerialName("ged_aniso") val gedAniso: Boolean = false,
+    @SerialName("sf_image") val sfImage: Boolean = false,
+    @SerialName("touch_rate") val touchRate: Boolean = false,
 
     // Bypass Charging
     @SerialName("bypass_chg") val bypassChg: Boolean = false,
     @SerialName("bypass_path") val bypassPath: String = "NEED_SETUP",
     @SerialName("bypass_chg_threshold") val bypassChgThreshold: Int = 20,
-    @SerialName("bypass_chg_threshold_enabled") val bypassChgThresholdEnabled: Boolean = true
+    @SerialName("bypass_chg_threshold_enabled") val bypassChgThresholdEnabled: Boolean = true,
+    @SerialName("auto_cutoff_charging") val autoCutoffCharging: Boolean = false,
+    @SerialName("auto_cutoff_threshold") val autoCutoffThreshold: Int = 80
 )
 
 object ConfigUtils {
@@ -291,10 +295,14 @@ object ConfigUtils {
             "use_fpsgo", "persist.sys.azenithconf.usefpsgo" -> "use_fpsgo"
             "fpsged", "persist.sys.azenithconf.fpsged" -> "fpsged"
             "ged_aniso", "persist.sys.azenithconf.gedaniso" -> "ged_aniso"
+            "sf_image", "persist.sys.azenithconf.sfimage" -> "sf_image"
+            "touch_rate", "persist.sys.azenithconf.touchrate" -> "touch_rate"
             "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "bypass_chg"
             "bypass_path", "persist.sys.azenithconf.bypasspath" -> "bypass_path"
             "bypass_chg_threshold", "persist.sys.azenithconf.bypasschgthreshold" -> "bypass_chg_threshold"
             "bypass_chg_threshold_enabled", "persist.sys.azenithconf.bypasschgthresholdenabled" -> "bypass_chg_threshold_enabled"
+            "auto_cutoff_charging", "persist.sys.azenithconf.autocutoff" -> "auto_cutoff_charging"
+            "auto_cutoff_threshold", "persist.sys.azenithconf.autocutoffthreshold" -> "auto_cutoff_threshold"
             else -> null
         }
     }
@@ -351,10 +359,14 @@ object ConfigUtils {
             "use_fpsgo" -> cfg.useFpsgo.toString()
             "fpsged" -> cfg.fpsged.toString()
             "ged_aniso" -> cfg.gedAniso.toString()
+            "sf_image" -> cfg.sfImage.toString()
+            "touch_rate" -> cfg.touchRate.toString()
             "bypass_chg" -> cfg.bypassChg.toString()
             "bypass_path" -> cfg.bypassPath
             "bypass_chg_threshold" -> cfg.bypassChgThreshold.toString()
             "bypass_chg_threshold_enabled" -> cfg.bypassChgThresholdEnabled.toString()
+            "auto_cutoff_charging" -> cfg.autoCutoffCharging.toString()
+            "auto_cutoff_threshold" -> cfg.autoCutoffThreshold.toString()
             else -> ""
         }
     }
@@ -412,10 +424,14 @@ object ConfigUtils {
             "use_fpsgo" -> cfg.copy(useFpsgo = parseFlexibleBool(valStr))
             "fpsged" -> cfg.copy(fpsged = parseFlexibleBool(valStr))
             "ged_aniso" -> cfg.copy(gedAniso = parseFlexibleBool(valStr))
+            "sf_image" -> cfg.copy(sfImage = parseFlexibleBool(valStr))
+            "touch_rate" -> cfg.copy(touchRate = parseFlexibleBool(valStr))
             "bypass_chg" -> cfg.copy(bypassChg = parseFlexibleBool(valStr))
             "bypass_path" -> cfg.copy(bypassPath = valStr)
             "bypass_chg_threshold" -> cfg.copy(bypassChgThreshold = valStr.trim().toIntOrNull() ?: 20)
             "bypass_chg_threshold_enabled" -> cfg.copy(bypassChgThresholdEnabled = parseFlexibleBool(valStr))
+            "auto_cutoff_charging" -> cfg.copy(autoCutoffCharging = parseFlexibleBool(valStr))
+            "auto_cutoff_threshold" -> cfg.copy(autoCutoffThreshold = valStr.trim().toIntOrNull() ?: 80)
             else -> cfg
         }
     }

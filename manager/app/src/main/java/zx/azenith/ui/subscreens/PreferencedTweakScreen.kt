@@ -107,6 +107,8 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.sched_tunes" to 2,
     "prefs.section" to 1,
     "prefs.sfl" to 2,
+    "prefs.sf_image" to 2,
+    "prefs.touch_rate" to 2,
     "prefs.thermals" to 2,
     "prefs.external_thermal" to 2,
     "prefs.trace" to 2,
@@ -150,6 +152,8 @@ fun PreferenceTweakScreen(navController: NavController) {
     var gamingMemory by remember { mutableStateOf<Boolean?>(null) }
     var gamingIo by remember { mutableStateOf<Boolean?>(null) }
     var waltTunes by remember { mutableStateOf<Boolean?>(null) }
+    var sfImageState by remember { mutableStateOf<Boolean?>(null) }
+    var touchRateState by remember { mutableStateOf<Boolean?>(null) }
     var DTraces by remember { mutableStateOf<Boolean?>(null) }
     var dlogcat by remember { mutableStateOf<Boolean?>(null) }
     var distherm by remember { mutableStateOf<Boolean?>(null) }
@@ -175,6 +179,8 @@ fun PreferenceTweakScreen(navController: NavController) {
         gamingMemory = cfg.gamingMemory
         gamingIo = cfg.gamingIo
         waltTunes = cfg.walttunes
+        sfImageState = cfg.sfImage
+        touchRateState = cfg.touchRate
         DTraces = cfg.disableTrace
         dlogcat = cfg.killLogd
         distherm = cfg.disableThermal
@@ -182,7 +188,8 @@ fun PreferenceTweakScreen(navController: NavController) {
         // Capture baselines after all values are loaded
         if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
             malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
-            waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
+            waltTunes != null && sfImageState != null && touchRateState != null &&
+            DTraces != null && dlogcat != null && distherm != null) {
             RebootManager.captureBaselineOnce("pref_schedtunes", schedTunes!!)
             RebootManager.captureBaselineOnce("pref_SFL", sflstate!!)
             RebootManager.captureBaselineOnce("pref_justintime", jitstate!!)
@@ -262,7 +269,8 @@ fun PreferenceTweakScreen(navController: NavController) {
                         item {
                             if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
                                 malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
-                                waltTunes != null && DTraces != null && dlogcat != null && distherm != null) {
+                                waltTunes != null && sfImageState != null && touchRateState != null &&
+                                DTraces != null && dlogcat != null && distherm != null) {
 
                                 val isMediaTek   = socType == "mediatek"
                                 val isSnapdragon = socType == "qualcomm"
@@ -333,6 +341,40 @@ fun PreferenceTweakScreen(navController: NavController) {
                                                                             }
                                                                         }
                                                                     )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.sf_image") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Image,
+                                        title = stringResource(R.string.sf_image),
+                                        summary = stringResource(R.string.sf_image_desc),
+                                        checked = sfImageState!!,
+                                        onCheckedChange = { isChecked ->
+                                            sfImageState = isChecked
+                                            ConfigUtils.setBool("sf_image", isChecked)
+                                            coroutineScope.launch(Dispatchers.IO) {
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings applysfimage ${if (isChecked) "1" else "0"}").exec()
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.touch_rate") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.TouchApp,
+                                        title = stringResource(R.string.touch_rate),
+                                        summary = stringResource(R.string.touch_rate_desc),
+                                        checked = touchRateState!!,
+                                        onCheckedChange = { isChecked ->
+                                            touchRateState = isChecked
+                                            ConfigUtils.setBool("touch_rate", isChecked)
+                                            coroutineScope.launch(Dispatchers.IO) {
+                                                Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings applytouchrate ${if (isChecked) "1" else "0"}").exec()
+                                            }
+                                        }
+                                    )
                                 }
                             }
                                 add {

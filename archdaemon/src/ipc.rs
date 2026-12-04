@@ -574,6 +574,18 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
         crate::bypass::handle_dynamic_bypass(ctx);
     }
 
+    if old_cfg.auto_cutoff_charging != new_cfg.auto_cutoff_charging
+        || old_cfg.auto_cutoff_threshold != new_cfg.auto_cutoff_threshold
+    {
+        log_info!(
+            "inotify",
+            "config.json auto cutoff updated enabled={} threshold={}",
+            new_cfg.auto_cutoff_charging,
+            new_cfg.auto_cutoff_threshold
+        );
+        crate::bypass::handle_auto_cutoff(ctx);
+    }
+
     if old_cfg.auto_mode != new_cfg.auto_mode {
         let ai_state = if new_cfg.auto_mode { "1" } else { "0" };
         let _ = crate::io::write2file(DAEMON_MODES, false, false, &format!("{ai_state}\n"));

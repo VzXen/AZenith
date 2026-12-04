@@ -25,6 +25,10 @@ until [ "$(getprop sys.boot_completed)" = "1" ]; do
     sleep 1
 done
 
+# Auto Cut-Off Charging: a previous run may have left the charger disabled.
+# Start from a normal power path; the daemon re-applies the cutoff if needed.
+[ -e /proc/mtk_battery_cmd/en_power_path ] && echo 1 > /proc/mtk_battery_cmd/en_power_path 2>/dev/null
+
 # Reset anti bootloop
 echo "BOOTCOUNT=0" > "$MODDIR/count.sh"
 
