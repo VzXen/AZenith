@@ -743,6 +743,7 @@ fun FloatingMonitorPill(
             "stacked" -> {
                 val metrics = buildList<Triple<String, String, Color>> {
                     if (cfg.showFps) add(Triple("FPS", fpsText, scheme.primary))
+                    if (cfg.showRefresh) add(Triple("HZ", "${state.currentRefreshRate} Hz", scheme.secondary))
                     if (cfg.showCpu) add(Triple("CPU", "${state.cpuLoad}%", scheme.primary))
                     if (cfg.showGpu) add(Triple("GPU", "${state.gpuLoad}%", scheme.tertiary))
                     val tempLabel = when (cfg.tempSource) {
@@ -814,6 +815,7 @@ fun FloatingMonitorPill(
             "minimal" -> {
                 val segments = buildList<Pair<String, Color>> {
                     if (cfg.showFps) add("$fpsText FPS" to scheme.primary)
+                    if (cfg.showRefresh) add("${state.currentRefreshRate}Hz" to scheme.secondary)
                     if (cfg.showCpu) add("CPU ${state.cpuLoad}%" to scheme.onSurface)
                     if (cfg.showGpu) add("GPU ${state.gpuLoad}%" to scheme.tertiary)
                     val tempLabel = when (cfg.tempSource) {
@@ -888,6 +890,16 @@ fun FloatingMonitorPill(
                                 text = "$fpsText FPS",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = scheme.primary,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+
+                        if (cfg.showRefresh) {
+                            Text(
+                                text = "${state.currentRefreshRate}Hz",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = scheme.secondary,
                                 maxLines = 1,
                                 softWrap = false
                             )

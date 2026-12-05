@@ -24,7 +24,12 @@ pub fn initialize() {
         write_lock("0", &format!("/proc/sys/kernel/{}", param));
     }
     let _ = Command::new("sync").status();
-    
+
+    // Probe the Vulkan driver before the renderer is restored. HWUI Vulkan is
+    // only offered when this device can actually give it the two queues it
+    // requests; `ro.hwui.use_vulkan` alone is not a safety guarantee.
+    crate::utils::vulkan::refresh_probe();
+
     // Display / SurfaceFlinger config
     let scheme = &cfg().scheme_config;
     if scheme != "1000 1000 1000 1000" && !scheme.is_empty() {

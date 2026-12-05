@@ -836,6 +836,11 @@ fun MainScreen(fromTileType: String? = null) {
                             ExperimentalScreen(navController)
                         }
                     }
+                    composable("devicecapabilities") {
+                        zx.azenith.ui.component.ScreenWrapper(navController = navController, animatedVisibilityScope = this) {
+                            DeviceCapabilitiesScreen(navController)
+                        }
+                    }
                     // One screen for every tab; the scope argument is what keeps a
                     // Tweaks search out of Settings and the other way round.
                     composable(

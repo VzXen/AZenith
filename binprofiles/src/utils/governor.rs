@@ -238,11 +238,15 @@ pub fn init_maligpu_governor() {
     log_info("gpu", "mali governor init complete");
 }
 
+fn vulkan_hwui_enabled() -> bool {
+    // Prefer the boot-time driver probe. The ROM flag alone says what the
+    // vendor intended, not whether this GPU can give HWUI its two queues.
+    crate::utils::vulkan::cached_vulkan_enabled()
+        .unwrap_or_else(|| getprop("ro.hwui.use_vulkan").eq_ignore_ascii_case("true"))
+}
+
 pub fn setrender(renderer: &str) {
-    let effective = archconfig::normalize_renderer(
-        renderer,
-        getprop("ro.hwui.use_vulkan").eq_ignore_ascii_case("true"),
-    );
+    let effective = archconfig::normalize_renderer(renderer, vulkan_hwui_enabled());
 
     // HWUI stopped reading these long ago. Clear them so an older build cannot
     // leave a property behind that claims a pipeline the device is not using.
@@ -269,10 +273,7 @@ pub fn setrender(renderer: &str) {
 
 pub fn init_renderer() {
     let requested = cfg().renderer.clone();
-    let effective = archconfig::normalize_renderer(
-        &requested,
-        getprop("ro.hwui.use_vulkan").eq_ignore_ascii_case("true"),
-    );
+    let effective = archconfig::normalize_renderer(&requested, vulkan_hwui_enabled());
 
     if effective.is_empty() {
         log_info("renderer", "renderer is default, skipping setup");

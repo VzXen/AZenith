@@ -90,6 +90,7 @@ fun isLauncherIconEnabled(context: Context): Boolean {
  */
 private val SETTINGS_ROW_ITEMS: Map<String, Int> = mapOf(
     "settings.about" to 6,
+    "settings.device_caps" to 2,
     "settings.disable_auto_mode" to 2,
     "settings.disable_tweak" to 2,
     "settings.experimental" to 3,
@@ -417,6 +418,19 @@ fun SettingsScreen(
                                                                                 checked = uiState.profileTimeout,
                                                                                 onCheckedChange = settingsViewModel::setProfileTimeout,
                                                                                 focusKey = "settings.profile_timeout",
+                                                                                focusIndex = 2
+                                                                            )
+                                    }
+                                },
+                                {
+                                    JumpRow(activeId = jumpPulse, entryId = "settings.device_caps") {
+                                        ExpressiveListItem(
+                                                                                onClick = { navController.navigate("devicecapabilities") },
+                                                                                headlineContent = { Text(stringResource(R.string.device_capabilities)) },
+                                                                                supportingContent = { Text(stringResource(R.string.device_capabilities_desc)) },
+                                                                                leadingContent = { LeadingIcon(icon = Icons.Rounded.Memory) },
+                                                                                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                                                                                focusKey = "settings.device_caps",
                                                                                 focusIndex = 2
                                                                             )
                                     }

@@ -302,6 +302,15 @@ object SearchIndex {
             target = SearchTarget.Pager("settings")
         ),
         SearchEntry(
+            id = "settings.device_caps",
+            titleRes = R.string.device_capabilities,
+            summaryRes = R.string.device_capabilities_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Settings,
+            target = SearchTarget.Route("devicecapabilities"),
+            keywordsRes = listOf(R.string.renderengine, R.string.refreshrates, R.string.thermalcore_service)
+        ),
+        SearchEntry(
             id = "settings.show_icon",
             titleRes = R.string.show_icon,
             icon = Icons.Rounded.AddHome,

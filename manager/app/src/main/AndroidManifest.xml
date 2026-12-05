@@ -70,6 +70,17 @@
         </service>
 
         <service
+            android:name=".TileService.RefreshRateTileService"
+            android:icon="@drawable/ic_refresh_rate"
+            android:label="@string/refreshrates"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".ui.gamespace.ZXSidePanelService"
             android:foregroundServiceType="specialUse"
             android:exported="false">

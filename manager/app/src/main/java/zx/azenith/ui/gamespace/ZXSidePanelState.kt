@@ -79,6 +79,7 @@ data class SidePanelLiveMonitorState(
     val enabled: Boolean = false,
     val layoutStyle: String = "line",
     val showFps: Boolean = true,
+    val showRefresh: Boolean = false,
     val showCpu: Boolean = true,
     val showGpu: Boolean = true,
     val showTemp: Boolean = false,
@@ -191,6 +192,7 @@ class ZXSidePanelStateHolder {
 
     var fpsCap by mutableIntStateOf(120)
     var currentFps by mutableIntStateOf(60)
+    var currentRefreshRate by mutableIntStateOf(60)
     var cpuLoad by mutableIntStateOf(24)
     var gpuLoad by mutableIntStateOf(18)
     var tempCelsius by mutableIntStateOf(36)
@@ -601,6 +603,7 @@ class ZXSidePanelStateHolder {
             enabled = prefs.getBoolean("${p}lm_enabled", false),
             layoutStyle = prefs.getString("${p}lm_style", "line") ?: "line",
             showFps = prefs.getBoolean("${p}lm_fps", true),
+            showRefresh = prefs.getBoolean("${p}lm_hz", false),
             showCpu = prefs.getBoolean("${p}lm_cpu", true),
             showGpu = prefs.getBoolean("${p}lm_gpu", true),
             showTemp = prefs.getBoolean("${p}lm_temp", false),
@@ -656,6 +659,7 @@ class ZXSidePanelStateHolder {
         editor.putBoolean("${p}lm_enabled", liveMonitor.enabled)
         editor.putString("${p}lm_style", liveMonitor.layoutStyle)
         editor.putBoolean("${p}lm_fps", liveMonitor.showFps)
+        editor.putBoolean("${p}lm_hz", liveMonitor.showRefresh)
         editor.putBoolean("${p}lm_cpu", liveMonitor.showCpu)
         editor.putBoolean("${p}lm_gpu", liveMonitor.showGpu)
         editor.putBoolean("${p}lm_temp", liveMonitor.showTemp)
@@ -1142,6 +1146,7 @@ class ZXSidePanelStateHolder {
         val cur = liveMonitor
         val updated = when (metricKey) {
             "fps" -> cur.copy(showFps = !cur.showFps)
+            "hz" -> cur.copy(showRefresh = !cur.showRefresh)
             "cpu" -> cur.copy(showCpu = !cur.showCpu)
             "gpu" -> cur.copy(showGpu = !cur.showGpu)
             "temp" -> cur.copy(showTemp = !cur.showTemp)
@@ -1151,7 +1156,7 @@ class ZXSidePanelStateHolder {
             else -> cur
         }
         // Keep at least one metric enabled
-        val anyEnabled = updated.showFps || updated.showCpu || updated.showGpu ||
+        val anyEnabled = updated.showFps || updated.showRefresh || updated.showCpu || updated.showGpu ||
             updated.showTemp || updated.showPing || updated.showBattery || updated.showProfile
         if (anyEnabled) {
             liveMonitor = updated

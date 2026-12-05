@@ -2724,6 +2724,7 @@ fun LiveMonitorSubscreen(
     val metricItems = remember {
         listOf(
             "fps" to "Frame rate (FPS)",
+            "hz" to "Refresh rate (Hz)",
             "cpu" to "CPU load",
             "gpu" to "GPU load",
             "temp" to "Temperature",
@@ -2854,6 +2855,7 @@ fun LiveMonitorSubscreen(
                         rowItems.forEach { (metricKey, label) ->
                             val isActive = when (metricKey) {
                                 "fps" -> lm.showFps
+                                "hz" -> lm.showRefresh
                                 "cpu" -> lm.showCpu
                                 "gpu" -> lm.showGpu
                                 "temp" -> lm.showTemp

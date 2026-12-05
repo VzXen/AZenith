@@ -1947,6 +1947,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
             val display = windowManager?.defaultDisplay ?: return
             val currentRate = display.refreshRate.roundToInt().coerceAtLeast(60)
             val maxRate = display.supportedModes.maxOfOrNull { it.refreshRate.roundToInt() } ?: currentRate
+            panelState.currentRefreshRate = currentRate
             panelState.fpsCap = maxRate.coerceAtLeast(currentRate)
             // Without a real reading there is no frame rate to show, so fall back to the
             // panel rate instead of leaving a stale number on screen.

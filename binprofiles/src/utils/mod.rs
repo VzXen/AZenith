@@ -11,6 +11,7 @@ pub mod logging;
 pub mod props;
 pub mod shell;
 pub mod sysfs;
+pub mod vulkan;
 
 pub use self::apps::*;
 pub use self::devfreq::*;
@@ -20,3 +21,4 @@ pub use self::logging::*;
 pub use self::props::*;
 pub use self::shell::*;
 pub use self::sysfs::*;
+pub use self::vulkan::*;

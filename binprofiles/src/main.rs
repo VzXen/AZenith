@@ -67,6 +67,10 @@ fn main() {
             "setrefreshrates" => if args.len() > 2 { utility::setrefreshrates(&args[2]) },
             "restartservice" => utility::restartservice(),
             "setrender" => if args.len() > 2 { utility::setrender(&args[2]) },
+            "vulkanprobe" => {
+                let supported = utils::vulkan::refresh_probe();
+                println!("{}", if supported { 1 } else { 0 });
+            }
             _ => {
                 if Path::new(&args[1]).exists() || args[1].contains('.') {
                     let _ = Command::new(&args[1])

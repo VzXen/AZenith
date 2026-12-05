@@ -33,16 +33,24 @@ object RendererCatalog {
     const val SKIA_GL = "skiagl"
     const val SKIA_VK = "skiavk"
 
+    /** Written at boot by `sys.azenith-profilesettings vulkanprobe`. */
+    private const val VULKAN_PROBE_PROP = "sys.azenith.vulkan_hwui"
+
     /**
-     * Vulkan is offered only when the ROM enables the Vulkan HWUI path itself
-     * (`ro.hwui.use_vulkan=true`) or it is already active. On ROMs that leave
-     * it off, the GPU driver may expose a single graphics queue and HWUI
-     * aborts every app in `VulkanManager::initialize` (seen on Mali/MT6789),
-     * so forcing it blindly is not safe.
+     * Vulkan is offered only when the boot-time driver probe says HWUI can
+     * actually initialize it: Android 14+ asks the first graphics queue family
+     * for two queues and aborts every app when the driver exposes one. The ROM
+     * flag (`ro.hwui.use_vulkan`) remains the fallback only until the device has
+     * been probed, because some ROMs enable the path without a usable driver.
      */
-    fun isVulkanSupported(): Boolean =
-        PropertyUtils.get("ro.hwui.use_vulkan", "false").equals("true", ignoreCase = true) ||
+    fun isVulkanSupported(): Boolean {
+        when (PropertyUtils.get(VULKAN_PROBE_PROP, "").trim()) {
+            "1" -> return true
+            "0" -> return false
+        }
+        return PropertyUtils.get("ro.hwui.use_vulkan", "false").equals("true", ignoreCase = true) ||
             PropertyUtils.get("debug.hwui.renderer", "").equals(SKIA_VK, ignoreCase = true)
+    }
 
     /**
      * Canonical key for the pipeline the device is really running. Unknown or
