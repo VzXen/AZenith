@@ -358,6 +358,27 @@ pub struct RenderState {
 }
 
 // ---------------------------------------------------------------------------
+// GuardState (thermal/battery performance guard)
+// ---------------------------------------------------------------------------
+#[derive(Debug, Clone, Default)]
+pub struct GuardState {
+    /// True while the guard is holding a game at the Balanced profile.
+    pub tripped: bool,
+    /// Last time the sensors were sampled (epoch milliseconds).
+    pub last_sample_ms: u64,
+    /// Last sampled SoC temperature in °C, or -1 when unreadable.
+    pub last_temp_c: i32,
+    /// Last sampled battery percentage, or -1 when unreadable.
+    pub last_battery: i32,
+    pub last_charging: bool,
+    /// When the guard last released, used as a re-trip cooldown.
+    pub last_release_ms: u64,
+    /// Game session the guard last evaluated; a change resets the trip so a
+    /// new game still gets its per-app overrides applied normally.
+    pub last_game: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
 // DaemonContext
 // ---------------------------------------------------------------------------
 #[derive(Debug, Clone)]
@@ -384,6 +405,7 @@ pub struct DaemonContext {
     pub game: GameState,
     pub power: PowerState,
     pub render: RenderState,
+    pub guard: GuardState,
 }
 
 impl DaemonContext {
@@ -406,6 +428,7 @@ impl DaemonContext {
             game: GameState::default(),
             power: PowerState::default(),
             render: RenderState::default(),
+            guard: GuardState::default(),
         };
         // last_freqoffset = "Initial"
         let init = b"Initial";

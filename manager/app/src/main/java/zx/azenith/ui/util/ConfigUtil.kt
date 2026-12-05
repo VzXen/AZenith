@@ -72,6 +72,9 @@ data class AZenithConfig(
     @SerialName("sustained_gaming") val sustainedGaming: Boolean = false,
     @SerialName("dynamic_gpu_cap") val dynamicGpuCap: Boolean = false,
     @SerialName("ue4_affinity") val ue4Affinity: Boolean = false,
+    @SerialName("thermal_guard") val thermalGuard: Boolean = true,
+    @SerialName("thermal_guard_temp") val thermalGuardTemp: Int = 45,
+    @SerialName("thermal_guard_battery") val thermalGuardBattery: Int = 15,
 
     // Features
     @SerialName("app_preload") val appPreload: Boolean = false,
@@ -276,6 +279,9 @@ object ConfigUtils {
             "sustained_gaming", "persist.sys.azenithconf.sustainedgaming" -> "sustained_gaming"
             "dynamic_gpu_cap", "persist.sys.azenithconf.dynamicgpucap" -> "dynamic_gpu_cap"
             "ue4_affinity", "persist.sys.azenithconf.ue4affinity" -> "ue4_affinity"
+            "thermal_guard", "persist.sys.azenithconf.thermalguard" -> "thermal_guard"
+            "thermal_guard_temp", "persist.sys.azenithconf.thermalguardtemp" -> "thermal_guard_temp"
+            "thermal_guard_battery", "persist.sys.azenithconf.thermalguardbattery" -> "thermal_guard_battery"
             "app_preload", "persist.sys.azenithconf.APreload" -> "app_preload"
             "preload_budget", "persist.sys.azenithconf.preloadbudget" -> "preload_budget"
             "clear_bg", "persist.sys.azenithconf.clearbg" -> "clear_bg"
@@ -340,6 +346,9 @@ object ConfigUtils {
             "sustained_gaming" -> cfg.sustainedGaming.toString()
             "dynamic_gpu_cap" -> cfg.dynamicGpuCap.toString()
             "ue4_affinity" -> cfg.ue4Affinity.toString()
+            "thermal_guard" -> cfg.thermalGuard.toString()
+            "thermal_guard_temp" -> cfg.thermalGuardTemp.toString()
+            "thermal_guard_battery" -> cfg.thermalGuardBattery.toString()
             "app_preload" -> cfg.appPreload.toString()
             "preload_budget" -> cfg.preloadBudget
             "clear_bg" -> cfg.clearBg.toString()
@@ -405,6 +414,9 @@ object ConfigUtils {
             "sustained_gaming" -> cfg.copy(sustainedGaming = parseFlexibleBool(valStr))
             "dynamic_gpu_cap" -> cfg.copy(dynamicGpuCap = parseFlexibleBool(valStr))
             "ue4_affinity" -> cfg.copy(ue4Affinity = parseFlexibleBool(valStr))
+            "thermal_guard" -> cfg.copy(thermalGuard = parseFlexibleBool(valStr))
+            "thermal_guard_temp" -> cfg.copy(thermalGuardTemp = (valStr.trim().toIntOrNull() ?: 45).coerceIn(30, 90))
+            "thermal_guard_battery" -> cfg.copy(thermalGuardBattery = (valStr.trim().toIntOrNull() ?: 15).coerceIn(1, 60))
             "app_preload" -> cfg.copy(appPreload = parseFlexibleBool(valStr))
             "preload_budget" -> cfg.copy(preloadBudget = valStr)
             "clear_bg" -> cfg.copy(clearBg = parseFlexibleBool(valStr))

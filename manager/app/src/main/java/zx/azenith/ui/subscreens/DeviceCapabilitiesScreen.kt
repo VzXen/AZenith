@@ -97,6 +97,8 @@ private data class CapabilitySnapshot(
     val gpuOpp: String = "Reading…",
     val governor: String = "Reading…",
     val thermalCore: String = "Reading…",
+    val temperature: String = "Reading…",
+    val guard: String = "Reading…",
     val profile: String = "Reading…",
     val module: String = "Reading…",
     val root: String = "Reading…"
@@ -192,6 +194,8 @@ fun DeviceCapabilitiesScreen(navController: NavController) {
                         { CapabilityRow(Icons.Rounded.Speed, "GPU OPP table", snapshot.gpuOpp) },
                         { CapabilityRow(Icons.Rounded.Speed, "CPU governor", snapshot.governor) },
                         { CapabilityRow(Icons.Rounded.Thermostat, "ThermalCore", snapshot.thermalCore) },
+                        { CapabilityRow(Icons.Rounded.Thermostat, "SoC temperature", snapshot.temperature) },
+                        { CapabilityRow(Icons.Rounded.Shield, "Thermal guard", snapshot.guard) },
                     )
                 )
             }
@@ -274,6 +278,12 @@ private fun collectSnapshot(context: Context): CapabilitySnapshot {
         RendererCatalog.labelRes(RendererCatalog.effectiveRenderer())
     )
     val vulkan = if (RendererCatalog.isVulkanSupported()) "Available" else "Not available"
+    val temperature = readSocTempC().let { if (it > 0) "$it °C" else "Unreadable" }
+    val guard = if (config?.thermalGuard == true) {
+        "On · ${config.thermalGuardTemp}°C / ${config.thermalGuardBattery}%"
+    } else {
+        "Off"
+    }
 
     return CapabilitySnapshot(
         device = listOf(Build.MANUFACTURER, Build.MODEL)
@@ -290,6 +300,8 @@ private fun collectSnapshot(context: Context): CapabilitySnapshot {
         gpuOpp = oppText,
         governor = governor,
         thermalCore = if (config?.thermalcore == true) "Enabled" else "Disabled",
+        temperature = temperature,
+        guard = guard,
         profile = profile,
         module = BuildConfig.VERSION_NAME,
         root = if (root) "Granted" else "Not granted"
@@ -300,6 +312,38 @@ private fun readText(path: String): String = try {
     File(path).takeIf { it.isFile }?.readText()?.trim().orEmpty()
 } catch (_: Exception) {
     ""
+}
+
+/**
+ * Hottest CPU/SoC/GPU thermal zone, normalized from the milli-/deci-degree
+ * units kernels use. Mirrors the daemon guard so the dashboard shows the same
+ * number that drives the automatic profile drop.
+ */
+private fun readSocTempC(): Int {
+    val zones = try {
+        File("/sys/class/thermal").listFiles { file -> file.name.startsWith("thermal_zone") }
+    } catch (_: Exception) {
+        null
+    } ?: return -1
+
+    var best = -1
+    for (zone in zones) {
+        val kind = runCatching { File(zone, "type").readText().trim().lowercase() }
+            .getOrNull() ?: continue
+        val targeted = kind.contains("cpu") || kind.contains("soc") ||
+            kind.contains("gpu") || kind.contains("tjmax")
+        if (!targeted) continue
+        val raw = runCatching { File(zone, "temp").readText().trim().toLong() }
+            .getOrNull() ?: continue
+        val celsius = when {
+            raw <= 0 -> continue
+            raw > 2_000 -> raw / 1_000
+            raw > 200 -> raw / 10
+            else -> raw
+        }
+        if (celsius in 10..120) best = maxOf(best, celsius.toInt())
+    }
+    return best
 }
 
 private fun firstNonBlank(vararg values: String?): String =

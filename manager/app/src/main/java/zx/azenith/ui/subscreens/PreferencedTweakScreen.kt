@@ -78,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import zx.azenith.R
 import zx.azenith.ui.component.*
 import zx.azenith.ui.util.ConfigUtils
@@ -111,6 +112,9 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.touch_rate" to 2,
     "prefs.thermals" to 2,
     "prefs.external_thermal" to 2,
+    "prefs.thermal_guard" to 2,
+    "prefs.thermal_guard_temp" to 2,
+    "prefs.thermal_guard_battery" to 2,
     "prefs.trace" to 2,
     "prefs.walt_tunes" to 2,)
 
@@ -147,6 +151,9 @@ fun PreferenceTweakScreen(navController: NavController) {
     var sustainedGaming by remember { mutableStateOf<Boolean?>(null) }
     var dynamicGpuCap by remember { mutableStateOf<Boolean?>(null) }
     var ue4Affinity by remember { mutableStateOf<Boolean?>(null) }
+    var thermalGuard by remember { mutableStateOf<Boolean?>(null) }
+    var thermalGuardTemp by remember { mutableIntStateOf(45) }
+    var thermalGuardBattery by remember { mutableIntStateOf(15) }
     var gedAnisoState by remember { mutableStateOf<Boolean?>(null) }
     var ksmState by remember { mutableStateOf<Boolean?>(null) }
     var gamingMemory by remember { mutableStateOf<Boolean?>(null) }
@@ -174,6 +181,9 @@ fun PreferenceTweakScreen(navController: NavController) {
         sustainedGaming = cfg.sustainedGaming
         dynamicGpuCap = cfg.dynamicGpuCap
         ue4Affinity = cfg.ue4Affinity
+        thermalGuard = cfg.thermalGuard
+        thermalGuardTemp = cfg.thermalGuardTemp.coerceIn(35, 65)
+        thermalGuardBattery = cfg.thermalGuardBattery.coerceIn(5, 40)
         gedAnisoState = cfg.gedAniso
         ksmState = cfg.ksm
         gamingMemory = cfg.gamingMemory
@@ -189,7 +199,7 @@ fun PreferenceTweakScreen(navController: NavController) {
         if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
             malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
             waltTunes != null && sfImageState != null && touchRateState != null &&
-            DTraces != null && dlogcat != null && distherm != null) {
+            DTraces != null && dlogcat != null && distherm != null && thermalGuard != null) {
             RebootManager.captureBaselineOnce("pref_schedtunes", schedTunes!!)
             RebootManager.captureBaselineOnce("pref_SFL", sflstate!!)
             RebootManager.captureBaselineOnce("pref_justintime", jitstate!!)
@@ -270,7 +280,7 @@ fun PreferenceTweakScreen(navController: NavController) {
                             if (socType != null && schedTunes != null && sflstate != null && jitstate != null && 
                                 malischedstate != null && gpuCap != null && gedAnisoState != null && ksmState != null &&
                                 waltTunes != null && sfImageState != null && touchRateState != null &&
-                                DTraces != null && dlogcat != null && distherm != null) {
+                                DTraces != null && dlogcat != null && distherm != null && thermalGuard != null) {
 
                                 val isMediaTek   = socType == "mediatek"
                                 val isSnapdragon = socType == "qualcomm"
@@ -624,6 +634,57 @@ fun PreferenceTweakScreen(navController: NavController) {
                                             ConfigUtils.setBool("external_thermal", isChecked)
                                         },
                                         focusKey = "prefs.external_thermal"
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.thermal_guard") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Shield,
+                                        title = stringResource(R.string.thermal_guard),
+                                        summary = stringResource(R.string.thermal_guard_desc),
+                                        checked = thermalGuard == true,
+                                        onCheckedChange = { isChecked ->
+                                            thermalGuard = isChecked
+                                            ConfigUtils.setBool("thermal_guard", isChecked)
+                                        },
+                                        focusKey = "prefs.thermal_guard"
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.thermal_guard_temp") {
+                                    ExpressiveSliderItem(
+                                        icon = Icons.Rounded.Speed,
+                                        title = stringResource(R.string.thermal_guard_temp),
+                                        subtitle = stringResource(R.string.thermal_guard_temp_desc),
+                                        badgeText = "${thermalGuardTemp}°C",
+                                        sliderPosition = thermalGuardTemp.toFloat(),
+                                        valueRange = 35f..65f,
+                                        steps = 29,
+                                        enabled = thermalGuard == true,
+                                        onValueChange = { thermalGuardTemp = it.roundToInt() },
+                                        onValueChangeFinished = {
+                                            ConfigUtils.setInt("thermal_guard_temp", thermalGuardTemp)
+                                        }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.thermal_guard_battery") {
+                                    ExpressiveSliderItem(
+                                        icon = Icons.Rounded.BatteryAlert,
+                                        title = stringResource(R.string.thermal_guard_battery),
+                                        subtitle = stringResource(R.string.thermal_guard_battery_desc),
+                                        badgeText = "${thermalGuardBattery}%",
+                                        sliderPosition = thermalGuardBattery.toFloat(),
+                                        valueRange = 5f..40f,
+                                        steps = 34,
+                                        enabled = thermalGuard == true,
+                                        onValueChange = { thermalGuardBattery = it.roundToInt() },
+                                        onValueChangeFinished = {
+                                            ConfigUtils.setInt("thermal_guard_battery", thermalGuardBattery)
+                                        }
                                     )
                                 }
                             }

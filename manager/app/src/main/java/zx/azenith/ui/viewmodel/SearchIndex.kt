@@ -772,6 +772,31 @@ object SearchIndex {
             target = SearchTarget.Route("preferenced")
         ),
         SearchEntry(
+            id = "prefs.thermal_guard",
+            titleRes = R.string.thermal_guard,
+            summaryRes = R.string.thermal_guard_desc,
+            icon = Icons.Rounded.Shield,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.thermal_guard_temp, R.string.thermal_guard_battery)
+        ),
+        SearchEntry(
+            id = "prefs.thermal_guard_temp",
+            titleRes = R.string.thermal_guard_temp,
+            summaryRes = R.string.thermal_guard_temp_desc,
+            icon = Icons.Rounded.Speed,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.thermal_guard_battery",
+            titleRes = R.string.thermal_guard_battery,
+            summaryRes = R.string.thermal_guard_battery_desc,
+            icon = Icons.Rounded.BatteryAlert,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
             id = "prefs.thermals",
             titleRes = R.string.disable_thermals,
             summaryRes = R.string.disable_thermals_desc,

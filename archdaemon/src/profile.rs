@@ -344,6 +344,45 @@ pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
 }
 
 // ---------------------------------------------------------------------------
+// apply_guard_profile
+// ---------------------------------------------------------------------------
+/// Balanced transition used by the automatic thermal/battery guard.
+///
+/// Deliberately not `apply_balanced_profile()`: that restores the saved
+/// renderer, refresh rate and DND before a game ends. The guard only wants to
+/// lower clocks mid-session, so per-game overrides stay in place and the normal
+/// session cleanup still owns their restoration.
+pub fn apply_guard_profile(ctx: &mut DaemonContext, reason: &str) {
+    if ctx.profile.cur_mode == ProfileMode::BalancedProfile {
+        return;
+    }
+
+    toast("Thermal guard: applying Balanced profile");
+
+    let prev_mode = ctx.profile.cur_mode;
+    ctx.profile.cur_mode = ProfileMode::BalancedProfile;
+    ctx.need_profile_checkup = false;
+
+    notify("Performance Guard", reason, false, 0, None);
+    log_info!(
+        "guard",
+        "profile changed from={} to=balanced reason={}",
+        profile_mode_name(prev_mode),
+        reason
+    );
+
+    let start = std::time::Instant::now();
+    run_profiler(2, ctx);
+    log_info!(
+        "guard",
+        "profile applied name=balanced elapsed={:.4}s",
+        start.elapsed().as_secs_f64()
+    );
+
+    save_daemon_state(ctx);
+}
+
+// ---------------------------------------------------------------------------
 // apply_eco_profile
 // ---------------------------------------------------------------------------
 pub fn apply_eco_profile(ctx: &mut DaemonContext) {

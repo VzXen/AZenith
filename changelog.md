@@ -7,6 +7,7 @@
 - Added a Quick Settings tile that cycles the panel's supported refresh rates and shows the rate Android currently reports
 - The in-game floating monitor can now show the active refresh rate alongside FPS, CPU/GPU load, temperature, ping, battery and profile
 - Added a Device Capabilities dashboard that reports the SoC, GPU, HWUI pipeline, Vulkan support, refresh modes, GPU OPP table, CPU governor, ThermalCore state, active profile and root status
+- Added a Thermal & Battery Guard: in Auto Mode, a running game drops from Performance to Balanced above the configured SoC temperature or below the configured battery level, then returns to Performance after it cools down or charging starts. The same thresholds and the live SoC temperature are shown in Device Capabilities
 - GPU Power Cap and per-game GPU Cap now read the OPP table one file at a time and no longer fall back to a hardcoded Helio G99 clock list; on devices without `/proc/gpufreq/gpufreq_opp_dump` the menu previously showed those fixed numbers because the last `cat` failed
 - Added Auto Cut-Off Charging to the Bypass Charging screen as a separate feature: pick any level from 50% to 100%, charging stops there and resumes automatically once the battery drops below it
 - Auto Cut-Off only works while charging outside a game and outside the Performance profile; it uses `/proc/mtk_battery_cmd/en_power_path` and releases the node on unplug, toggle-off, daemon stop, module disable and uninstall

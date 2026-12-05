@@ -92,6 +92,14 @@ pub struct AZenithConfig {
     pub dynamic_gpu_cap: bool,
     /// Experimental: pin known UE4 render/game threads to the big CPU cluster.
     pub ue4_affinity: bool,
+    /// Drop a running game from the Performance profile to Balanced when the
+    /// SoC gets too hot or the battery gets too low, then restore Performance
+    /// after the device cools / the battery recovers.
+    pub thermal_guard: bool,
+    /// SoC temperature (°C) that trips the thermal guard.
+    pub thermal_guard_temp: i32,
+    /// Battery level (%) that trips the guard while discharging.
+    pub thermal_guard_battery: i32,
 
     // Features
     pub app_preload: bool,
@@ -195,6 +203,9 @@ impl Default for AZenithConfig {
             sustained_gaming: false,
             dynamic_gpu_cap: false,
             ue4_affinity: false,
+            thermal_guard: true,
+            thermal_guard_temp: 45,
+            thermal_guard_battery: 15,
 
             // Features
             app_preload: false,
@@ -304,6 +315,9 @@ impl AZenithConfig {
             "sustained_gaming" => Ok(self.sustained_gaming.to_string()),
             "dynamic_gpu_cap" => Ok(self.dynamic_gpu_cap.to_string()),
             "ue4_affinity" => Ok(self.ue4_affinity.to_string()),
+            "thermal_guard" => Ok(self.thermal_guard.to_string()),
+            "thermal_guard_temp" => Ok(self.thermal_guard_temp.to_string()),
+            "thermal_guard_battery" => Ok(self.thermal_guard_battery.to_string()),
             "app_preload" => Ok(self.app_preload.to_string()),
             "preload_budget" => Ok(self.preload_budget.clone()),
             "clear_bg" => Ok(self.clear_bg.to_string()),
@@ -390,6 +404,21 @@ impl AZenithConfig {
             "sustained_gaming" => self.sustained_gaming = parse_b(key, val)?,
             "dynamic_gpu_cap" => self.dynamic_gpu_cap = parse_b(key, val)?,
             "ue4_affinity" => self.ue4_affinity = parse_b(key, val)?,
+            "thermal_guard" => self.thermal_guard = parse_b(key, val)?,
+            "thermal_guard_temp" => {
+                self.thermal_guard_temp = val
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid i32 for thermal_guard_temp: {val}"))?
+                    .clamp(30, 90);
+            }
+            "thermal_guard_battery" => {
+                self.thermal_guard_battery = val
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid i32 for thermal_guard_battery: {val}"))?
+                    .clamp(1, 60);
+            }
             "app_preload" => self.app_preload = parse_b(key, val)?,
             "preload_budget" => self.preload_budget = val.to_string(),
             "clear_bg" => self.clear_bg = parse_b(key, val)?,

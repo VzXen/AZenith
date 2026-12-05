@@ -275,6 +275,12 @@
     <string name="gaming_io_desc">Raise block read-ahead and queue depth while the Performance profile is active so UE4 texture and asset streaming waits less on storage.</string>
     <string name="external_thermal">External Thermal Controller</string>
     <string name="external_thermal_desc">Another module (for example LickingT) owns thermal policy. Stellarium will only read temperatures and will not write thermal zones, EARA, battery-OC, PPM policy, or GPU power limits. Takes effect on the next profile application or reboot.</string>
+    <string name="thermal_guard">Thermal &amp; Battery Guard</string>
+    <string name="thermal_guard_desc">Automatically drop a game from Performance to Balanced when the SoC gets too hot or the battery runs low while unplugged, then restore Performance once the device cools down or charging starts. Auto Mode only; a manually selected profile is never overridden.</string>
+    <string name="thermal_guard_temp">Guard temperature</string>
+    <string name="thermal_guard_temp_desc">SoC temperature that triggers the drop to Balanced. Performance is restored 3°C below this point. Higher means more sustained performance but more heat.</string>
+    <string name="thermal_guard_battery">Guard battery level</string>
+    <string name="thermal_guard_battery_desc">Battery percentage that triggers the drop to Balanced while discharging. Charging or rising 5% above this point restores Performance.</string>
     <string name="section_gpu_gaming">GPU &amp; Gaming</string>
     <string name="app_gpu_cap">Per-game GPU Cap</string>
     <string name="app_gpu_cap_desc">Pick the exact GPU clock ceiling for this game only. Default follows the global GPU cap.</string>

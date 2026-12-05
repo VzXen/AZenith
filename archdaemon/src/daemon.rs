@@ -30,10 +30,10 @@ use crate::module::{check_module_version, is_kanged, runthermalcore, update_modu
 use crate::monitor::{read_app_status, reload_gamelist_cache};
 use crate::config::state::{restore_daemon_state, save_daemon_state};
 use crate::profile::{
-    apply_balanced_profile, apply_eco_profile, apply_performance_profile_inner,
-    apply_per_app_overrides, apply_ue4_affinity, get_low_power_state, get_screenstate,
-    profile_mode_name, restore_per_app_overrides, run_profiler, show_sidepanel,
-    update_game_info,
+    apply_balanced_profile, apply_eco_profile, apply_guard_profile,
+    apply_performance_profile_inner, apply_per_app_overrides, apply_ue4_affinity,
+    get_low_power_state, get_screenstate, profile_mode_name, restore_per_app_overrides,
+    run_profiler, show_sidepanel, update_game_info,
 };
 use crate::proc::{get_pids_of, set_priority, setspid};
 use crate::shell::systemv;
@@ -304,6 +304,41 @@ pub fn main_daemon() -> c_int {
         // current, but skip automatic profile application below.
         let is_manual_mode = ctx.prev_ai_state_str() == "0";
 
+        // Automatic thermal/battery guard. It only acts inside a running game
+        // and only when auto mode owns the profile, so a manual selection is
+        // never overridden. Trip applies Balanced; release lets the game block
+        // below restore Performance.
+        match crate::guard::evaluate(&mut ctx) {
+            crate::guard::GuardAction::Trip(reason) => {
+                log_info!(
+                    "guard",
+                    "trip reason={} temp={} battery={} charging={}",
+                    reason,
+                    ctx.guard.last_temp_c,
+                    ctx.guard.last_battery,
+                    ctx.guard.last_charging
+                );
+                apply_guard_profile(&mut ctx, reason);
+            }
+            crate::guard::GuardAction::Release => {
+                log_info!(
+                    "guard",
+                    "release temp={} battery={} action=restore_performance",
+                    ctx.guard.last_temp_c,
+                    ctx.guard.last_battery
+                );
+                ctx.need_profile_checkup = true;
+            }
+            crate::guard::GuardAction::SessionEnded => {
+                log_info!(
+                    "guard",
+                    "session ended while tripped action=restore_per_app_overrides"
+                );
+                restore_per_app_overrides(&mut ctx);
+            }
+            crate::guard::GuardAction::None => {}
+        }
+
         if ctx.need_profile_checkup {
             let now_ms = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -570,7 +605,19 @@ pub fn main_daemon() -> c_int {
                 }
             }
             if !is_manual_mode {
-                apply_performance_profile_inner(&mut ctx);
+                if ctx.guard.tripped {
+                    // The guard already lowered this session to Balanced; do
+                    // not bounce straight back to Performance until the
+                    // sensors recover.
+                    log_debug!(
+                        "guard",
+                        "performance suppressed tripped temp={} battery={}",
+                        ctx.guard.last_temp_c,
+                        ctx.guard.last_battery
+                    );
+                } else {
+                    apply_performance_profile_inner(&mut ctx);
+                }
             } else {
                 // Manual mode: per-app options (lite mode, DND on gaming,
                 // per-game refresh rate, preload) still apply - only the
