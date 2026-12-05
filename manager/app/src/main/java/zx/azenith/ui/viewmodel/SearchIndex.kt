@@ -804,6 +804,31 @@ object SearchIndex {
             group = SearchGroup.Prefs,
             target = SearchTarget.Route("preferenced")
         ),
+        SearchEntry(
+            id = "prefs.launch_boost",
+            titleRes = R.string.launch_boost,
+            summaryRes = R.string.launch_boost_desc,
+            icon = Icons.Rounded.RocketLaunch,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced"),
+            keywordsRes = listOf(R.string.launch_boost_duration)
+        ),
+        SearchEntry(
+            id = "prefs.launch_boost_duration",
+            titleRes = R.string.launch_boost_duration,
+            summaryRes = R.string.launch_boost_duration_desc,
+            icon = Icons.Rounded.Timer,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
+        SearchEntry(
+            id = "prefs.launch_mem_io",
+            titleRes = R.string.launch_mem_io,
+            summaryRes = R.string.launch_mem_io_desc,
+            icon = Icons.Rounded.Memory,
+            group = SearchGroup.Prefs,
+            target = SearchTarget.Route("preferenced")
+        ),
 
         // --- Color scheme -------------------------------------------------
         SearchEntry(

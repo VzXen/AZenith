@@ -115,6 +115,9 @@ private val PREFS_ROW_ITEMS: Map<String, Int> = mapOf(
     "prefs.thermal_guard" to 2,
     "prefs.thermal_guard_temp" to 2,
     "prefs.thermal_guard_battery" to 2,
+    "prefs.launch_boost" to 2,
+    "prefs.launch_boost_duration" to 2,
+    "prefs.launch_mem_io" to 2,
     "prefs.trace" to 2,
     "prefs.walt_tunes" to 2,)
 
@@ -154,6 +157,9 @@ fun PreferenceTweakScreen(navController: NavController) {
     var thermalGuard by remember { mutableStateOf<Boolean?>(null) }
     var thermalGuardTemp by remember { mutableIntStateOf(45) }
     var thermalGuardBattery by remember { mutableIntStateOf(15) }
+    var launchBoost by remember { mutableStateOf<Boolean?>(null) }
+    var launchBoostDuration by remember { mutableIntStateOf(25) }
+    var launchMemIo by remember { mutableStateOf<Boolean?>(null) }
     var gedAnisoState by remember { mutableStateOf<Boolean?>(null) }
     var ksmState by remember { mutableStateOf<Boolean?>(null) }
     var gamingMemory by remember { mutableStateOf<Boolean?>(null) }
@@ -184,6 +190,9 @@ fun PreferenceTweakScreen(navController: NavController) {
         thermalGuard = cfg.thermalGuard
         thermalGuardTemp = cfg.thermalGuardTemp.coerceIn(35, 65)
         thermalGuardBattery = cfg.thermalGuardBattery.coerceIn(5, 40)
+        launchBoost = cfg.launchBoost
+        launchBoostDuration = cfg.launchBoostDuration.coerceIn(10, 60)
+        launchMemIo = cfg.launchMemIo
         gedAnisoState = cfg.gedAniso
         ksmState = cfg.ksm
         gamingMemory = cfg.gamingMemory
@@ -685,6 +694,54 @@ fun PreferenceTweakScreen(navController: NavController) {
                                         onValueChangeFinished = {
                                             ConfigUtils.setInt("thermal_guard_battery", thermalGuardBattery)
                                         }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.launch_boost") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.RocketLaunch,
+                                        title = stringResource(R.string.launch_boost),
+                                        summary = stringResource(R.string.launch_boost_desc),
+                                        checked = launchBoost == true,
+                                        onCheckedChange = { isChecked ->
+                                            launchBoost = isChecked
+                                            ConfigUtils.setBool("launch_boost", isChecked)
+                                        },
+                                        focusKey = "prefs.launch_boost"
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.launch_boost_duration") {
+                                    ExpressiveSliderItem(
+                                        icon = Icons.Rounded.Timer,
+                                        title = stringResource(R.string.launch_boost_duration),
+                                        subtitle = stringResource(R.string.launch_boost_duration_desc),
+                                        badgeText = "${launchBoostDuration}s",
+                                        sliderPosition = launchBoostDuration.toFloat(),
+                                        valueRange = 10f..60f,
+                                        steps = 49,
+                                        enabled = launchBoost == true,
+                                        onValueChange = { launchBoostDuration = it.roundToInt() },
+                                        onValueChangeFinished = {
+                                            ConfigUtils.setInt("launch_boost_duration", launchBoostDuration)
+                                        }
+                                    )
+                                }
+                            }
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "prefs.launch_mem_io") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Memory,
+                                        title = stringResource(R.string.launch_mem_io),
+                                        summary = stringResource(R.string.launch_mem_io_desc),
+                                        checked = launchMemIo == true,
+                                        onCheckedChange = { isChecked ->
+                                            launchMemIo = isChecked
+                                            ConfigUtils.setBool("launch_mem_io", isChecked)
+                                        },
+                                        focusKey = "prefs.launch_mem_io"
                                     )
                                 }
                             }

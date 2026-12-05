@@ -168,6 +168,10 @@ pub fn main_daemon() -> c_int {
     let mut need_loop = true;
     runthermalcore();
     run_profiler(0, &ctx); // PERFCOMMON
+    // Drop launch-boost markers left by an unclean shutdown; the fresh
+    // PerfCommon profile above already reset the clock/IO values.
+    let _ = systemv("sys.azenith-profilesettings LaunchBoost off");
+    let _ = systemv("sys.azenith-profilesettings LaunchMemIo off");
     update_game_info(&ctx);
     update_module_description(std::process::id() as i32);
     fileops::remove_file_best_effort("/dev/.azenithSingleInstance");
@@ -208,6 +212,13 @@ pub fn main_daemon() -> c_int {
         // fixed 1000 ms poll plus loop work drifts ~10 ms/tick and every
         // ~95 ticks tick() has to write two rows from one snapshot.
         if let Some(ms) = recorder.ms_until_next_tick() {
+            if poll_timeout < 0 || poll_timeout > ms {
+                poll_timeout = ms;
+            }
+        }
+        // Wake when the launch boost window ends so clock caps are restored
+        // promptly, even without an inotify event.
+        if let Some(ms) = crate::boost::poll_timeout_ms(&ctx) {
             if poll_timeout < 0 || poll_timeout > ms {
                 poll_timeout = ms;
             }
@@ -338,6 +349,10 @@ pub fn main_daemon() -> c_int {
             }
             crate::guard::GuardAction::None => {}
         }
+
+        // End the launch boost early if the guard tripped, the game ended, or
+        // the user left Auto Mode; otherwise it expires on its own deadline.
+        crate::boost::tick(&mut ctx);
 
         if ctx.need_profile_checkup {
             let now_ms = std::time::SystemTime::now()
@@ -617,6 +632,7 @@ pub fn main_daemon() -> c_int {
                     );
                 } else {
                     apply_performance_profile_inner(&mut ctx);
+                    crate::boost::maybe_start(&mut ctx);
                 }
             } else {
                 // Manual mode: per-app options (lite mode, DND on gaming,

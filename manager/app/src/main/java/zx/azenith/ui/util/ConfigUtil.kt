@@ -75,6 +75,9 @@ data class AZenithConfig(
     @SerialName("thermal_guard") val thermalGuard: Boolean = true,
     @SerialName("thermal_guard_temp") val thermalGuardTemp: Int = 45,
     @SerialName("thermal_guard_battery") val thermalGuardBattery: Int = 15,
+    @SerialName("launch_boost") val launchBoost: Boolean = true,
+    @SerialName("launch_boost_duration") val launchBoostDuration: Int = 25,
+    @SerialName("launch_mem_io") val launchMemIo: Boolean = true,
 
     // Features
     @SerialName("app_preload") val appPreload: Boolean = false,
@@ -282,6 +285,9 @@ object ConfigUtils {
             "thermal_guard", "persist.sys.azenithconf.thermalguard" -> "thermal_guard"
             "thermal_guard_temp", "persist.sys.azenithconf.thermalguardtemp" -> "thermal_guard_temp"
             "thermal_guard_battery", "persist.sys.azenithconf.thermalguardbattery" -> "thermal_guard_battery"
+            "launch_boost", "persist.sys.azenithconf.launchboost" -> "launch_boost"
+            "launch_boost_duration", "persist.sys.azenithconf.launchboostduration" -> "launch_boost_duration"
+            "launch_mem_io", "persist.sys.azenithconf.launchmemio" -> "launch_mem_io"
             "app_preload", "persist.sys.azenithconf.APreload" -> "app_preload"
             "preload_budget", "persist.sys.azenithconf.preloadbudget" -> "preload_budget"
             "clear_bg", "persist.sys.azenithconf.clearbg" -> "clear_bg"
@@ -349,6 +355,9 @@ object ConfigUtils {
             "thermal_guard" -> cfg.thermalGuard.toString()
             "thermal_guard_temp" -> cfg.thermalGuardTemp.toString()
             "thermal_guard_battery" -> cfg.thermalGuardBattery.toString()
+            "launch_boost" -> cfg.launchBoost.toString()
+            "launch_boost_duration" -> cfg.launchBoostDuration.toString()
+            "launch_mem_io" -> cfg.launchMemIo.toString()
             "app_preload" -> cfg.appPreload.toString()
             "preload_budget" -> cfg.preloadBudget
             "clear_bg" -> cfg.clearBg.toString()
@@ -417,6 +426,9 @@ object ConfigUtils {
             "thermal_guard" -> cfg.copy(thermalGuard = parseFlexibleBool(valStr))
             "thermal_guard_temp" -> cfg.copy(thermalGuardTemp = (valStr.trim().toIntOrNull() ?: 45).coerceIn(30, 90))
             "thermal_guard_battery" -> cfg.copy(thermalGuardBattery = (valStr.trim().toIntOrNull() ?: 15).coerceIn(1, 60))
+            "launch_boost" -> cfg.copy(launchBoost = parseFlexibleBool(valStr))
+            "launch_boost_duration" -> cfg.copy(launchBoostDuration = (valStr.trim().toIntOrNull() ?: 25).coerceIn(5, 120))
+            "launch_mem_io" -> cfg.copy(launchMemIo = parseFlexibleBool(valStr))
             "app_preload" -> cfg.copy(appPreload = parseFlexibleBool(valStr))
             "preload_budget" -> cfg.copy(preloadBudget = valStr)
             "clear_bg" -> cfg.copy(clearBg = parseFlexibleBool(valStr))

@@ -21,6 +21,7 @@
 #![allow(dead_code)]
 
 mod android_ffi;
+mod boost;
 mod bypass;
 mod cli;
 mod config;

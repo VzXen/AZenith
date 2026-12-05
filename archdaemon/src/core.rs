@@ -379,6 +379,26 @@ pub struct GuardState {
 }
 
 // ---------------------------------------------------------------------------
+// BoostState (game launch boost)
+// ---------------------------------------------------------------------------
+#[derive(Debug, Clone, Default)]
+pub struct BoostState {
+    /// True while a launch boost window is running.
+    pub active: bool,
+    /// The clock boost half is currently applied.
+    pub clock_active: bool,
+    /// The memory/I/O burst half is currently applied.
+    pub memio_active: bool,
+    /// Epoch milliseconds when the boost window ends.
+    pub deadline_ms: u64,
+    /// Game package the active boost belongs to.
+    pub game: Option<String>,
+    /// Last game that already received a boost; prevents re-boosting on a
+    /// config reload while the same session continues.
+    pub last_game: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
 // DaemonContext
 // ---------------------------------------------------------------------------
 #[derive(Debug, Clone)]
@@ -406,6 +426,7 @@ pub struct DaemonContext {
     pub power: PowerState,
     pub render: RenderState,
     pub guard: GuardState,
+    pub boost: BoostState,
 }
 
 impl DaemonContext {
@@ -429,6 +450,7 @@ impl DaemonContext {
             power: PowerState::default(),
             render: RenderState::default(),
             guard: GuardState::default(),
+            boost: BoostState::default(),
         };
         // last_freqoffset = "Initial"
         let init = b"Initial";

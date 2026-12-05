@@ -684,6 +684,28 @@ pub fn mediatek_apply_sustained(value: &str) {
     mediatek_apply_gpu_cap("default");
 }
 
+/// Lift (or re-apply) the GPU ceiling for the game launch boost.
+///
+/// The boost starts after the Performance profile is active, so this only runs
+/// for a running game. With Dynamic GPU Cap enabled the ceiling file is raised
+/// to the real table top and ThermalCore may drive the highest OPP; otherwise the
+/// fixed OPP index is pinned to maximum. Disabling goes through the normal
+/// `default` path so the user's GPU cap and sustained setting win again.
+pub fn mediatek_launch_gpu_boost(enable: bool) {
+    if get_curprofile() != "1" {
+        return;
+    }
+    if enable {
+        if dynamic_gpu_owner() {
+            publish_gpu_ceiling(None);
+        } else {
+            apply_gpu_opp_limit(get_mtk_gpu_max_freq(), "0", None);
+        }
+    } else {
+        mediatek_apply_gpu_cap("default");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

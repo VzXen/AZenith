@@ -62,6 +62,8 @@ fn main() {
             "SetFpsgo" => if args.len() > 2 { utility::set_fpsgo(&args[2]) },
             "SetGamingMemory" => if args.len() > 2 { utility::set_gaming_memory(&args[2]) },
             "SetGamingIo" => if args.len() > 2 { utility::set_gaming_io(&args[2]) },
+            "LaunchBoost" => if args.len() > 2 { utility::launch_boost(&args[2]) },
+            "LaunchMemIo" => if args.len() > 2 { utility::launch_mem_io(&args[2]) },
             "enableDND" => utility::enable_dnd(),
             "disableDND" => utility::disable_dnd(),
             "setrefreshrates" => if args.len() > 2 { utility::setrefreshrates(&args[2]) },

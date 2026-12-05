@@ -15,7 +15,11 @@
 //! Utility commands merged from `binutils` (`sys.azenith-utilityconf`).
 
 use crate::utils::logging::{log_debug, log_error, log_info, log_warn};
-use crate::utils::{MY_PATH, cfg, chmod, get_curprofile, setprop, systemv, write_unlock};
+use crate::utils::{
+    MY_PATH, apply_sustained_cpu_cap, cfg, chmod, get_curprofile, get_litemode, hide_val,
+    hide_write_multi, setgamefreqppm, setprop, systemv, unshield_cpu_freq_nodes, which_midfreq,
+    write_unlock,
+};
 use glob::glob;
 use std::fs;
 use std::path::Path;
@@ -393,4 +397,145 @@ pub fn set_gaming_io(mode: &str) {
         }
     }
     log_info("gaming_io", if enable { "game I/O preset enabled" } else { "game I/O preset disabled" });
+}
+
+const LAUNCH_BOOST_STATE: &str = "/data/adb/.config/AZenith/launch_boost.state";
+const LAUNCH_MEMIO_STATE: &str = "/data/adb/.config/AZenith/launch_memio.state";
+
+fn write_launch_marker(path: &str) {
+    if let Some(parent) = Path::new(path).parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(path, "1\n");
+}
+
+/// Lift the CPU clock ceiling (and the MediaTek GPU ceiling) for the short
+/// launch window. The marker file makes repeated `on` calls idempotent.
+///
+/// The state is intentionally not a per-node snapshot: when the window ends
+/// the ordinary Performance profile is re-applied, so Sustained Gaming, Lite
+/// Mode and the configured GPU cap all win again without guessing the old
+/// values.
+pub fn launch_boost(mode: &str) {
+    let enable = matches!(
+        mode.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    );
+
+    if enable {
+        if get_curprofile() != "1" {
+            log_debug("launch_boost", "deferred until the Performance profile is active");
+            return;
+        }
+        if Path::new(LAUNCH_BOOST_STATE).exists() {
+            return;
+        }
+        write_launch_marker(LAUNCH_BOOST_STATE);
+
+        unshield_cpu_freq_nodes();
+        let lite = get_litemode();
+        let mut max_cmds = Vec::new();
+        let mut min_cmds = Vec::new();
+        let mut cluster = 0;
+
+        if let Ok(paths) = glob("/sys/devices/system/cpu/cpufreq/policy*") {
+            for path in paths.flatten() {
+                let Some(p_str) = path.to_str() else { continue };
+                let cpu_maxfreq: u64 = fs::read_to_string(format!("{p_str}/cpuinfo_max_freq"))
+                    .unwrap_or_default()
+                    .trim()
+                    .parse()
+                    .unwrap_or(0);
+                if cpu_maxfreq == 0 {
+                    cluster += 1;
+                    continue;
+                }
+
+                let avail_file = format!("{p_str}/scaling_available_frequencies");
+                let cpu_minfreq = if lite {
+                    which_midfreq(&avail_file).unwrap_or(cpu_maxfreq)
+                } else {
+                    cpu_maxfreq
+                };
+
+                hide_val(&cpu_maxfreq.to_string(), &format!("{p_str}/scaling_max_freq"));
+                hide_val(&cpu_minfreq.to_string(), &format!("{p_str}/scaling_min_freq"));
+                max_cmds.push(format!("{cluster} {cpu_maxfreq}"));
+                min_cmds.push(format!("{cluster} {cpu_minfreq}"));
+                cluster += 1;
+            }
+        }
+
+        // Keep the PPM hard limits in sync with the cpufreq nodes; otherwise a
+        // Sustained Gaming cap would keep the ceiling low even after the
+        // scaling nodes were raised.
+        if !cfg().external_thermal && Path::new("/proc/ppm").exists() {
+            hide_write_multi(&max_cmds, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
+            hide_write_multi(&min_cmds, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
+            hide_write_multi(&max_cmds, "/proc/ppm/policy/userlimit_max_cpu_freq");
+            hide_write_multi(&min_cmds, "/proc/ppm/policy/userlimit_min_cpu_freq");
+        }
+
+        crate::chipsets::mediatek::mediatek_launch_gpu_boost(true);
+        log_info("launch_boost", "clock boost enabled");
+    } else if Path::new(LAUNCH_BOOST_STATE).exists() {
+        // A profile change while the boost was active already wrote the new
+        // values; restoring the old performance ceiling then would fight it.
+        if get_curprofile() == "1" {
+            setgamefreqppm();
+            if cfg().sustained_gaming {
+                apply_sustained_cpu_cap(90);
+            }
+            crate::chipsets::mediatek::mediatek_launch_gpu_boost(false);
+        }
+        let _ = fs::remove_file(LAUNCH_BOOST_STATE);
+        log_info("launch_boost", "clock boost disabled");
+    }
+}
+
+/// One-shot memory compaction plus a short storage queue burst at game start.
+/// The normal game I/O preset is restored when the window ends.
+pub fn launch_mem_io(mode: &str) {
+    let enable = matches!(
+        mode.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "yes" | "on"
+    );
+
+    if enable {
+        if get_curprofile() != "1" {
+            log_debug("launch_mem_io", "deferred until the Performance profile is active");
+            return;
+        }
+        if Path::new(LAUNCH_MEMIO_STATE).exists() {
+            return;
+        }
+        write_launch_marker(LAUNCH_MEMIO_STATE);
+
+        // Synchronous compaction frees contiguous pages before the game starts
+        // allocating its first big arenas.
+        if Path::new("/proc/sys/vm/compact_memory").exists() {
+            write_unlock("1", "/proc/sys/vm/compact_memory");
+        }
+
+        // Larger read-ahead and queue depth for the first asset burst. The
+        // timeout restore puts back whatever the active gaming I/O preset wants.
+        if let Ok(paths) = glob("/sys/block/*") {
+            for path in paths.flatten() {
+                let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
+                if name == "mmcblk0" || name == "mmcblk1" || name.starts_with("sd") {
+                    if let Some(p) = path.to_str() {
+                        write_unlock("256", &format!("{p}/queue/read_ahead_kb"));
+                        write_unlock("256", &format!("{p}/queue/nr_requests"));
+                    }
+                }
+            }
+        }
+        log_info("launch_mem_io", "memory/I/O burst enabled");
+    } else if Path::new(LAUNCH_MEMIO_STATE).exists() {
+        if get_curprofile() == "1" {
+            set_gaming_io(if cfg().gaming_io { "1" } else { "0" });
+        }
+        let _ = fs::remove_file(LAUNCH_MEMIO_STATE);
+        log_info("launch_mem_io", "memory/I/O burst disabled");
+    }
 }

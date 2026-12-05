@@ -100,6 +100,13 @@ pub struct AZenithConfig {
     pub thermal_guard_temp: i32,
     /// Battery level (%) that trips the guard while discharging.
     pub thermal_guard_battery: i32,
+    /// Lift sustained-gaming / GPU-cap ceilings for the first seconds of a game
+    /// so asset streaming and shader compilation run at full speed.
+    pub launch_boost: bool,
+    /// How long the launch boost stays active, in seconds.
+    pub launch_boost_duration: i32,
+    /// One-shot memory compaction and storage queue burst when a game starts.
+    pub launch_mem_io: bool,
 
     // Features
     pub app_preload: bool,
@@ -206,6 +213,9 @@ impl Default for AZenithConfig {
             thermal_guard: true,
             thermal_guard_temp: 45,
             thermal_guard_battery: 15,
+            launch_boost: true,
+            launch_boost_duration: 25,
+            launch_mem_io: true,
 
             // Features
             app_preload: false,
@@ -318,6 +328,9 @@ impl AZenithConfig {
             "thermal_guard" => Ok(self.thermal_guard.to_string()),
             "thermal_guard_temp" => Ok(self.thermal_guard_temp.to_string()),
             "thermal_guard_battery" => Ok(self.thermal_guard_battery.to_string()),
+            "launch_boost" => Ok(self.launch_boost.to_string()),
+            "launch_boost_duration" => Ok(self.launch_boost_duration.to_string()),
+            "launch_mem_io" => Ok(self.launch_mem_io.to_string()),
             "app_preload" => Ok(self.app_preload.to_string()),
             "preload_budget" => Ok(self.preload_budget.clone()),
             "clear_bg" => Ok(self.clear_bg.to_string()),
@@ -419,6 +432,15 @@ impl AZenithConfig {
                     .map_err(|_| format!("invalid i32 for thermal_guard_battery: {val}"))?
                     .clamp(1, 60);
             }
+            "launch_boost" => self.launch_boost = parse_b(key, val)?,
+            "launch_boost_duration" => {
+                self.launch_boost_duration = val
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| format!("invalid i32 for launch_boost_duration: {val}"))?
+                    .clamp(5, 120);
+            }
+            "launch_mem_io" => self.launch_mem_io = parse_b(key, val)?,
             "app_preload" => self.app_preload = parse_b(key, val)?,
             "preload_budget" => self.preload_budget = val.to_string(),
             "clear_bg" => self.clear_bg = parse_b(key, val)?,
@@ -1284,6 +1306,32 @@ mod tests {
         assert_eq!(legacy.auto_cutoff_threshold, 80);
         assert!(!legacy.sf_image);
         assert!(!legacy.touch_rate);
+    }
+
+    #[test]
+    fn launch_boost_keys_round_trip_and_clamp() {
+        let mut cfg = AZenithConfig::default();
+        assert!(cfg.launch_boost);
+        assert_eq!(cfg.launch_boost_duration, 25);
+        assert!(cfg.launch_mem_io);
+
+        cfg.set_key("launch_boost", "0").unwrap();
+        cfg.set_key("launch_boost_duration", "200").unwrap();
+        cfg.set_key("launch_mem_io", "false").unwrap();
+
+        assert!(!cfg.launch_boost);
+        assert_eq!(cfg.launch_boost_duration, 120);
+        assert!(!cfg.launch_mem_io);
+        assert_eq!(cfg.get_key("launch_boost").unwrap(), "false");
+        assert_eq!(cfg.get_key("launch_boost_duration").unwrap(), "120");
+        assert_eq!(cfg.get_key("launch_mem_io").unwrap(), "false");
+
+        // A config written before these keys existed keeps the defaults.
+        let legacy: AZenithConfig =
+            serde_json::from_str(r#"{"thermal_guard": true}"#).unwrap();
+        assert!(legacy.launch_boost);
+        assert_eq!(legacy.launch_boost_duration, 25);
+        assert!(legacy.launch_mem_io);
     }
 
     #[test]

@@ -281,6 +281,12 @@
     <string name="thermal_guard_temp_desc">SoC temperature that triggers the drop to Balanced. Performance is restored 3°C below this point. Higher means more sustained performance but more heat.</string>
     <string name="thermal_guard_battery">Guard battery level</string>
     <string name="thermal_guard_battery_desc">Battery percentage that triggers the drop to Balanced while discharging. Charging or rising 5% above this point restores Performance.</string>
+    <string name="launch_boost">Game launch boost</string>
+    <string name="launch_boost_desc">Temporarily lifts Sustained Gaming and GPU-cap limits for the first seconds of a game so asset streaming and shader compilation run faster. Auto Mode only; the normal profile and caps return automatically when the window ends.</string>
+    <string name="launch_boost_duration">Boost duration</string>
+    <string name="launch_boost_duration_desc">How long the launch boost stays active after a game starts. Longer values help slow first loads but delay the sustained/thermal ceiling.</string>
+    <string name="launch_mem_io">Launch memory &amp; I/O boost</string>
+    <string name="launch_mem_io_desc">Compacts memory and raises the storage read-ahead queue once when a game starts, then returns to the normal game I/O preset. Auto Mode only.</string>
     <string name="section_gpu_gaming">GPU &amp; Gaming</string>
     <string name="app_gpu_cap">Per-game GPU Cap</string>
     <string name="app_gpu_cap_desc">Pick the exact GPU clock ceiling for this game only. Default follows the global GPU cap.</string>
