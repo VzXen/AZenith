@@ -434,6 +434,7 @@ pub fn launch_boost(mode: &str) {
 
         unshield_cpu_freq_nodes();
         let lite = get_litemode();
+        let mut policies: Vec<(String, u64, u64)> = Vec::new();
         let mut max_cmds = Vec::new();
         let mut min_cmds = Vec::new();
         let mut cluster = 0;
@@ -458,22 +459,26 @@ pub fn launch_boost(mode: &str) {
                     cpu_maxfreq
                 };
 
-                hide_val(&cpu_maxfreq.to_string(), &format!("{p_str}/scaling_max_freq"));
-                hide_val(&cpu_minfreq.to_string(), &format!("{p_str}/scaling_min_freq"));
+                policies.push((p_str.to_string(), cpu_maxfreq, cpu_minfreq));
                 max_cmds.push(format!("{cluster} {cpu_maxfreq}"));
                 min_cmds.push(format!("{cluster} {cpu_minfreq}"));
                 cluster += 1;
             }
         }
 
-        // Keep the PPM hard limits in sync with the cpufreq nodes; otherwise a
-        // Sustained Gaming cap would keep the ceiling low even after the
-        // scaling nodes were raised.
+        // Raise the PPM hard limits before touching cpufreq. The kernel clamps
+        // cluster writes to the current PPM ceiling, so the opposite order
+        // would leave scaling_max_freq at the old Sustained Gaming value.
         if !cfg().external_thermal && Path::new("/proc/ppm").exists() {
             hide_write_multi(&max_cmds, "/proc/ppm/policy/hard_userlimit_max_cpu_freq");
             hide_write_multi(&min_cmds, "/proc/ppm/policy/hard_userlimit_min_cpu_freq");
             hide_write_multi(&max_cmds, "/proc/ppm/policy/userlimit_max_cpu_freq");
             hide_write_multi(&min_cmds, "/proc/ppm/policy/userlimit_min_cpu_freq");
+        }
+
+        for (p_str, cpu_maxfreq, cpu_minfreq) in &policies {
+            hide_val(&cpu_maxfreq.to_string(), &format!("{p_str}/scaling_max_freq"));
+            hide_val(&cpu_minfreq.to_string(), &format!("{p_str}/scaling_min_freq"));
         }
 
         crate::chipsets::mediatek::mediatek_launch_gpu_boost(true);
