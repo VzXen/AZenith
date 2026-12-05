@@ -16,8 +16,8 @@
 
 use crate::utils::logging::{log_debug, log_error, log_info, log_warn};
 use crate::utils::{
-    MY_PATH, apply_sustained_cpu_cap, cfg, chmod, get_curprofile, get_litemode, hide_val,
-    hide_write_multi, setgamefreqppm, setprop, systemv, unshield_cpu_freq_nodes, which_midfreq,
+    MY_PATH, apply_sustained_cpu_cap, applyfreqgame, cfg, chmod, get_curprofile, get_litemode,
+    hide_val, hide_write_multi, setprop, systemv, unshield_cpu_freq_nodes, which_midfreq,
     write_unlock,
 };
 use glob::glob;
@@ -477,21 +477,49 @@ pub fn launch_boost(mode: &str) {
         }
 
         for (p_str, cpu_maxfreq, cpu_minfreq) in &policies {
-            hide_val(&cpu_maxfreq.to_string(), &format!("{p_str}/scaling_max_freq"));
-            hide_val(&cpu_minfreq.to_string(), &format!("{p_str}/scaling_min_freq"));
+            let max_path = format!("{p_str}/scaling_max_freq");
+            let min_path = format!("{p_str}/scaling_min_freq");
+            let want_max = cpu_maxfreq.to_string();
+            let want_min = cpu_minfreq.to_string();
+            // ThermalCore can clamp the min write while it still holds the old
+            // ceiling, so verify both shields and retry once.
+            for attempt in 0..2 {
+                hide_val(&want_max, &max_path);
+                hide_val(&want_min, &min_path);
+                let read_max = fs::read_to_string(&max_path).unwrap_or_default();
+                let read_min = fs::read_to_string(&min_path).unwrap_or_default();
+                if read_max.trim() == want_max.as_str() && read_min.trim() == want_min.as_str() {
+                    break;
+                }
+                if attempt == 1 {
+                    log_warn(
+                        "launch_boost",
+                        &format!(
+                            "freq shield did not hold max={} min={} path={}",
+                            read_max.trim(),
+                            read_min.trim(),
+                            p_str
+                        ),
+                    );
+                }
+            }
         }
 
-        crate::chipsets::mediatek::mediatek_launch_gpu_boost(true);
+        if cfg().soc_type == Some(1) {
+            crate::chipsets::mediatek::mediatek_launch_gpu_boost(true);
+        }
         log_info("launch_boost", "clock boost enabled");
     } else if Path::new(LAUNCH_BOOST_STATE).exists() {
         // A profile change while the boost was active already wrote the new
         // values; restoring the old performance ceiling then would fight it.
         if get_curprofile() == "1" {
-            setgamefreqppm();
-            if cfg().sustained_gaming {
+            applyfreqgame();
+            if cfg().soc_type == Some(1) && cfg().sustained_gaming {
                 apply_sustained_cpu_cap(90);
             }
-            crate::chipsets::mediatek::mediatek_launch_gpu_boost(false);
+            if cfg().soc_type == Some(1) {
+                crate::chipsets::mediatek::mediatek_launch_gpu_boost(false);
+            }
         }
         let _ = fs::remove_file(LAUNCH_BOOST_STATE);
         log_info("launch_boost", "clock boost disabled");
