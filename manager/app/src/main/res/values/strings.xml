@@ -258,7 +258,7 @@
     <string name="gpu_mali">GPU Mali Scheduling</string>
     <string name="gpu_mali_desc">Force GPU to process tasks in series, improving frame rate stability</string>
     <string name="gpu_power_cap">GPU Power Cap</string>
-    <string name="gpu_power_cap_desc">Pick the exact Mali GPU clock in the Performance profile to cut heat and power draw. The list follows your device OPP table (Helio G99: 1750 down to 1003 MHz). MediaTek only; applied immediately when Performance is active.</string>
+    <string name="gpu_power_cap_desc">Pick the exact Mali GPU clock in the Performance profile to cut heat and power draw. The list is read from your device OPP table, so it only offers clocks this GPU actually supports. MediaTek only; applied immediately when Performance is active.</string>
     <string name="ged_aniso">Disable Anisotropic Filtering</string>
     <string name="ged_aniso_desc">MediaTek GED hint that raises GPU fill rate in games at the cost of texture sharpness. MediaTek only.</string>
     <string name="ksm">Kernel Samepage Merging</string>

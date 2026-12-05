@@ -1,5 +1,6 @@
 ## Stellarium 5.7.1
 ### • Changelog
+- GPU Power Cap and per-game GPU Cap now read the OPP table one file at a time and no longer fall back to a hardcoded Helio G99 clock list; on devices without `/proc/gpufreq/gpufreq_opp_dump` the menu previously showed those fixed numbers because the last `cat` failed
 - Added Auto Cut-Off Charging to the Bypass Charging screen as a separate feature: pick any level from 50% to 100%, charging stops there and resumes automatically once the battery drops below it
 - Auto Cut-Off only works while charging outside a game and outside the Performance profile; it uses `/proc/mtk_battery_cmd/en_power_path` and releases the node on unplug, toggle-off, daemon stop, module disable and uninstall
 - Added the SurfaceFlinger Image Pipeline toggle: composition and render-presentation tuning that is separate from SF Latency and the color scheme

@@ -14,25 +14,36 @@ import kotlin.math.abs
 /**
  * GPU clock steps offered by the cap menus, in MHz.
  *
- * The kernel OPP table is read at runtime instead of hardcoding one SoC's
- * frequencies, then only the top eight steps are kept because the lower ones
- * are not useful for gaming. [FALLBACK] matches Helio G99 so the menu still
- * works if root output is unavailable.
+ * The kernel OPP table is read at runtime, one table at a time, so the menu
+ * only offers clocks the device actually exposes. There is deliberately no
+ * hardcoded fallback list: if no table can be read the menus show only
+ * "Disabled"/"Default" instead of pretending the GPU has frequencies from
+ * another SoC.
  */
 object GpuCapOptions {
-    val FALLBACK = listOf(1750, 1700, 1650, 1500, 1400, 1300, 1100, 1003)
+    private val TABLES = listOf(
+        "/proc/gpufreqv2/gpu_working_opp_table",
+        "/proc/gpufreqv2/gpu_signed_opp_table",
+        "/proc/gpufreqv2/stack_working_opp_table",
+        "/proc/gpufreq/gpufreq_opp_dump",
+    )
 
     fun read(): List<Int> {
-        val paths = listOf(
-            "/proc/gpufreqv2/gpu_working_opp_table",
-            "/proc/gpufreqv2/gpu_signed_opp_table",
-            "/proc/gpufreqv2/stack_working_opp_table",
-            "/proc/gpufreq/gpufreq_opp_dump",
-        )
-        val command = paths.joinToString("; ") { "cat $it 2>/dev/null" }
-        val result = runCatching { Shell.cmd(command).exec() }.getOrNull()
-        val raw = if (result?.isSuccess == true) result.out.joinToString("\n") else ""
-        return parse(raw)
+        // Wait for the cached shell (root when granted) instead of racing the
+        // first su prompt, which would read an empty table and leave the menu
+        // with only the sentinel for the rest of the screen's lifetime.
+        runCatching { Shell.getShell() }.getOrNull() ?: return emptyList()
+        for (table in TABLES) {
+            // Read each table on its own. Joining every `cat` into one command
+            // made the exit status depend on the last path, so a missing
+            // legacy node could discard a perfectly good gpufreqv2 table.
+            val raw = runCatching {
+                Shell.cmd("cat $table 2>/dev/null").exec()
+            }.getOrNull()?.out?.joinToString("\n").orEmpty()
+            val values = parse(raw)
+            if (values.isNotEmpty()) return values
+        }
+        return emptyList()
     }
 
     fun parse(raw: String): List<Int> {
@@ -45,15 +56,15 @@ object GpuCapOptions {
             }
             .distinct()
             .sortedDescending()
-            .take(8)
             .toList()
-            .ifEmpty { FALLBACK }
     }
 }
 
 @Composable
 fun rememberGpuCapMhzValues(): List<Int> {
-    var values by remember { mutableStateOf(GpuCapOptions.FALLBACK) }
+    // Start empty so no other device's clocks are shown while the table is
+    // being read; the menus render only the sentinel until the real list lands.
+    var values by remember { mutableStateOf(emptyList<Int>()) }
     LaunchedEffect(Unit) {
         values = withContext(Dispatchers.IO) { GpuCapOptions.read() }
     }
