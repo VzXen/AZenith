@@ -26,6 +26,18 @@ pub fn apply_smart_renderer(target_type: &str, saved_ref: &mut [u8], saved_sys: 
         return false;
     }
 
+    // Collapse legacy names before comparing, otherwise a config that says
+    // `vulkan` or `skiavkthreaded` looks like a mismatch on every launch even
+    // though HWUI runs SkiaGL for both.
+    let target = archconfig::normalize_renderer(
+        target_type,
+        get_or_default("ro.hwui.use_vulkan", "").eq_ignore_ascii_case("true"),
+    );
+
+    if target.is_empty() {
+        return false;
+    }
+
     let current_renderer = get_or_default("debug.hwui.renderer", "");
     let current_sys_renderer = archconfig::load().renderer;
 
@@ -48,10 +60,10 @@ pub fn apply_smart_renderer(target_type: &str, saved_ref: &mut [u8], saved_sys: 
         saved_sys[n] = 0;
     }
 
-    if current_renderer != target_type {
-        log_info!("render", "renderer changed from={} to={}", current_renderer, target_type);
-        systemv(&format!("sys.azenith-profilesettings setrender {target_type}"));
-        let _ = archconfig::update(|c| c.renderer = target_type.to_string());
+    if current_renderer != target {
+        log_info!("render", "renderer changed from={} to={}", current_renderer, target);
+        systemv(&format!("sys.azenith-profilesettings setrender {target}"));
+        let _ = archconfig::update(|c| c.renderer = target.to_string());
         return true;
     }
 

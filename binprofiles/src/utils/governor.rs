@@ -2,7 +2,7 @@
 //! plus the HWUI renderer. All of it runs during `initialize`.
 
 use crate::utils::logging::{log_info, log_warn};
-use crate::utils::props::{cfg, resetprop, setprop};
+use crate::utils::props::{cfg, getprop, setprop};
 use crate::utils::sysfs::{chmod, hide_val, unhide_val, write_lock};
 use std::fs;
 use std::path::Path;
@@ -239,67 +239,54 @@ pub fn init_maligpu_governor() {
 }
 
 pub fn setrender(renderer: &str) {
-    if renderer == "default" || renderer.is_empty() {
+    let effective = archconfig::normalize_renderer(
+        renderer,
+        getprop("ro.hwui.use_vulkan").eq_ignore_ascii_case("true"),
+    );
+
+    // HWUI stopped reading these long ago. Clear them so an older build cannot
+    // leave a property behind that claims a pipeline the device is not using.
+    setprop("debug.renderengine.backend", "");
+    setprop("debug.hwui.render_thread", "");
+    setprop("debug.skia.threaded_mode", "");
+
+    if effective.is_empty() {
         setprop("debug.hwui.renderer", "");
-        setprop("debug.renderengine.backend", "");
-        setprop("debug.hwui.render_thread", "");
-        setprop("debug.skia.threaded_mode", "");
-        resetprop("ro.hwui.use_vulkan", ""); 
-        
         log_info("renderer", "resetting renderers to default");
         return;
     }
 
-    setprop("debug.hwui.renderer", renderer);
-
-    if renderer.contains("threaded") {
-        setprop("debug.hwui.render_thread", "true");
-        if renderer.contains("skia") {
-            setprop("debug.skia.threaded_mode", "true");
-        } else {
-            setprop("debug.skia.threaded_mode", "false");
-        }
-    } else {
-        setprop("debug.hwui.render_thread", "false");
-        setprop("debug.skia.threaded_mode", "false");
+    if !renderer.trim().eq_ignore_ascii_case(effective) {
+        log_warn(
+            "renderer",
+            &format!("unsupported renderer requested={} using={}", renderer, effective),
+        );
     }
 
-    match renderer {
-        "skiavk" | "skiavkthreaded" | "vulkan" => {
-            setprop("debug.renderengine.backend", "vulkan");
-            resetprop("ro.hwui.use_vulkan", "true"); 
-        }
-        "skiagl" | "skiaglthreaded" | "gles" | "opengl" | "openglthreaded" => {
-            setprop("debug.renderengine.backend", "gles");
-            resetprop("ro.hwui.use_vulkan", "false");
-        }
-        "software" => {
-            setprop("debug.renderengine.backend", "");
-            resetprop("ro.hwui.use_vulkan", "false");
-        }
-        _ => {
-            if renderer.contains("vk") || renderer.contains("vulkan") {
-                setprop("debug.renderengine.backend", "vulkan");
-                resetprop("ro.hwui.use_vulkan", "true");
-            } else if renderer.contains("gl") || renderer.contains("gles") {
-                setprop("debug.renderengine.backend", "gles");
-                resetprop("ro.hwui.use_vulkan", "false");
-            } else {
-                setprop("debug.renderengine.backend", "");
-            }
-        }
-    }
-    log_info("renderer", &format!("renderer applied renderer={}", renderer));
+    setprop("debug.hwui.renderer", effective);
+    log_info("renderer", &format!("renderer applied renderer={}", effective));
 }
 
 pub fn init_renderer() {
-    let renderer = &cfg().renderer;
+    let requested = cfg().renderer.clone();
+    let effective = archconfig::normalize_renderer(
+        &requested,
+        getprop("ro.hwui.use_vulkan").eq_ignore_ascii_case("true"),
+    );
 
-    if renderer.is_empty() || renderer.eq_ignore_ascii_case("default") {
+    if effective.is_empty() {
         log_info("renderer", "renderer is default, skipping setup");
         return;
     }
 
-    log_info("renderer", &format!("applying renderer renderer={}", renderer));
-    setrender(renderer);
+    if !requested.eq_ignore_ascii_case(effective) {
+        log_info(
+            "renderer",
+            &format!("renderer normalized requested={} effective={}", requested, effective),
+        );
+        let _ = archconfig::update(|c| c.renderer = effective.to_string());
+    }
+
+    log_info("renderer", &format!("applying renderer renderer={}", effective));
+    setrender(effective);
 }

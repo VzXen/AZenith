@@ -180,6 +180,7 @@ import zx.azenith.ui.subscreens.ColorSliderItem
 import zx.azenith.ui.util.AudioUtil
 import zx.azenith.ui.util.ConfigUtils
 import zx.azenith.ui.util.RebootManager
+import zx.azenith.ui.util.RendererCatalog
 import zx.azenith.ui.util.RootUtils
 import zx.azenith.ui.util.getChipsetVendor
 import zx.azenith.ui.util.getSupportedRefreshRatesPicker
@@ -862,7 +863,7 @@ private fun TweaksMainSubPane(
                     icon = Icons.Rounded.SettingsSuggest,
                     title = stringResource(R.string.renderengine),
                     summary = "HWUI 2D graphics hardware compositing pipeline",
-                    trailingBadge = (tweakViewModel.currentRenderer ?: "Default").uppercase(),
+                    trailingBadge = stringResource(RendererCatalog.labelRes(tweakViewModel.currentRenderer)).uppercase(),
                     onClick = { rendererDropDown.show() },
                     modifier = Modifier.zxDropDownAnchor(rendererDropDown),
                     shape = blockMiddleShape
@@ -946,16 +947,9 @@ private fun TweaksMainSubPane(
         )
 
         val rendererOptions = remember(context) {
-            listOf(
-                context.getString(R.string.Renderer_Default) to "default",
-                context.getString(R.string.renderer_skia_vk) to "skiavk",
-                context.getString(R.string.renderer_skia_vk_threaded) to "skiavkthreaded",
-                context.getString(R.string.renderer_skiagl) to "skiagl",
-                context.getString(R.string.renderer_skiagl_threaded) to "skiaglthreaded",
-                context.getString(R.string.renderer_opengl_es) to "opengl",
-                context.getString(R.string.renderer_opengl_es_threaded) to "openglthreaded",
-                context.getString(R.string.Renderer_Vulkan) to "vulkan"
-            )
+            RendererCatalog.values().map { value ->
+                context.getString(RendererCatalog.labelRes(value)) to value
+            }
         }
         val currentRenderer = tweakViewModel.currentRenderer ?: "default"
         ZXDropDownMenu(

@@ -15,7 +15,7 @@
 //! Utility commands merged from `binutils` (`sys.azenith-utilityconf`).
 
 use crate::utils::logging::{log_debug, log_error, log_info, log_warn};
-use crate::utils::{MY_PATH, cfg, chmod, get_curprofile, resetprop, setprop, systemv, write_unlock};
+use crate::utils::{MY_PATH, cfg, chmod, get_curprofile, setprop, systemv, write_unlock};
 use glob::glob;
 use std::fs;
 use std::path::Path;
@@ -211,57 +211,9 @@ pub fn restartservice() {
 }
 
 pub fn setrender(renderer: &str) {
-    if renderer == "default" || renderer.is_empty() {
-        setprop("debug.hwui.renderer", "");
-        setprop("debug.renderengine.backend", "");
-        setprop("debug.hwui.render_thread", "");
-        setprop("debug.skia.threaded_mode", "");
-        resetprop("ro.hwui.use_vulkan", "");
-
-        log_info("renderer", "resetting renderers to default");
-        return;
-    }
-
-    setprop("debug.hwui.renderer", renderer);
-
-    if renderer.contains("threaded") {
-        setprop("debug.hwui.render_thread", "true");
-        if renderer.contains("skia") {
-            setprop("debug.skia.threaded_mode", "true");
-        } else {
-            setprop("debug.skia.threaded_mode", "false");
-        }
-    } else {
-        setprop("debug.hwui.render_thread", "false");
-        setprop("debug.skia.threaded_mode", "false");
-    }
-
-    match renderer {
-        "skiavk" | "skiavkthreaded" | "vulkan" => {
-            setprop("debug.renderengine.backend", "vulkan");
-            resetprop("ro.hwui.use_vulkan", "true");
-        }
-        "skiagl" | "skiaglthreaded" | "gles" | "opengl" | "openglthreaded" => {
-            setprop("debug.renderengine.backend", "gles");
-            resetprop("ro.hwui.use_vulkan", "false");
-        }
-        "software" => {
-            setprop("debug.renderengine.backend", "");
-            resetprop("ro.hwui.use_vulkan", "false");
-        }
-        _ => {
-            if renderer.contains("vk") || renderer.contains("vulkan") {
-                setprop("debug.renderengine.backend", "vulkan");
-                resetprop("ro.hwui.use_vulkan", "true");
-            } else if renderer.contains("gl") || renderer.contains("gles") {
-                setprop("debug.renderengine.backend", "gles");
-                resetprop("ro.hwui.use_vulkan", "false");
-            } else {
-                setprop("debug.renderengine.backend", "");
-            }
-        }
-    }
-    log_info("renderer", &format!("renderer applied renderer={}", renderer));
+    // Single implementation lives in `utils::governor` so the CLI and the
+    // boot-time initializer cannot drift apart.
+    crate::utils::governor::setrender(renderer);
 }
 
 pub fn check_mali_path() {

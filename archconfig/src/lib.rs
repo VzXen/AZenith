@@ -241,6 +241,30 @@ pub fn parse_bool_flexible(val: &str) -> Option<bool> {
     }
 }
 
+/// Maps a stored renderer name onto the pipelines that Android 14+ HWUI
+/// actually implements.
+///
+/// HWUI only reads `debug.hwui.renderer`, and only the exact value `skiavk`
+/// selects Vulkan; every other value is SkiaGL. Older builds also wrote
+/// `vulkan`, `skiavkthreaded`, `skiaglthreaded`, `opengl` and
+/// `openglthreaded`, so those are folded onto the two real pipelines here.
+/// `skiavk` is only kept when the ROM enables the Vulkan HWUI path itself:
+/// forcing it elsewhere can abort every app when the GPU driver exposes a
+/// single graphics queue. An empty result means "leave the platform default".
+pub fn normalize_renderer(requested: &str, vulkan_enabled: bool) -> &'static str {
+    match requested.trim().to_ascii_lowercase().as_str() {
+        "" | "default" => "",
+        "skiavk" | "vulkan" | "skiavkthreaded" => {
+            if vulkan_enabled {
+                "skiavk"
+            } else {
+                "skiagl"
+            }
+        }
+        _ => "skiagl",
+    }
+}
+
 impl AZenithConfig {
     /// Get a field value by its JSON key name as a String.
     pub fn get_key(&self, key: &str) -> Result<String, String> {
@@ -1231,5 +1255,18 @@ mod tests {
         assert_eq!(legacy.auto_cutoff_threshold, 80);
         assert!(!legacy.sf_image);
         assert!(!legacy.touch_rate);
+    }
+
+    #[test]
+    fn normalize_renderer_keeps_only_real_pipelines() {
+        assert_eq!(normalize_renderer("default", false), "");
+        assert_eq!(normalize_renderer("", true), "");
+        assert_eq!(normalize_renderer("skiavk", true), "skiavk");
+        assert_eq!(normalize_renderer("vulkan", true), "skiavk");
+        assert_eq!(normalize_renderer("skiavkthreaded", true), "skiavk");
+        assert_eq!(normalize_renderer("skiavk", false), "skiagl");
+        assert_eq!(normalize_renderer("vulkan", false), "skiagl");
+        assert_eq!(normalize_renderer("openglthreaded", true), "skiagl");
+        assert_eq!(normalize_renderer("skiaglthreaded", true), "skiagl");
     }
 }

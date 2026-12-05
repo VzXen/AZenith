@@ -170,6 +170,7 @@ import zx.azenith.ui.subscreens.getAppDetails
 import zx.azenith.ui.subscreens.isGameCategory
 import zx.azenith.ui.util.AppConfig
 import zx.azenith.ui.util.ConfigUtils
+import zx.azenith.ui.util.RendererCatalog
 import zx.azenith.ui.util.clearGameSpaceHomeWallpaper
 import zx.azenith.ui.util.getGameWallpaperBlur
 import zx.azenith.ui.util.getGameWallpaperDim
@@ -315,26 +316,8 @@ internal fun ZXGameSpaceAppSettingsOverlay(
             stringResource(R.string.on_label),
             stringResource(R.string.off_label)
         )
-        val rendererModes = listOf(
-            stringResource(R.string.Renderer_Default),
-            stringResource(R.string.renderer_skia_vk),
-            stringResource(R.string.renderer_skia_vk_threaded),
-            stringResource(R.string.renderer_skiagl),
-            stringResource(R.string.renderer_skiagl_threaded),
-            stringResource(R.string.renderer_opengl_es),
-            stringResource(R.string.renderer_opengl_es_threaded),
-            stringResource(R.string.Renderer_Vulkan)
-        )
-        val rendererValues = listOf(
-            "default",
-            "skiavk",
-            "skiavkthreaded",
-            "skiagl",
-            "skiaglthreaded",
-            "opengl",
-            "openglthreaded",
-            "vulkan"
-        )
+        val rendererValues = remember { RendererCatalog.values() }
+        val rendererModes = rendererValues.map { context.getString(RendererCatalog.labelRes(it)) }
         val defaultLabel = stringResource(R.string.default_label)
         val rawRefreshModes = remember { getSupportedRefreshRates(context) }
         val rawDownscaleSteps = remember { getSupportedDownscaleFactors() }
@@ -1040,9 +1023,9 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                             title = stringResource(R.string.renderengine),
                                                             summary = stringResource(R.string.renderengine_desc),
                                                             items = rendererModes,
-                                                            selectedIndex = rendererValues.indexOfFirst {
-                                                                it.equals(displayConfig.renderer, ignoreCase = true)
-                                                            }.coerceAtLeast(0),
+                                                            selectedIndex = rendererValues.indexOf(
+                                                                RendererCatalog.normalizeSetting(displayConfig.renderer)
+                                                            ).coerceAtLeast(0),
                                                             onItemSelected = { index ->
                                                                 val value = rendererValues[index]
                                                                 viewModel.updateSetting(pkg, "renderer", value)
@@ -1274,9 +1257,9 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                     state = rendererMenu,
                                     options = rendererModes,
                                     selectedOption = rendererModes.getOrNull(
-                                        rendererValues.indexOfFirst {
-                                            it.equals(displayConfig.renderer, ignoreCase = true)
-                                        }.coerceAtLeast(0)
+                                        rendererValues.indexOf(
+                                            RendererCatalog.normalizeSetting(displayConfig.renderer)
+                                        ).coerceAtLeast(0)
                                     ),
                                     onOptionSelected = { label ->
                                         val index = rendererModes.indexOf(label)

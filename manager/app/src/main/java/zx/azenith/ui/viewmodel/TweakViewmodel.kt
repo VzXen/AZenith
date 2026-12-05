@@ -39,7 +39,7 @@ import zx.azenith.R
 import zx.azenith.RefreshRateReceiver
 import zx.azenith.ui.util.BackupManager
 import zx.azenith.ui.util.ConfigUtils
-import zx.azenith.ui.util.PropertyUtils
+import zx.azenith.ui.util.RendererCatalog
 
 
 class TweakViewModel : ViewModel() {
@@ -258,27 +258,10 @@ class TweakViewModel : ViewModel() {
      * nothing.
      */
     suspend fun refreshDisplayState(context: Context) = withContext(Dispatchers.IO) {
-        val rawRenderer = PropertyUtils.get("debug.hwui.renderer")
-        val azenithRenderer = ConfigUtils.load().renderer
-
-        val renderer = when {
-            rawRenderer.isEmpty() && (azenithRenderer.isEmpty() || azenithRenderer.equals("default", ignoreCase = true)) -> "Default"
-
-            azenithRenderer.isEmpty() -> if (rawRenderer.equals("default", ignoreCase = true)) "Default" else rawRenderer
-
-            rawRenderer.isEmpty() -> if (azenithRenderer.equals("default", ignoreCase = true)) "Default" else azenithRenderer
-
-            else -> {
-                val isSameValue = rawRenderer.equals(azenithRenderer, ignoreCase = true)
-                val isAzenithDefault = azenithRenderer.equals("default", ignoreCase = true)
-
-                when {
-                    isSameValue -> if (rawRenderer.equals("default", ignoreCase = true)) "Default" else rawRenderer
-                    isAzenithDefault -> "Default ($rawRenderer)"
-                    else -> "$azenithRenderer ($rawRenderer)"
-                }
-            }
-        }
+        // HWUI only distinguishes `skiavk` from SkiaGL on Android 14+; the
+        // catalog also folds legacy values written by older builds onto the
+        // pipeline that is really running.
+        val renderer = RendererCatalog.effectiveRenderer()
 
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val refreshRate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

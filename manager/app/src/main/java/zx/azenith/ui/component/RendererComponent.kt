@@ -17,6 +17,7 @@
 package zx.azenith.ui.component
 
 import zx.azenith.ui.theme.azShape
+import zx.azenith.ui.util.RendererCatalog
 
 
 import android.content.Context
@@ -56,16 +57,10 @@ private data class RendererOption(
 
 @Composable
 private fun getRendererOptions(context: Context): List<RendererOption> {
-    return listOf(
-        RendererOption(context.getString(R.string.Renderer_Default), "default", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_skia_vk), "skiavk", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_skia_vk_threaded), "skiavkthreaded", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_skiagl), "skiagl", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_skiagl_threaded), "skiaglthreaded", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_opengl_es), "opengl", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.renderer_opengl_es_threaded), "openglthreaded", Icons.Rounded.Layers),
-        RendererOption(context.getString(R.string.Renderer_Vulkan), "vulkan", Icons.Rounded.Layers),
-    )
+    val includeVulkan = remember { RendererCatalog.isVulkanSupported() }
+    return RendererCatalog.values(includeVulkan).map { value ->
+        RendererOption(context.getString(RendererCatalog.labelRes(value)), value, Icons.Rounded.Layers)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -130,6 +125,13 @@ fun RendererDialog(
         ExpressiveColumn(
             modifier = Modifier.fillMaxWidth(),
             content = content
+        )
+
+        Text(
+            text = stringResource(R.string.renderer_restart_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 12.dp)
         )
     }
 }

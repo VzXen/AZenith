@@ -370,6 +370,7 @@
     <string name="refreshrates_desc">Set preferred screen refresh rate</string>
     <string name="renderengine">Current Render Engine</string>
     <string name="renderengine_desc">Set preferred render engine</string>
+    <string name="renderer_restart_note">Apps that are already running keep their current renderer; restart them to apply the change.</string>
     <string name="reset">Reset</string>
     <string name="resolution_downscale_desc">Set target rendering resolution for this game</string>
     <string name="resolution_downscale_title">Downscale Resolution</string>
@@ -740,9 +741,9 @@
     <string name="color_preset_warm">Warm</string>
     <string name="color_preset_cool">Cool</string>
     <string name="color_preset_amoled">AMOLED</string>
-    <string name="renderer_skia_vk">SkiaVK</string>
+    <string name="renderer_skia_vk">Skia Vulkan</string>
     <string name="renderer_skia_vk_threaded">SkiaVK (Threaded)</string>
-    <string name="renderer_skiagl">SkiaGL</string>
+    <string name="renderer_skiagl">Skia GL</string>
     <string name="renderer_skiagl_threaded">SkiaGL (Threaded)</string>
     <string name="renderer_opengl_es">OpenGL ES</string>
     <string name="renderer_opengl_es_threaded">OpenGL ES (Threaded)</string>
